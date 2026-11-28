@@ -2941,7 +2941,12 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v37.7';
+const EXPECTED_BACKEND_VERSION = 'v38.9';
+// v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
+// "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
+// but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
+// stops attackers who have the key but not a valid login session.
+const API_SECRET = 'GPM_Hostel_2026_SecretKey_v38'; // ← CHANGE THIS to a random string + set same value in Config sheet
 let _backendVersion = null;
 let _backendVersionChecked = false;
 
@@ -3597,8 +3602,10 @@ async function callBackend(action, data={}) {
   }
   const promise = (async () => {
     try {
+      // v38.0: Include API key + session token in every request (Layer 1 + Layer 2 security)
+      const sessionToken = sessionStorage.getItem('gpm_session_token') || '';
       // v37.0: Build the JSON body once, outside the fetch call.
-      const body = JSON.stringify({action, ...data});
+      const body = JSON.stringify({action, apiKey: API_SECRET, sessionToken, ...data});
 
       // v37.0: Retry with exponential backoff on transient errors (404, 5xx, network).
       // Apps Script returns HTTP 404 to over-quota concurrent executions under high
@@ -3621,7 +3628,26 @@ async function callBackend(action, data={}) {
         // meant a stuck login could hang for ~2 minutes before finally giving up —
         // the warden saw "Verifying…" forever.
         const isWrite = ['newStudent','updateStudent','updateRejectedAdmission','submitConsolidatedPayment','payFine','approvePayment','approvePaymentBatch','rejectPayment','rejectPaymentBatch','verifyFinePayment','provisionalApprove','approveStudent','issueNoDues','decideLeave','applyLeave','bulkApproveLeaves','wardenEditStudent','wardenDeleteStudent','issueAllotmentLetter','reissueAllotmentLetter','regenProvisionalLetter','initNewSemester','imposeFine','revokeFine','updateHostelInfo','saveNoDuesPreCheck','saveImage','submitGrievance','replyGrievance','addNotice','deleteNotice','sendMessageToStudent','deleteMessage','debarStudent','undebarStudent','issueFeeDemandNotices','issueFeeDemandNoticeForStudent','wardenRequestRecheck','adminSaveIntake','adminAllotAccommodation','markCautionRefunded','uploadGeneratedPdf','recalcLateFines'].includes(action);
-        const timeoutMs = isWrite ? 45000 : 12000;
+        // v38.9: KNOWN-LONG operations — these generate PDFs for many students,
+        // recompute fines across the whole sheet, or re-share hundreds of Drive
+        // files. They routinely take 1-5 minutes. The previous 45s write timeout
+        // aborted the client-side fetch even though the Apps Script backend
+        // kept running — the warden saw "Request timed out" flash on screen
+        // while the work actually completed fine. Give these a 5-minute timeout
+        // AND, on timeout, return a soft "still processing" success-ish result
+        // so callers can refresh their list instead of flashing a scary error.
+        const KNOWN_LONG = new Set([
+          'bulkApproveLeaves',          // PDF per pending leave — 1-3+ min
+          'initNewSemester',            // rolls over every student + HDN PDFs
+          'issueFeeDemandNotices',      // HDN PDF for every student with a due
+          'recalcLateFines',             // recomputes fines across all students
+          'fixAllDriveSharing',         // re-shares hundreds of Drive files
+          'regenProvisionalLetter',      // can be slow under load
+          'approvePaymentBatch',         // batch payment verification
+          'rejectPaymentBatch'          // batch payment rejection
+        ]);
+        const isKnownLong = KNOWN_LONG.has(action);
+        const timeoutMs = isKnownLong ? 300000 : (isWrite ? 45000 : 12000);
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
         try {
@@ -3647,6 +3673,23 @@ async function callBackend(action, data={}) {
           const text = await res.text();
           try {
             const parsed = JSON.parse(text);
+            // v38.0: Handle session expired — clear token + redirect to login
+            if(parsed && parsed.error === 'SESSION_EXPIRED') {
+              sessionStorage.removeItem('gpm_session_token');
+              // Determine which login page to show based on current section
+              const sec = typeof currentSection !== 'undefined' ? currentSection : '';
+              if(sec === 'warden') {
+                toast('Your warden session has expired. Please login again.', 'error');
+                if(typeof wardenLogout === 'function') wardenLogout();
+              } else if(sec === 'admin') {
+                toast('Your admin session has expired. Please login again.', 'error');
+                if(typeof adminLogout === 'function') adminLogout();
+              } else {
+                toast('Your session has expired. Please login again.', 'error');
+                // Redirect to home — student will see the login gate
+                if(typeof showSection === 'function') showSection('home');
+              }
+            }
             return parsed;
           } catch {
             // v37.0: Non-JSON response — usually a Google login redirect / HTML error
@@ -3674,6 +3717,22 @@ async function callBackend(action, data={}) {
           const isAbort = eFetch.name === 'AbortError';
           const isNetErr = eFetch.message.toLowerCase().includes('fetch') || eFetch.message.toLowerCase().includes('network');
           if(isAbort) {
+            // v38.9: For KNOWN-LONG operations, a client-side timeout does NOT
+            // mean the work failed — the Apps Script backend keeps running
+            // (PDFs continue to generate, leave statuses continue to flip).
+            // Returning a hard "Request timed out" error here would flash a
+            // scary red toast even though the operation succeeds. Instead
+            // return a soft "still processing" sentinel so callers can show
+            // a friendly "still working in background" message and refresh
+            // their list. The KNOWN_LONG set is defined above (5-min timeout).
+            if(typeof isKnownLong !== 'undefined' && isKnownLong) {
+              console.warn('callBackend ' + action + ': client-side timeout after ' + timeoutMs + 'ms — work may still be running server-side. Returning soft "still processing" result.');
+              return {
+                success: true,
+                stillProcessing: true,
+                message: 'The operation is still running in the background. Please wait a moment and refresh to see the updated list.'
+              };
+            }
             // Timeout — fail immediately, no retry
             return {success:false, error:"Request timed out. Please check your internet connection and try again."};
           }
@@ -4679,6 +4738,8 @@ async function doLogin() {
 
   if(r.success&&r.student){
     csStudent=r.student;
+    // v38.0: Store session token for Layer 2 security
+    if(r.sessionToken) sessionStorage.setItem('gpm_session_token', r.sessionToken);
     document.getElementById('cs-auth-gate').classList.add('hidden');
     document.getElementById('cs-profile').classList.remove('hidden');
     renderStudentProfile();
@@ -6420,10 +6481,21 @@ async function initNewSemester() {
   if(btn) { btn.disabled=false; btn.textContent='🎓 Activate New Session'; }
 
   if(r.success) {
-    if(resultEl) resultEl.innerHTML=`<div class="alert alert-success">✅ ${r.message}</div>`;
-    toast(r.message, 'success');
-    await callBackend('calcLateFines', {});
-    loadWardenData(true);
+    // v38.9: If the backend reports stillProcessing (client timed out but the
+    // Apps Script backend is still rolling over students + generating HDN PDFs),
+    // show a friendly "still working" message instead of pretending it's done.
+    if(r.stillProcessing) {
+      if(resultEl) resultEl.innerHTML=`<div class="alert alert-info">⏳ ${r.message||'The new session is still being activated in the background. This page will auto-refresh shortly.'}</div>`;
+      toast(r.message || 'Still activating new session in the background. Please wait a moment and refresh.', 'info');
+      // Schedule a delayed refresh so the warden sees the final state without
+      // having to manually click refresh.
+      setTimeout(() => loadWardenData(true), 60000);
+    } else {
+      if(resultEl) resultEl.innerHTML=`<div class="alert alert-success">✅ ${r.message}</div>`;
+      toast(r.message, 'success');
+      await callBackend('calcLateFines', {});
+      loadWardenData(true);
+    }
   } else {
     if(resultEl) resultEl.innerHTML=`<div class="alert alert-danger">❌ ${r.error||'Failed to initialize semester.'}</div>`;
     toast('Error: '+(r.error||''), 'error');
@@ -7337,6 +7409,8 @@ async function wardenLogin() {
   // and the warden saw "Verifying…" indefinitely.
   if(btn) { btn.disabled=false; btn.textContent='Login to Dashboard'; }
   if(r && r.success) {
+    // v38.0: Store warden session token for Layer 2 security
+    if(r.sessionToken) sessionStorage.setItem('gpm_session_token', r.sessionToken);
     errEl.classList.add('hidden');
     document.getElementById('wr-login').classList.add('hidden');
     document.getElementById('wr-dashboard').classList.remove('hidden');
@@ -8621,6 +8695,20 @@ async function openApprove(rollFull, viewOnly=false) {
       </div>`;
   }
 
+  // v38.2: WhatsApp Click-to-Chat — student=English, parent=Hindi, proper signatures
+  const waStudent = s.contactNo ? `https://wa.me/91${String(s.contactNo).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('Dear '+s.name+' ('+s.rollFull+'), this is a message from the Warden, Government Polytechnic Munger (Hostel).')}` : '';
+  const waParent  = s.guardianContact ? `https://wa.me/91${String(s.guardianContact).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('आदरणीय अभिभावक महोदय/महोदया, आपके पुत्र/पुत्री '+s.name+' ('+s.rollFull+') के विषय में, यह राजकीय पॉलिटेक्निक मुंगेर (छात्रावास) के वार्डन से संदेश है।')}` : '';
+  let waBtns = '';
+  if(waStudent) waBtns += `<a href="${waStudent}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px;margin-right:6px" title="Open WhatsApp chat with student">💬 WhatsApp Student</a>`;
+  if(waParent)  waBtns += `<a href="${waParent}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px" title="Open WhatsApp chat with parent">💬 WhatsApp Parent</a>`;
+  if(waBtns) {
+    document.getElementById('wr-approve-info').innerHTML += `
+      <div class="info-item" style="grid-column:1/-1">
+        <div class="key">Quick Contact (WhatsApp)</div>
+        <div class="val" style="display:flex;gap:6px;flex-wrap:wrap">${waBtns}</div>
+      </div>`;
+  }
+
   // Alumni unlock section for warden
   const oldAlumniUnlock = document.getElementById('wr-alumni-unlock');
   if(oldAlumniUnlock) oldAlumniUnlock.remove();
@@ -9324,14 +9412,25 @@ async function initNewSemesterV2() {
   if(btn) { btn.disabled=false; btn.innerHTML='🎓 Activate New Session'; }
 
   if(r.success) {
-    if(resultEl) resultEl.innerHTML=`<div class="alert alert-success">✅ ${r.message||'Session activated successfully.'}</div>`;
-    toast('Session '+sessionId+' activated.','success');
-    await callBackend('calcLateFines', {});
-    loadDateWindows();
-    loadWardenData(true);
-    // Show manual HDN re-issue button in case any were missed
-    const hdnBtnWrap = document.getElementById('hdn-manual-wrap');
-    if(hdnBtnWrap) hdnBtnWrap.style.display='';
+    // v38.9: stillProcessing — client timed out but the Apps Script backend
+    // is still rolling over students + generating HDN PDFs. Show a friendly
+    // "still working" message and schedule a delayed refresh.
+    if(r.stillProcessing) {
+      if(resultEl) resultEl.innerHTML=`<div class="alert alert-info">⏳ ${r.message||'The new session is still being activated in the background. This page will auto-refresh shortly.'}</div>`;
+      toast(r.message || 'Still activating new session in the background. Please wait a moment.', 'info');
+      setTimeout(() => { loadDateWindows(); loadWardenData(true); }, 60000);
+      const hdnBtnWrap = document.getElementById('hdn-manual-wrap');
+      if(hdnBtnWrap) hdnBtnWrap.style.display='';
+    } else {
+      if(resultEl) resultEl.innerHTML=`<div class="alert alert-success">✅ ${r.message||'Session activated successfully.'}</div>`;
+      toast('Session '+sessionId+' activated.','success');
+      await callBackend('calcLateFines', {});
+      loadDateWindows();
+      loadWardenData(true);
+      // Show manual HDN re-issue button in case any were missed
+      const hdnBtnWrap = document.getElementById('hdn-manual-wrap');
+      if(hdnBtnWrap) hdnBtnWrap.style.display='';
+    }
   } else {
     if(resultEl) resultEl.innerHTML=`<div class="alert alert-danger">❌ ${r.error||'Failed to activate session.'}</div>`;
     toast('Error: '+(r.error||''),'error');
@@ -9345,8 +9444,17 @@ async function issueHDNBatch() {
   if(btn) { btn.disabled=false; btn.innerHTML='📋 Issue / Re-issue HDN to All Eligible Students'; }
   const resultEl = document.getElementById('sem-init-result');
   if(r.success) {
-    if(resultEl) resultEl.innerHTML=`<div class="alert alert-success">✅ HDN batch complete — ${r.message}</div>`;
-    toast('HDN batch done: issued='+r.issued,'success');
+    // v38.9: stillProcessing — HDN PDFs are still being generated in the
+    // background. Show a friendly "still working" message instead of a
+    // scary timeout toast.
+    if(r.stillProcessing) {
+      if(resultEl) resultEl.innerHTML=`<div class="alert alert-info">⏳ ${r.message||'HDNs are still being generated in the background. This page will auto-refresh shortly.'}</div>`;
+      toast(r.message || 'Still issuing HDNs in the background. Please wait a moment.', 'info');
+      setTimeout(() => loadWardenData(true), 60000);
+    } else {
+      if(resultEl) resultEl.innerHTML=`<div class="alert alert-success">✅ HDN batch complete — ${r.message}</div>`;
+      toast('HDN batch done: issued='+r.issued,'success');
+    }
   } else {
     if(resultEl) resultEl.innerHTML=`<div class="alert alert-danger">❌ HDN batch failed: ${r.error}</div>`;
     toast('HDN batch error','error');
@@ -11463,9 +11571,10 @@ async function loadWardenLeaves() {
     const statusClass=l.status==='approved'?'badge-approved':l.status==='rejected'?'badge-rejected':'badge-pending';
     const btnId = 'lv-btn-' + l.leaveId.replace(/[^a-zA-Z0-9]/g, '_');
     const actions=showActions?`
-      <div style="display:flex;gap:6px;margin-top:8px">
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
         <button class="btn btn-success btn-sm" id="${btnId}-approve" onclick="decideLeave('${l.leaveId}','approved','',this)" style="font-size:11px">✓ Approve</button>
         <button class="btn btn-danger btn-sm" id="${btnId}-reject" onclick="promptRejectLeave('${l.leaveId}',this)" style="font-size:11px">✗ Reject</button>
+        ${l.guardianMobile ? `<a href="https://wa.me/91${String(l.guardianMobile).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('आदरणीय अभिभावक महोदय/महोदया,\nआपके पुत्र/पुत्री '+l.studentName+' (रोल नंबर: '+l.rollFull+') को उनके द्वारा प्रस्तुत अवकाश आवेदन के आधार पर दिनांक '+fmtDMY(l.departureDt)+' से '+fmtDMY(l.returnDt)+' तक ('+l.totalDays+' दिनों के लिए) अवकाश स्वीकृत किया जाता है।\nसादर,\nवार्डन\nराजकीय पॉलिटेक्निक मुंगेर (छात्रावास)')}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px" title="Open WhatsApp chat with parent">💬 WhatsApp Parent</a>` : ''}
       </div>`:'';
     const dlBtn = l.status==='approved'
       ? (l.driveUrl
@@ -11518,9 +11627,10 @@ function wrFilterLeaves() {
     const statusClass=l.status==='approved'?'badge-approved':l.status==='rejected'?'badge-rejected':'badge-pending';
     const btnId = 'lv-btn-' + l.leaveId.replace(/[^a-zA-Z0-9]/g, '_');
     const actions=showActions?`
-      <div style="display:flex;gap:6px;margin-top:8px">
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
         <button class="btn btn-success btn-sm" id="${btnId}-approve" onclick="decideLeave('${l.leaveId}','approved','',this)" style="font-size:11px">✓ Approve</button>
         <button class="btn btn-danger btn-sm" id="${btnId}-reject" onclick="promptRejectLeave('${l.leaveId}',this)" style="font-size:11px">✗ Reject</button>
+        ${l.guardianMobile ? `<a href="https://wa.me/91${String(l.guardianMobile).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('आदरणीय अभिभावक महोदय/महोदया,\nआपके पुत्र/पुत्री '+l.studentName+' (रोल नंबर: '+l.rollFull+') को उनके द्वारा प्रस्तुत अवकाश आवेदन के आधार पर दिनांक '+fmtDMY(l.departureDt)+' से '+fmtDMY(l.returnDt)+' तक ('+l.totalDays+' दिनों के लिए) अवकाश स्वीकृत किया जाता है।\nसादर,\nवार्डन\nराजकीय पॉलिटेक्निक मुंगेर (छात्रावास)')}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px" title="Open WhatsApp chat with parent">💬 WhatsApp Parent</a>` : ''}
       </div>`:'';
     const dlBtn = l.status==='approved'
       ? (l.driveUrl
@@ -11668,26 +11778,86 @@ async function runBulkApproveLeaves() {
     if(errEl) { errEl.textContent = 'Bulk approval key is required.'; errEl.style.display = ''; }
     return;
   }
-  if(btn) { btn.disabled = true; btn.textContent = '⏳ Approving…'; }
+  if(btn) { btn.disabled = true; btn.textContent = '⏳ Verifying key…'; }
   if(errEl) errEl.style.display = 'none';
-  toast('Processing bulk approval… please wait.', 'info');
 
-  const r = await callBackend('bulkApproveLeaves', { bulkKey: key.trim(), dryRun: false });
+  // v38.9: Step 1 — FAST key validation via validateBulkApproveKey (one Config
+  // read + one sheet count, ~1s). We do NOT call bulkApproveLeaves here because
+  // it generates a PDF per leave and can take 30-60s+, causing the fetch to
+  // hit the 45s timeout and flash "Request timed out" even though the work
+  // continues server-side. By validating first, we can:
+  //   • show "master key is incorrect" instantly and keep the modal open
+  //   • close the modal immediately on a valid key
+  //   • tell the warden "all leaves will be approved in background"
+  //   • fire the real bulkApproveLeaves call fire-and-forget (no await)
+  const v = await callBackend('validateBulkApproveKey', { bulkKey: key.trim() });
 
-  const overlay = document.getElementById('bulk-approve-overlay');
-  if (overlay) overlay.remove();
-
-  if (!r.success) {
-    toast('Bulk approve failed: ' + (r.error || 'Unknown error'), 'error');
+  if (!v.success) {
+    // Invalid key — re-enable the button, flash the error, keep modal open
+    if(btn) { btn.disabled = false; btn.textContent = '✓ Approve All Now'; }
+    if(errEl) {
+      errEl.textContent = '❌ ' + (v.error === 'Invalid bulk approval key.' ? 'Master key is incorrect.' : (v.error || 'Master key is incorrect.'));
+      errEl.style.display = '';
+    }
+    // Shake the input to draw attention
+    const inp = document.getElementById('bulk-key-input');
+    if(inp) {
+      inp.style.borderColor = '#c0392b';
+      inp.focus();
+      setTimeout(() => { if(inp) inp.style.borderColor = '#c5d3f0'; }, 2000);
+    }
     return;
   }
 
-  const approved = (r.approved || []).length;
-  const failed   = (r.failed   || []).length;
-  let msg = '✅ ' + approved + ' leave(s) approved!';
-  if (failed) { msg += ' ⚠ ' + failed + ' failed — check GAS logs.'; console.warn('Bulk approve failures:', r.failed); }
-  toast(msg, failed ? 'error' : 'success');
-  await loadWardenLeaves();
+  // v38.9: Step 2 — Key is valid. Close the modal immediately.
+  const overlay = document.getElementById('bulk-approve-overlay');
+  if (overlay) overlay.remove();
+
+  const pendingCount = (typeof v.pendingCount === 'number') ? v.pendingCount : 0;
+  const countTxt = pendingCount > 0
+    ? pendingCount + ' leave' + (pendingCount === 1 ? '' : 's')
+    : 'all pending leaves';
+
+  // Step 3 — Tell the warden approval is running in the background. This toast
+  // stays visible (long duration) so they know to refresh in a minute or two.
+  toast('✅ Master key accepted. ' + countTxt + ' will be approved in the background. This page will auto-refresh shortly — you can continue other work in the meantime.', 'success');
+
+  // Step 4 — Fire the actual bulkApproveLeaves call WITHOUT awaiting. The
+  // Apps Script backend keeps running even after the browser gives up on the
+  // response; the PDFs and push notifications will all still be generated.
+  // We catch any error silently here because the warden already saw the
+  // "approving in background" message — the result (success or failure) will
+  // be visible on the refreshed leave list.
+  callBackend('bulkApproveLeaves', { bulkKey: key.trim(), dryRun: false })
+    .then(r => {
+      if (r && !r.success) {
+        console.warn('bulkApproveLeaves background result:', r.error);
+        toast('Background bulk approve reported: ' + (r.error || 'unknown error') + '. Some leaves may not have been approved — please refresh and check.', 'error');
+      } else if (r && r.success) {
+        const approved = (r.approved || []).length;
+        const failed   = (r.failed   || []).length;
+        if (failed) {
+          toast('✅ ' + approved + ' leave(s) approved in background. ⚠ ' + failed + ' failed — check the list.', 'error');
+        } else {
+          toast('✅ ' + approved + ' leave(s) approved in background. Refreshing…', 'success');
+        }
+      }
+    })
+    .catch(e => {
+      console.warn('bulkApproveLeaves background call threw (work may still be running server-side):', e);
+    })
+    .finally(() => {
+      // Always refresh the leave list after the background call returns OR
+      // errors out, so the warden sees the current state. If the call is
+      // still running server-side (timeout on client), the leave list will
+      // show leaves flipping to "approved" as the backend processes them.
+      loadWardenLeaves().catch(()=>{});
+    });
+
+  // Step 5 — Also schedule a delayed refresh (90s) in case the background call
+  // times out on the client side but the backend is still working. This ensures
+  // the warden sees the final approved state without manually refreshing.
+  setTimeout(() => { loadWardenLeaves().catch(()=>{}); }, 90000);
 }
 function promptRejectLeave(leaveId, btnEl) {
   // Uses the browser's native window.prompt() dialog — 100% reliable across
@@ -11751,6 +11921,8 @@ async function adminLogin() {
   }
   if(btn) { btn.disabled=false; btn.textContent='Login to Admin Portal'; }
   if(r && r.success) {
+    // v38.0: Store admin session token
+    if(r.sessionToken) sessionStorage.setItem('gpm_session_token', r.sessionToken);
     errEl.classList.add('hidden');
     document.getElementById('adm-login').classList.add('hidden');
     document.getElementById('adm-dashboard').classList.remove('hidden');
@@ -12627,6 +12799,15 @@ async function admRenderLeaves() {
     const fwdBtn = showForward && !alreadyFwd
       ? `<button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="admForwardLeave('${l.leaveId}')">📤 Forward to Warden</button>`
       : '';
+    // v38.6: WhatsApp Parent button in admin leave review panel — formal Hindi template
+    // Admin reviews the leave, forwards to warden (who usually approves), so the
+    // pre-filled message says the leave IS approved (the warden will confirm).
+    const waParentUrl = l.guardianMobile
+      ? `https://wa.me/91${String(l.guardianMobile).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('आदरणीय अभिभावक महोदय/महोदया,\nआपके पुत्र/पुत्री '+l.studentName+' (रोल नंबर: '+l.rollFull+') को उनके द्वारा प्रस्तुत अवकाश आवेदन के आधार पर दिनांक '+fmtDMY(l.departureDt)+' से '+fmtDMY(l.returnDt)+' तक ('+l.totalDays+' दिनों के लिए) अवकाश स्वीकृत किया जाता है।\nसादर,\nवार्डन\nराजकीय पॉलिटेक्निक मुंगेर (छात्रावास)')}`
+      : '';
+    const waBtn = waParentUrl
+      ? `<a href="${waParentUrl}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px" title="Open WhatsApp chat with parent">💬 WhatsApp Parent</a>`
+      : '';
     return `<div class="admin-task-card">
       <div class="task-header">
         <div style="flex:1">
@@ -12640,6 +12821,7 @@ async function admRenderLeaves() {
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
           <span class="badge ${statusClass}">${l.status}</span>
           ${fwdBtn}
+          ${waBtn}
         </div>
       </div>
     </div>`;
@@ -13675,7 +13857,16 @@ function _wrMsgStudentPick(rollFull) {
   const search = document.getElementById('wr-msg-student-search');
   if(s) {
     search.value = s.name + ' (' + s.rollFull + ')';
-    pill.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#e8f0fb;color:var(--navy);border-radius:14px;font-size:12px;font-weight:600">✓ ${s.name} · ${s.rollFull}<span style="cursor:pointer;color:var(--gray-500)" onclick="_wrMsgStudentClear()">✕</span></span>`;
+    // v38.3: Add WhatsApp buttons to the pill — student=English, parent=Hindi
+    const waStudent = s.contactNo ? `https://wa.me/91${String(s.contactNo).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('Dear '+s.name+' ('+s.rollFull+'), this is a message from the Warden, Government Polytechnic Munger (Hostel).')}` : '';
+    const waParent = s.guardianContact ? `https://wa.me/91${String(s.guardianContact).replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('आदरणीय अभिभावक महोदय/महोदया, आपके पुत्र/पुत्री '+s.name+' ('+s.rollFull+') के विषय में, यह राजकीय पॉलिटेक्निक मुंगेर (छात्रावास) के वार्डन से संदेश है।')}` : '';
+    let waBtns = '';
+    if(waStudent) waBtns += `<a href="${waStudent}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px;margin-right:4px" title="Open WhatsApp chat with student">💬 WhatsApp Student</a>`;
+    if(waParent) waBtns += `<a href="${waParent}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px" title="Open WhatsApp chat with parent">💬 WhatsApp Parent</a>`;
+    pill.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#e8f0fb;color:var(--navy);border-radius:14px;font-size:12px;font-weight:600">✓ ${s.name} · ${s.rollFull}<span style="cursor:pointer;color:var(--gray-500)" onclick="_wrMsgStudentClear()">✕</span></span>
+      ${waBtns}
+    </div>`;
     pill.style.display = 'block';
   }
   document.getElementById('wr-msg-student-dropdown').style.display = 'none';
