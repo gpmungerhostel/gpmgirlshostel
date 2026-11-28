@@ -2941,7 +2941,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v38.9';
+const EXPECTED_BACKEND_VERSION = 'v38.11';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -4938,6 +4938,8 @@ async function doResetOld() {
 }
 
 function studentLogout() {
+  // v38.11: Clear the session token on logout (same rationale as admin/warden).
+  sessionStorage.removeItem('gpm_session_token');
   csStudent=null;
   document.getElementById('cs-auth-gate').classList.remove('hidden');
   document.getElementById('cs-profile').classList.add('hidden');
@@ -7424,6 +7426,8 @@ async function wardenLogin() {
 }
 
 function wardenLogout() {
+  // v38.11: Clear the session token on logout (same rationale as adminLogout).
+  sessionStorage.removeItem('gpm_session_token');
   document.getElementById('wr-dashboard').classList.add('hidden');
   document.getElementById('wr-login').classList.remove('hidden');
   document.getElementById('wr-id').value='';
@@ -11022,9 +11026,15 @@ async function loadStudentProfileImages(rollFull) {
 async function loadMyGrievances() {
   if(!csStudent) return;
   const listEl = document.getElementById('cs-grievance-list');
+  if(!listEl) return;
   listEl.innerHTML = '<p style="color:var(--gray-400);font-size:13px">Loading…</p>';
   const r = await callBackend('getMyGrievances', {rollFull: csStudent.rollFull});
-  if(!r.success) { listEl.innerHTML = '<p style="color:var(--danger)">Failed to load.</p>'; return; }
+  // v38.10: Friendlier failure state — show the backend error + a Retry button
+  // instead of the terse "Failed to load." that gave no clue what went wrong.
+  if(!r.success) {
+    listEl.innerHTML = `<p style="color:var(--danger);font-size:13px">⚠ Failed to load grievances: ${r.error||'Unknown error'}<br/><button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="loadMyGrievances()">🔄 Retry</button></p>`;
+    return;
+  }
   const list = r.grievances || [];
   if(!list.length) { listEl.innerHTML = '<p style="color:var(--gray-400);font-size:13px">No grievances submitted yet.</p>'; return; }
   const statusBadge = s => {
@@ -11119,7 +11129,14 @@ async function loadWardenGrievances() {
   if(!listEl) return;
   listEl.innerHTML = '<p style="color:var(--gray-400);font-size:13px">Loading…</p>';
   const r = await callBackend('getAllGrievances', {});
-  if(!r.success) { listEl.innerHTML = '<p style="color:var(--danger)">Failed to load.</p>'; return; }
+  // v38.10: Friendlier failure state — show the backend error + a Retry button
+  // instead of the terse "Failed to load." that gave no clue what went wrong.
+  // The underlying N+1 rowToGrievance bottleneck is also fixed server-side, so
+  // this should now only appear on genuine transient errors.
+  if(!r.success) {
+    listEl.innerHTML = `<p style="color:var(--danger);font-size:13px">⚠ Failed to load grievances: ${r.error||'Unknown error'}<br/><button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="loadWardenGrievances()">🔄 Retry</button></p>`;
+    return;
+  }
   wrGrievancesCache = r.grievances || [];
   // Update badge
   const pending = wrGrievancesCache.filter(g => g.status === 'pending').length;
@@ -11934,6 +11951,11 @@ async function adminLogin() {
 }
 
 function adminLogout() {
+  // v38.11: Clear the session token on logout. Previously the admin's token
+  // stayed in sessionStorage after logout, so the next login attempt could
+  // reuse a stale/invalid token and the admin portal would auto-logout
+  // again on the first callBackend. Clearing here guarantees a clean slate.
+  sessionStorage.removeItem('gpm_session_token');
   document.getElementById('adm-dashboard').classList.add('hidden');
   document.getElementById('adm-detail-panel').classList.add('hidden');
   document.getElementById('adm-login').classList.remove('hidden');
