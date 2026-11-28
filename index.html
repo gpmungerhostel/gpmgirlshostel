@@ -2941,7 +2941,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v38.11';
+const EXPECTED_BACKEND_VERSION = 'v38.13';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -4937,8 +4937,19 @@ async function doResetOld() {
   }
 }
 
+// v38.13: Ask the backend to delete this device's session row. Fire-and-forget:
+// we don't await or block the UI — if the network is slow the user still logs
+// out instantly, and the row is cleaned up server-side in the background.
+function _invalidateSessionServerSide() {
+  const t = sessionStorage.getItem('gpm_session_token');
+  if(!t) return;
+  // callBackend sends the token in the body, so the backend can match+delete it.
+  // Suppress errors entirely — logout must never fail client-side because the
+  // server delete didn't work (the row will expire on its own via the 1h TTL).
+  callBackend('logoutUser', {sessionToken: t}).catch(()=>{});
+}
 function studentLogout() {
-  // v38.11: Clear the session token on logout (same rationale as admin/warden).
+  _invalidateSessionServerSide(); // v38.13: delete session row server-side
   sessionStorage.removeItem('gpm_session_token');
   csStudent=null;
   document.getElementById('cs-auth-gate').classList.remove('hidden');
@@ -7426,7 +7437,7 @@ async function wardenLogin() {
 }
 
 function wardenLogout() {
-  // v38.11: Clear the session token on logout (same rationale as adminLogout).
+  _invalidateSessionServerSide(); // v38.13: delete session row server-side
   sessionStorage.removeItem('gpm_session_token');
   document.getElementById('wr-dashboard').classList.add('hidden');
   document.getElementById('wr-login').classList.remove('hidden');
@@ -11951,10 +11962,7 @@ async function adminLogin() {
 }
 
 function adminLogout() {
-  // v38.11: Clear the session token on logout. Previously the admin's token
-  // stayed in sessionStorage after logout, so the next login attempt could
-  // reuse a stale/invalid token and the admin portal would auto-logout
-  // again on the first callBackend. Clearing here guarantees a clean slate.
+  _invalidateSessionServerSide(); // v38.13: delete session row server-side
   sessionStorage.removeItem('gpm_session_token');
   document.getElementById('adm-dashboard').classList.add('hidden');
   document.getElementById('adm-detail-panel').classList.add('hidden');
