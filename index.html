@@ -417,6 +417,11 @@
           <small id="fsize-photo">50 KB – 200 KB allowed</small>
         </div>
       </div>
+      <!-- v42.0 camera buttons -->
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('photo', true)">📷 Take Photo</button>
+        <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('photo', false)">📁 Choose Photo</button>
+      </div>
       <input type="file" id="file-photo" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('photo',50,200)"/>
       <div class="err-msg hidden" id="err-photo"></div>
     </div>
@@ -508,6 +513,11 @@
       <div class="file-zone" id="zone-sig" onclick="document.getElementById('file-sig').click()">
         <div class="file-icon" id="icon-sig">✍️</div>
         <div class="file-info"><p id="fname-sig">Upload signature image</p><small id="fsize-sig">20–100 KB</small></div>
+      </div>
+      <!-- v42.0 camera buttons -->
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('sig', true)">📷 Take Photo</button>
+        <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('sig', false)">📁 Choose Photo</button>
       </div>
       <input type="file" id="file-sig" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('sig',20,100)"/>
       <div class="err-msg hidden" id="err-sig"></div>
@@ -953,6 +963,11 @@
             <div class="file-icon" id="icon-cs-photo">📷</div>
             <div class="file-info"><p id="fname-cs-photo">Click to upload new photo</p><small>50–200 KB</small></div>
           </div>
+          <!-- v42.0 camera buttons -->
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('cs-photo', true)">📷 Take Photo</button>
+            <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('cs-photo', false)">📁 Choose Photo</button>
+          </div>
           <input type="file" id="file-cs-photo" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('cs-photo',50,200)"/>
         </div>
         <div class="field">
@@ -960,6 +975,11 @@
           <div class="file-zone" id="zone-cs-sig" onclick="document.getElementById('file-cs-sig').click()">
             <div class="file-icon" id="icon-cs-sig">✍️</div>
             <div class="file-info"><p id="fname-cs-sig">Click to upload new signature</p><small>20–100 KB</small></div>
+          </div>
+          <!-- v42.0 camera buttons -->
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('cs-sig', true)">📷 Take Photo</button>
+            <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('cs-sig', false)">📁 Choose Photo</button>
           </div>
           <input type="file" id="file-cs-sig" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('cs-sig',20,100)"/>
         </div>
@@ -1035,7 +1055,7 @@
         </button>
         <button class="tab-btn" onclick="wrTab('unlock')">🔓 Unlock Account</button>
         <button class="tab-btn" onclick="wrTab('datesettings')">📅 Date Windows</button>
-        <button class="tab-btn" onclick="wrTab('reports')">📊 Reports</button>        <button class="tab-btn" onclick="wrTab('messages')" id="wr-tab-btn-messages">✉️ Messages</button>
+        <button class="tab-btn" onclick="wrTab('reports')">📊 Reports</button>        <button class="tab-btn" onclick="wrTab('attcomp')" id="wr-tab-btn-attcomp">📊 Attendance Compliance</button>        <button class="tab-btn" onclick="wrTab('messages')" id="wr-tab-btn-messages">✉️ Messages</button>
         <button class="tab-btn" onclick="wrTab('notices')" id="wr-tab-btn-notices">📢 Notices</button>
 
         <button class="tab-btn" onclick="wrTab('editstudent')" id="wr-tab-btn-editstudent">✏️ Edit Student</button>
@@ -1062,7 +1082,7 @@
         <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <div style="position:relative;flex:1;min-width:200px;max-width:380px">
             <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
-            <input id="wr-students-search" type="text" placeholder="Search by name or roll number…"
+            <input id="wr-students-search" type="text" placeholder="Search by name, roll no., or room no.…"
               style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
               oninput="wrFilterStudents()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
           </div>
@@ -1735,13 +1755,453 @@
           </div>
         </div>
 
-        <!-- ── REPORT 2: LEAVE LOG ────────────────────────────────────────── -->
+        <!-- ── REPORT 3: DEBARMENT REGISTER ──────────────────────────────── -->
+        <div style="border:1.5px solid #f5c6c6;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#7a1a1a,#a02828);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🚫</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 2 — Debarment Register</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">All debarred students · debarment period · reason · status</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="background:#fff;color:#7a1a1a;border-color:#fff;font-weight:600" onclick="generateDebarReport('xlsx')">⬇ Download .xlsx</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateDebarReport('pdf')">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#fff5f5">
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Roll No. / Name</label>
+                  <input type="text" id="rpt3-filter-roll" placeholder="Search…" oninput="renderDebarReport()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Semester / Session</label>
+                  <input type="text" id="rpt3-filter-sem" placeholder="e.g. Odd 2026 or Even 2027" oninput="renderDebarReport()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Debar Status</label>
+                  <select id="rpt3-filter-status" onchange="renderDebarReport()">
+                    <option value="all">All Records</option>
+                    <option value="active">Active Only</option>
+                    <option value="lifted">Lifted Only</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
+                  <button class="btn btn-sm btn-secondary" onclick="clearRpt3Filters()" style="width:100%">✕ Clear</button>
+                </div>
+              </div>
+              <span id="rpt3-count" style="font-size:12px;color:var(--gray-600)"></span>
+            </div>
+            <div id="rpt3-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
+              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
+            </div>
+            <div id="rpt3-summary" style="margin-top:12px;display:none">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Records</div>
+                  <div id="rpt3-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Active Debars</div>
+                  <div id="rpt3-sum-active" style="font-size:20px;font-weight:700;color:var(--danger)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Lifted</div>
+                  <div id="rpt3-sum-lifted" style="font-size:20px;font-weight:700;color:var(--success)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Fee Waivers</div>
+                  <div id="rpt3-sum-waived" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button class="btn btn-sm" style="background:#7a1a1a;color:#fff;border-color:#7a1a1a" onclick="loadDebarReport()" id="btn-load-rpt3">🔄 Load / Refresh Report</button>
+              <span id="rpt3-load-status" style="font-size:12px;margin-left:10px"></span>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ── REPORT 4: FINES REGISTER ─────────────────────────────────── -->
+        <div style="border:1.5px solid #ffe0b2;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#7a4000,#b35a00);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">💰</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 3 — Student Fines Register</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">All imposed fines · payment status · revocations · office orders</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="background:#fff;color:#7a4000;border-color:#fff;font-weight:600" onclick="generateFinesReport('xlsx')">⬇ Download .xlsx</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateFinesReport('pdf')">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#fff8f0">
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Roll No. / Name</label>
+                  <input type="text" id="rpt4-filter-roll" placeholder="Search…" oninput="renderFinesReport()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Fine Category</label>
+                  <select id="rpt4-filter-category" onchange="renderFinesReport()">
+                    <option value="">All Categories</option>
+                    <option>Discipline violation</option>
+                    <option>Late return</option>
+                    <option>Late fine</option>
+                    <option>Damage to property</option>
+                    <option>Noise complaint</option>
+                    <option>Ragging</option>
+                    <option>Unauthorized absence</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Payment Status</label>
+                  <select id="rpt4-filter-status" onchange="renderFinesReport()">
+                    <option value="">All</option>
+                    <option value="outstanding">Outstanding</option>
+                    <option value="paid">Paid &amp; Verified</option>
+                    <option value="pending">Payment Pending Verification</option>
+                    <option value="revoked">Revoked</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
+                  <button class="btn btn-sm btn-secondary" onclick="clearRpt4Filters()" style="width:100%">✕ Clear</button>
+                </div>
+              </div>
+              <span id="rpt4-count" style="font-size:12px;color:var(--gray-600)"></span>
+            </div>
+            <div id="rpt4-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
+              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
+            </div>
+            <div id="rpt4-summary" style="margin-top:12px;display:none">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Fines</div>
+                  <div id="rpt4-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Amount Imposed</div>
+                  <div id="rpt4-sum-imposed" style="font-size:20px;font-weight:700;color:var(--danger)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Collected (Verified)</div>
+                  <div id="rpt4-sum-collected" style="font-size:20px;font-weight:700;color:var(--success)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Outstanding</div>
+                  <div id="rpt4-sum-outstanding" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button class="btn btn-sm" style="background:#7a4000;color:#fff;border-color:#7a4000" onclick="loadFinesReport()" id="btn-load-rpt4">🔄 Load / Refresh Report</button>
+              <span id="rpt4-load-status" style="font-size:12px;margin-left:10px"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── REPORT 5: ALUMNI LIST ──────────────────────────────────────── -->
+        <div style="border:1.5px solid #d4c8f0;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#3a1a7c,#5c3aaa);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🎓</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 4 — Alumni Students List</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Students who have vacated the hostel · No Dues · session history</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="background:#fff;color:#3a1a7c;border-color:#fff;font-weight:600" onclick="generateAlumniReport('xlsx')">⬇ Download .xlsx</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateAlumniReport('pdf')">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f5f0ff">
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Roll No. / Name</label>
+                  <input type="text" id="rpt5-filter-roll" placeholder="Search…" oninput="renderAlumniReport()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Hostel Block</label>
+                  <input type="text" id="rpt5-filter-hostel" placeholder="e.g. Block A" oninput="renderAlumniReport()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>No Dues Status</label>
+                  <select id="rpt5-filter-nodues" onchange="renderAlumniReport()">
+                    <option value="">All</option>
+                    <option value="issued">No Dues Issued</option>
+                    <option value="not_issued">Not Yet Issued</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
+                  <button class="btn btn-sm btn-secondary" onclick="clearRpt5Filters()" style="width:100%">✕ Clear</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <label style="font-size:12px;color:var(--gray-600)">Sort by:</label>
+                <select id="rpt5-sort" style="font-size:12px;padding:4px 8px" onchange="renderAlumniReport()">
+                  <option value="name">Name</option>
+                  <option value="roll">Roll No.</option>
+                  <option value="vacated">Vacated Date</option>
+                </select>
+                <span id="rpt5-count" style="font-size:12px;color:var(--gray-600);margin-left:auto"></span>
+              </div>
+            </div>
+            <div id="rpt5-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
+              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
+            </div>
+            <div id="rpt5-summary" style="margin-top:12px;display:none">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Alumni</div>
+                  <div id="rpt5-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">No Dues Issued</div>
+                  <div id="rpt5-sum-nodues" style="font-size:20px;font-weight:700;color:var(--success)">—</div>
+                </div>
+                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Pending No Dues</div>
+                  <div id="rpt5-sum-pending" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
+                </div>
+                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Caution Money Refunded</div>
+                  <div id="rpt5-sum-caution" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button class="btn btn-sm" style="background:#3a1a7c;color:#fff;border-color:#3a1a7c" onclick="loadAlumniReport()" id="btn-load-rpt5">🔄 Load / Refresh Report</button>
+              <span id="rpt5-load-status" style="font-size:12px;margin-left:10px"></span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end wr-tab-reports -->
+
+      <!-- ── ATTENDANCE COMPLIANCE TAB (v44.0) ─────────────────────────────── -->
+      <div id="wr-tab-attcomp" class="hidden">
+        <div class="alert alert-info" style="font-size:12.5px;margin-bottom:14px">
+          📊 <strong>Attendance Compliance</strong> — match biometric attendance (.dat) with
+          approved leave to compile a monthly report. Holiday settings, compliance report,
+          and the Student Leave Log (moved here from Reports) all live in this tab.
+        </div>
+
+        <!-- ── SUB A: HOLIDAY SETTINGS ────────────────────────────────────── -->
+        <div style="border:1.5px solid #b8d4e3;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#0f2744,#1a3a5c);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">📅</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">A. Holiday Settings</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Institute holidays — any date (including Sunday) can be a holiday</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4f8fb">
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>From <span class="req">*</span></label>
+                  <input type="date" id="ac-hol-start"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>To <span class="req">*</span></label>
+                  <input type="date" id="ac-hol-end"/>
+                </div>
+                <div class="field" style="margin-bottom:0;flex:2">
+                  <label>Description</label>
+                  <input type="text" id="ac-hol-desc" placeholder="e.g. Republic Day / Diwali / Exam Day"/>
+                </div>
+                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
+                  <button class="btn btn-primary" style="width:100%" onclick="AttComp.addHoliday()">➕ Add Holiday</button>
+                </div>
+              </div>
+              <div id="ac-hol-msg" style="font-size:12px;margin-top:6px"></div>
+            </div>
+            <div id="ac-hol-list" style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);max-height:240px;overflow-y:auto">
+              <div style="padding:18px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Refresh</strong> to load holidays.</div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="btn btn-sm btn-secondary" onclick="AttComp.loadHolidays()">🔄 Refresh Holiday List</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SUB B: ATTENDANCE COMPLIANCE REPORT ────────────────────────── -->
         <div style="border:1.5px solid #d4edda;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
           <div style="background:linear-gradient(135deg,#1a6b3c,#2d8a57);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
             <div style="display:flex;align-items:center;gap:10px">
               <span style="font-size:22px">📋</span>
               <div>
-                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 2 — Student Leave Log Report</div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">B. Attendance Compliance Report</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Uses .dat files saved on Drive (Section C) → pick a date window → generate compiled report</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4fff7">
+            <!-- v51.0: Section B no longer uploads .dat files. It reads punches
+                 directly from the saved "Biometric Attendance" sheet (populated
+                 by the "Upload & Save" button in Section C). Just pick a date
+                 window and click Generate. If no data is saved yet for the
+                 window, the report shows everyone as absent/not-registered. -->
+            <!-- Step 1: pick a date window -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">Step 1 — Pick a date window</div>
+              <div class="form-row" style="margin-bottom:10px">
+                <div class="field" style="margin-bottom:0">
+                  <label>From <span class="req">*</span></label>
+                  <input type="date" id="ac-from"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>To <span class="req">*</span></label>
+                  <input type="date" id="ac-to"/>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:6px">
+                <span style="cursor:help;border-bottom:1px dotted var(--gray-400)" title="This report reads the .dat files saved on Drive (uploaded in Section C). Upload &amp; save them there first, then pick a window here and generate.">ℹ Tip: reads .dat files from Section C</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn btn-primary" onclick="AttComp.generate()" id="ac-gen-btn">📊 Generate Compliance Report</button>
+                <span id="ac-gen-status" style="font-size:12px;align-self:center"></span>
+              </div>
+            </div>
+
+            <!-- Step 2: per-file load summary -->
+            <div id="ac-files-summary" style="display:none;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:8px">Step 2 — Per-file load summary</div>
+              <div id="ac-files-table" style="overflow-x:auto"></div>
+            </div>
+
+            <!-- Step 3: preview table -->
+            <div id="ac-preview-wrap" style="display:none">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">Step 3 — Compiled Compliance Report</div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-sm" style="background:#1a6b3c;color:#fff;border-color:#1a6b3c" onclick="AttComp.exportXlsx()">⬇ Download .xlsx</button>
+                  <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#1a6b3c;border-color:#1a6b3c" onclick="AttComp.exportPdf()">🖨 Download PDF</button>
+                </div>
+              </div>
+              <div id="ac-period-banner" style="background:#eef7ef;border:1.5px solid #1a6b3c;border-radius:var(--radius-md);padding:10px 14px;margin-bottom:10px"></div>
+              <div id="ac-preview-table" style="overflow-x:auto;max-height:520px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff"></div>
+              <div id="ac-notreg-wrap" style="display:none;margin-top:12px">
+                <div style="font-size:12px;font-weight:700;color:var(--warning);margin-bottom:6px">⚠ Students Not Registered in Biometric (no punches found in uploaded files)</div>
+                <div id="ac-notreg-list" style="font-size:12px;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:10px 12px"></div>
+              </div>
+              <div id="ac-unmatched-wrap" style="display:none;margin-top:12px">
+                <div style="font-size:12px;font-weight:700;color:var(--warning);margin-bottom:6px">⚠ Unmatched PINs (not in student database)</div>
+                <div id="ac-unmatched-list" style="font-size:12px;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:10px 12px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SUB C: BIOMETRIC ATTENDANCE RAW DATA (v45.0) ───────────────── -->
+        <div style="border:1.5px solid #cfe2ff;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#0f2744,#1a4a7c);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🗄️</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">C. Biometric Attendance — Raw Data</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Archive of every punch from uploaded .dat files · export to .xlsx or PDF with summary</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="background:#fff;color:#0f2744;border-color:#fff;font-weight:600" onclick="AttComp.exportBioRaw('xlsx')">⬇ Download .xlsx</button>
+              <button class="btn btn-sm" style="background:#fff;color:#0f2744;border-color:#fff;font-weight:600" onclick="AttComp.exportBioRawCSV()">⬇ Download .csv</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="AttComp.exportBioRaw('pdf')">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4f8ff">
+            <div style="font-size:12px;color:var(--gray-600);margin-bottom:10px">
+              <span style="cursor:help;border-bottom:1px dotted var(--gray-400)" title="Export every archived punch (PIN, roll, date, time, source file) for a chosen period, with a summary report appended. Pick a preset below or set a custom date range, then click Load Preview to see the count and summary before downloading. Re-uploading the same .dat updates existing rows in place (dedup by PIN + date + time); new punches are appended.">ℹ About this panel — hover for full instructions</span>
+            </div>
+
+            <!-- v51.0: .dat upload moved here from Section B. Section C is where
+                 the saved raw biometric attendance data is archived and then
+                 downloaded. The "Upload & Save" button parses the selected .dat
+                 file(s) and persists every punch to the backend "Biometric
+                 Attendance" sheet (dedup by PIN+date+time). Once saved, the
+                 Compliance Report in Section B reads directly from that sheet —
+                 no file re-upload needed. -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">📤 Upload &amp; Save Biometric .dat file(s)</div>
+              <div class="field" style="margin-bottom:0">
+                <label>Biometric .dat file(s) <span class="req">*</span></label>
+                <input type="file" id="ac-dat-files" accept=".dat,.txt" multiple style="font-size:12px" onchange="AttComp.listSelectedFiles()"/>
+                <div id="ac-files-list" style="font-size:12px;color:var(--gray-600);margin-top:6px"></div>
+                <div style="font-size:11px;color:var(--gray-500);margin-top:4px"><span style="cursor:help;border-bottom:1px dotted var(--gray-400)" title="Select all device exports for the period together (multi-device supported). Files are saved as-is to Google Drive (Biometric Raw Attendance files) and indexed by month — the compliance report in Section B reads them directly from Drive. Re-uploading a same-named file overwrites it.">ℹ Multi-device .dat uploads — hover for details</span></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+                  <button class="btn btn-primary" onclick="AttComp.uploadAndSave()" id="ac-save-btn">💾 Upload &amp; Save to Drive</button>
+                  <span id="ac-save-status" style="font-size:12px;align-self:center"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- v52.0: Biometric Index table — one row per uploaded .dat file.
+                 Loaded on tab enter and refreshed after each upload. -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">🗂️ Saved Biometric Files (Index)</div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm btn-secondary" onclick="AttComp.reindexFromDrive()" id="ac-reindex-btn">🔍 Re-scan Drive</button>
+                  <button class="btn btn-sm btn-secondary" onclick="AttComp.loadBiometricIndex()">↻ Refresh</button>
+                </div>
+              </div>
+              <div id="ac-bio-index" style="font-size:12px"></div>
+            </div>
+
+            <!-- Preset chips -->
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('today')">Today</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('yesterday')">Yesterday</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('week')">This Week</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('lastweek')">Last Week</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('month')">This Month</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('lastmonth')">Last Month</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('30')">Last 30 Days</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('all')">All Data</button>
+            </div>
+
+            <div class="form-row" style="margin-bottom:12px">
+              <div class="field" style="margin-bottom:0">
+                <label>Date Range — From</label>
+                <input type="date" id="ac-bio-from"/>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>Date Range — To</label>
+                <input type="date" id="ac-bio-to"/>
+              </div>
+              <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;gap:6px">
+                <button class="btn btn-sm" style="background:#0f2744;color:#fff;border-color:#0f2744" onclick="AttComp.previewBioCount()">👁 Load Preview</button>
+                <button class="btn btn-sm btn-secondary" onclick="AttComp.clearBioFilters()">✕ Clear</button>
+              </div>
+            </div>
+            <div id="ac-bio-status" style="font-size:12px;color:var(--gray-600);min-height:18px;margin-bottom:10px"></div>
+            <!-- Preview + summary area -->
+            <div id="ac-bio-preview" style="display:none;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px"></div>
+          </div>
+        </div>
+
+        <!-- ── SUB D: LEAVE LOG (moved from Reports tab) ──────────────────── -->
+        <div style="border:1.5px solid #d4edda;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#1a6b3c,#2d8a57);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">📋</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">D. Student Leave Log Report</div>
                 <div style="font-size:11px;color:rgba(255,255,255,.65)">Session-wise leave history · status · excessive leave flags</div>
               </div>
             </div>
@@ -1836,242 +2296,8 @@
             </div>
           </div>
         </div>
+      </div><!-- end wr-tab-attcomp -->
 
-        <!-- ── REPORT 3: DEBARMENT REGISTER ──────────────────────────────── -->
-        <div style="border:1.5px solid #f5c6c6;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
-          <div style="background:linear-gradient(135deg,#7a1a1a,#a02828);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div style="display:flex;align-items:center;gap:10px">
-              <span style="font-size:22px">🚫</span>
-              <div>
-                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 3 — Debarment Register</div>
-                <div style="font-size:11px;color:rgba(255,255,255,.65)">All debarred students · debarment period · reason · status</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-sm" style="background:#fff;color:#7a1a1a;border-color:#fff;font-weight:600" onclick="generateDebarReport('xlsx')">⬇ Download .xlsx</button>
-              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateDebarReport('pdf')">🖨 Print / PDF</button>
-            </div>
-          </div>
-          <div style="padding:16px 20px;background:#fff5f5">
-            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
-              <div class="form-row" style="margin-bottom:8px">
-                <div class="field" style="margin-bottom:0">
-                  <label>Roll No. / Name</label>
-                  <input type="text" id="rpt3-filter-roll" placeholder="Search…" oninput="renderDebarReport()"/>
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>Semester / Session</label>
-                  <input type="text" id="rpt3-filter-sem" placeholder="e.g. Odd 2026 or Even 2027" oninput="renderDebarReport()"/>
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>Debar Status</label>
-                  <select id="rpt3-filter-status" onchange="renderDebarReport()">
-                    <option value="all">All Records</option>
-                    <option value="active">Active Only</option>
-                    <option value="lifted">Lifted Only</option>
-                  </select>
-                </div>
-                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
-                  <button class="btn btn-sm btn-secondary" onclick="clearRpt3Filters()" style="width:100%">✕ Clear</button>
-                </div>
-              </div>
-              <span id="rpt3-count" style="font-size:12px;color:var(--gray-600)"></span>
-            </div>
-            <div id="rpt3-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
-              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
-            </div>
-            <div id="rpt3-summary" style="margin-top:12px;display:none">
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Records</div>
-                  <div id="rpt3-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
-                </div>
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Active Debars</div>
-                  <div id="rpt3-sum-active" style="font-size:20px;font-weight:700;color:var(--danger)">—</div>
-                </div>
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Lifted</div>
-                  <div id="rpt3-sum-lifted" style="font-size:20px;font-weight:700;color:var(--success)">—</div>
-                </div>
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Fee Waivers</div>
-                  <div id="rpt3-sum-waived" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
-                </div>
-              </div>
-            </div>
-            <div style="margin-top:12px">
-              <button class="btn btn-sm" style="background:#7a1a1a;color:#fff;border-color:#7a1a1a" onclick="loadDebarReport()" id="btn-load-rpt3">🔄 Load / Refresh Report</button>
-              <span id="rpt3-load-status" style="font-size:12px;margin-left:10px"></span>
-            </div>
-          </div>
-        </div>
-
-
-        <!-- ── REPORT 4: FINES REGISTER ─────────────────────────────────── -->
-        <div style="border:1.5px solid #ffe0b2;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
-          <div style="background:linear-gradient(135deg,#7a4000,#b35a00);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div style="display:flex;align-items:center;gap:10px">
-              <span style="font-size:22px">💰</span>
-              <div>
-                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 4 — Student Fines Register</div>
-                <div style="font-size:11px;color:rgba(255,255,255,.65)">All imposed fines · payment status · revocations · office orders</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-sm" style="background:#fff;color:#7a4000;border-color:#fff;font-weight:600" onclick="generateFinesReport('xlsx')">⬇ Download .xlsx</button>
-              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateFinesReport('pdf')">🖨 Print / PDF</button>
-            </div>
-          </div>
-          <div style="padding:16px 20px;background:#fff8f0">
-            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
-              <div class="form-row" style="margin-bottom:8px">
-                <div class="field" style="margin-bottom:0">
-                  <label>Roll No. / Name</label>
-                  <input type="text" id="rpt4-filter-roll" placeholder="Search…" oninput="renderFinesReport()"/>
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>Fine Category</label>
-                  <select id="rpt4-filter-category" onchange="renderFinesReport()">
-                    <option value="">All Categories</option>
-                    <option>Discipline violation</option>
-                    <option>Late return</option>
-                    <option>Late fine</option>
-                    <option>Damage to property</option>
-                    <option>Noise complaint</option>
-                    <option>Ragging</option>
-                    <option>Unauthorized absence</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>Payment Status</label>
-                  <select id="rpt4-filter-status" onchange="renderFinesReport()">
-                    <option value="">All</option>
-                    <option value="outstanding">Outstanding</option>
-                    <option value="paid">Paid &amp; Verified</option>
-                    <option value="pending">Payment Pending Verification</option>
-                    <option value="revoked">Revoked</option>
-                  </select>
-                </div>
-                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
-                  <button class="btn btn-sm btn-secondary" onclick="clearRpt4Filters()" style="width:100%">✕ Clear</button>
-                </div>
-              </div>
-              <span id="rpt4-count" style="font-size:12px;color:var(--gray-600)"></span>
-            </div>
-            <div id="rpt4-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
-              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
-            </div>
-            <div id="rpt4-summary" style="margin-top:12px;display:none">
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Fines</div>
-                  <div id="rpt4-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
-                </div>
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Amount Imposed</div>
-                  <div id="rpt4-sum-imposed" style="font-size:20px;font-weight:700;color:var(--danger)">—</div>
-                </div>
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Collected (Verified)</div>
-                  <div id="rpt4-sum-collected" style="font-size:20px;font-weight:700;color:var(--success)">—</div>
-                </div>
-                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Outstanding</div>
-                  <div id="rpt4-sum-outstanding" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
-                </div>
-              </div>
-            </div>
-            <div style="margin-top:12px">
-              <button class="btn btn-sm" style="background:#7a4000;color:#fff;border-color:#7a4000" onclick="loadFinesReport()" id="btn-load-rpt4">🔄 Load / Refresh Report</button>
-              <span id="rpt4-load-status" style="font-size:12px;margin-left:10px"></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── REPORT 5: ALUMNI LIST ──────────────────────────────────────── -->
-        <div style="border:1.5px solid #d4c8f0;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
-          <div style="background:linear-gradient(135deg,#3a1a7c,#5c3aaa);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div style="display:flex;align-items:center;gap:10px">
-              <span style="font-size:22px">🎓</span>
-              <div>
-                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Report 5 — Alumni Students List</div>
-                <div style="font-size:11px;color:rgba(255,255,255,.65)">Students who have vacated the hostel · No Dues · session history</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-sm" style="background:#fff;color:#3a1a7c;border-color:#fff;font-weight:600" onclick="generateAlumniReport('xlsx')">⬇ Download .xlsx</button>
-              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateAlumniReport('pdf')">🖨 Print / PDF</button>
-            </div>
-          </div>
-          <div style="padding:16px 20px;background:#f5f0ff">
-            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
-              <div class="form-row" style="margin-bottom:8px">
-                <div class="field" style="margin-bottom:0">
-                  <label>Roll No. / Name</label>
-                  <input type="text" id="rpt5-filter-roll" placeholder="Search…" oninput="renderAlumniReport()"/>
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>Hostel Block</label>
-                  <input type="text" id="rpt5-filter-hostel" placeholder="e.g. Block A" oninput="renderAlumniReport()"/>
-                </div>
-                <div class="field" style="margin-bottom:0">
-                  <label>No Dues Status</label>
-                  <select id="rpt5-filter-nodues" onchange="renderAlumniReport()">
-                    <option value="">All</option>
-                    <option value="issued">No Dues Issued</option>
-                    <option value="not_issued">Not Yet Issued</option>
-                  </select>
-                </div>
-                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
-                  <button class="btn btn-sm btn-secondary" onclick="clearRpt5Filters()" style="width:100%">✕ Clear</button>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;align-items:center">
-                <label style="font-size:12px;color:var(--gray-600)">Sort by:</label>
-                <select id="rpt5-sort" style="font-size:12px;padding:4px 8px" onchange="renderAlumniReport()">
-                  <option value="name">Name</option>
-                  <option value="roll">Roll No.</option>
-                  <option value="vacated">Vacated Date</option>
-                </select>
-                <span id="rpt5-count" style="font-size:12px;color:var(--gray-600);margin-left:auto"></span>
-              </div>
-            </div>
-            <div id="rpt5-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
-              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
-            </div>
-            <div id="rpt5-summary" style="margin-top:12px;display:none">
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Alumni</div>
-                  <div id="rpt5-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
-                </div>
-                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">No Dues Issued</div>
-                  <div id="rpt5-sum-nodues" style="font-size:20px;font-weight:700;color:var(--success)">—</div>
-                </div>
-                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Pending No Dues</div>
-                  <div id="rpt5-sum-pending" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
-                </div>
-                <div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
-                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Caution Money Refunded</div>
-                  <div id="rpt5-sum-caution" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
-                </div>
-              </div>
-            </div>
-            <div style="margin-top:12px">
-              <button class="btn btn-sm" style="background:#3a1a7c;color:#fff;border-color:#3a1a7c" onclick="loadAlumniReport()" id="btn-load-rpt5">🔄 Load / Refresh Report</button>
-              <span id="rpt5-load-status" style="font-size:12px;margin-left:10px"></span>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- end wr-tab-reports -->
 
       <!-- Debar Students Tab -->      <!-- Messages Tab (v25.5) -->
       <div id="wr-tab-messages" class="hidden">
@@ -2549,6 +2775,7 @@
         </button>        <button class="tab-btn" onclick="admTab('messages')" id="adm-tab-btn-messages">✉️ Messages</button>
 
         <button class="tab-btn" onclick="admTab('nodues')">No Dues Pre-Check</button>
+        <button class="tab-btn" onclick="admTab('attcomp')" id="adm-tab-btn-attcomp">📊 Attendance Compliance</button>
       </div>
 
       <!-- ── PAYMENT VERIFICATION TAB ── -->
@@ -2743,6 +2970,11 @@
                     <div class="file-icon" id="icon-adm-insp-photo-room" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-room" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
+                  <!-- v42.0 camera buttons -->
+                  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-room', true)">📷 Take Photo</button>
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-room', false)">📁 Choose Photo</button>
+                  </div>
                   <input type="file" id="file-adm-insp-photo-room" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('adm-insp-photo-room',20,500)"/>
                   <div class="err-msg hidden" id="err-adm-insp-photo-room"></div>
                 </div>
@@ -2775,6 +3007,11 @@
                   <div class="file-zone" id="zone-adm-insp-photo-bed" onclick="document.getElementById('file-adm-insp-photo-bed').click()" style="padding:10px 12px">
                     <div class="file-icon" id="icon-adm-insp-photo-bed" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-bed" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
+                  </div>
+                  <!-- v42.0 camera buttons -->
+                  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-bed', true)">📷 Take Photo</button>
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-bed', false)">📁 Choose Photo</button>
                   </div>
                   <input type="file" id="file-adm-insp-photo-bed" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('adm-insp-photo-bed',20,500)"/>
                   <div class="err-msg hidden" id="err-adm-insp-photo-bed"></div>
@@ -2809,6 +3046,11 @@
                     <div class="file-icon" id="icon-adm-insp-photo-chair" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-chair" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
+                  <!-- v42.0 camera buttons -->
+                  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-chair', true)">📷 Take Photo</button>
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-chair', false)">📁 Choose Photo</button>
+                  </div>
                   <input type="file" id="file-adm-insp-photo-chair" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('adm-insp-photo-chair',20,500)"/>
                   <div class="err-msg hidden" id="err-adm-insp-photo-chair"></div>
                 </div>
@@ -2842,6 +3084,11 @@
                     <div class="file-icon" id="icon-adm-insp-photo-table" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-table" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
+                  <!-- v42.0 camera buttons -->
+                  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-table', true)">📷 Take Photo</button>
+                    <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('adm-insp-photo-table', false)">📁 Choose Photo</button>
+                  </div>
                   <input type="file" id="file-adm-insp-photo-table" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('adm-insp-photo-table',20,500)"/>
                   <div class="err-msg hidden" id="err-adm-insp-photo-table"></div>
                 </div>
@@ -2859,6 +3106,313 @@
       </div>
 
     </div><!-- .card -->
+      <!-- ── ATTENDANCE COMPLIANCE TAB (v44.0) ─────────────────────────────── -->
+      <div id="adm-tab-attcomp" class="hidden">
+        <div class="alert alert-info" style="font-size:12.5px;margin-bottom:14px">
+          📊 <strong>Attendance Compliance</strong> (admin) — same as the warden view: match biometric
+          attendance (.dat) with approved leave to compile a monthly report. Holiday settings,
+          compliance report, and the Student Leave Log all live in this tab.
+        </div>
+
+        <!-- ── SUB A: HOLIDAY SETTINGS ────────────────────────────────────── -->
+        <div style="border:1.5px solid #b8d4e3;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#0f2744,#1a3a5c);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">📅</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">A. Holiday Settings</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Institute holidays — any date (including Sunday) can be a holiday</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4f8fb">
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>From <span class="req">*</span></label>
+                  <input type="date" id="ac-hol-start"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>To <span class="req">*</span></label>
+                  <input type="date" id="ac-hol-end"/>
+                </div>
+                <div class="field" style="margin-bottom:0;flex:2">
+                  <label>Description</label>
+                  <input type="text" id="ac-hol-desc" placeholder="e.g. Republic Day / Diwali / Exam Day"/>
+                </div>
+                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
+                  <button class="btn btn-primary" style="width:100%" onclick="AttComp.addHoliday()">➕ Add Holiday</button>
+                </div>
+              </div>
+              <div id="ac-hol-msg" style="font-size:12px;margin-top:6px"></div>
+            </div>
+            <div id="ac-hol-list" style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);max-height:240px;overflow-y:auto">
+              <div style="padding:18px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Refresh</strong> to load holidays.</div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="btn btn-sm btn-secondary" onclick="AttComp.loadHolidays()">🔄 Refresh Holiday List</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SUB B: ATTENDANCE COMPLIANCE REPORT ────────────────────────── -->
+        <div style="border:1.5px solid #d4edda;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#1a6b3c,#2d8a57);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">📋</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">B. Attendance Compliance Report</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Uses .dat files saved on Drive (Section C) → pick a date window → generate compiled report</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4fff7">
+            <!-- v51.0: Section B no longer uploads .dat files. It reads punches
+                 directly from the saved "Biometric Attendance" sheet (populated
+                 by the "Upload & Save" button in Section C). Just pick a date
+                 window and click Generate. If no data is saved yet for the
+                 window, the report shows everyone as absent/not-registered. -->
+            <!-- Step 1: pick a date window -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">Step 1 — Pick a date window</div>
+              <div class="form-row" style="margin-bottom:10px">
+                <div class="field" style="margin-bottom:0">
+                  <label>From <span class="req">*</span></label>
+                  <input type="date" id="ac-from"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>To <span class="req">*</span></label>
+                  <input type="date" id="ac-to"/>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:6px">
+                <span style="cursor:help;border-bottom:1px dotted var(--gray-400)" title="This report reads the .dat files saved on Drive (uploaded in Section C). Upload &amp; save them there first, then pick a window here and generate.">ℹ Tip: reads .dat files from Section C</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn btn-primary" onclick="AttComp.generate()" id="ac-gen-btn">📊 Generate Compliance Report</button>
+                <span id="ac-gen-status" style="font-size:12px;align-self:center"></span>
+              </div>
+            </div>
+
+            <!-- Step 2: per-file load summary -->
+            <div id="ac-files-summary" style="display:none;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:8px">Step 2 — Per-file load summary</div>
+              <div id="ac-files-table" style="overflow-x:auto"></div>
+            </div>
+
+            <!-- Step 3: preview table -->
+            <div id="ac-preview-wrap" style="display:none">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">Step 3 — Compiled Compliance Report</div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-sm" style="background:#1a6b3c;color:#fff;border-color:#1a6b3c" onclick="AttComp.exportXlsx()">⬇ Download .xlsx</button>
+                  <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#1a6b3c;border-color:#1a6b3c" onclick="AttComp.exportPdf()">🖨 Download PDF</button>
+                </div>
+              </div>
+              <div id="ac-period-banner" style="background:#eef7ef;border:1.5px solid #1a6b3c;border-radius:var(--radius-md);padding:10px 14px;margin-bottom:10px"></div>
+              <div id="ac-preview-table" style="overflow-x:auto;max-height:520px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff"></div>
+              <div id="ac-notreg-wrap" style="display:none;margin-top:12px">
+                <div style="font-size:12px;font-weight:700;color:var(--warning);margin-bottom:6px">⚠ Students Not Registered in Biometric (no punches found in uploaded files)</div>
+                <div id="ac-notreg-list" style="font-size:12px;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:10px 12px"></div>
+              </div>
+              <div id="ac-unmatched-wrap" style="display:none;margin-top:12px">
+                <div style="font-size:12px;font-weight:700;color:var(--warning);margin-bottom:6px">⚠ Unmatched PINs (not in student database)</div>
+                <div id="ac-unmatched-list" style="font-size:12px;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:10px 12px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SUB C: BIOMETRIC ATTENDANCE RAW DATA (v45.0) ───────────────── -->
+        <div style="border:1.5px solid #cfe2ff;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#0f2744,#1a4a7c);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🗄️</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">C. Biometric Attendance — Raw Data</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Archive of every punch from uploaded .dat files · export to .xlsx or PDF with summary</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="background:#fff;color:#0f2744;border-color:#fff;font-weight:600" onclick="AttComp.exportBioRaw('xlsx')">⬇ Download .xlsx</button>
+              <button class="btn btn-sm" style="background:#fff;color:#0f2744;border-color:#fff;font-weight:600" onclick="AttComp.exportBioRawCSV()">⬇ Download .csv</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="AttComp.exportBioRaw('pdf')">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4f8ff">
+            <div style="font-size:12px;color:var(--gray-600);margin-bottom:10px">
+              <span style="cursor:help;border-bottom:1px dotted var(--gray-400)" title="Export every archived punch (PIN, roll, date, time, source file) for a chosen period, with a summary report appended. Pick a preset below or set a custom date range, then click Load Preview to see the count and summary before downloading. Re-uploading the same .dat updates existing rows in place (dedup by PIN + date + time); new punches are appended.">ℹ About this panel — hover for full instructions</span>
+            </div>
+
+            <!-- v51.0: .dat upload moved here from Section B. Section C is where
+                 the saved raw biometric attendance data is archived and then
+                 downloaded. The "Upload & Save" button parses the selected .dat
+                 file(s) and persists every punch to the backend "Biometric
+                 Attendance" sheet (dedup by PIN+date+time). Once saved, the
+                 Compliance Report in Section B reads directly from that sheet —
+                 no file re-upload needed. -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">📤 Upload &amp; Save Biometric .dat file(s)</div>
+              <div class="field" style="margin-bottom:0">
+                <label>Biometric .dat file(s) <span class="req">*</span></label>
+                <input type="file" id="ac-dat-files" accept=".dat,.txt" multiple style="font-size:12px" onchange="AttComp.listSelectedFiles()"/>
+                <div id="ac-files-list" style="font-size:12px;color:var(--gray-600);margin-top:6px"></div>
+                <div style="font-size:11px;color:var(--gray-500);margin-top:4px"><span style="cursor:help;border-bottom:1px dotted var(--gray-400)" title="Select all device exports for the period together (multi-device supported). Files are saved as-is to Google Drive (Biometric Raw Attendance files) and indexed by month — the compliance report in Section B reads them directly from Drive. Re-uploading a same-named file overwrites it.">ℹ Multi-device .dat uploads — hover for details</span></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+                  <button class="btn btn-primary" onclick="AttComp.uploadAndSave()" id="ac-save-btn">💾 Upload &amp; Save to Drive</button>
+                  <span id="ac-save-status" style="font-size:12px;align-self:center"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- v52.0: Biometric Index table — one row per uploaded .dat file.
+                 Loaded on tab enter and refreshed after each upload. -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">🗂️ Saved Biometric Files (Index)</div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm btn-secondary" onclick="AttComp.reindexFromDrive()" id="ac-reindex-btn">🔍 Re-scan Drive</button>
+                  <button class="btn btn-sm btn-secondary" onclick="AttComp.loadBiometricIndex()">↻ Refresh</button>
+                </div>
+              </div>
+              <div id="ac-bio-index" style="font-size:12px"></div>
+            </div>
+
+            <!-- Preset chips -->
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('today')">Today</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('yesterday')">Yesterday</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('week')">This Week</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('lastweek')">Last Week</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('month')">This Month</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('lastmonth')">Last Month</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('30')">Last 30 Days</button>
+              <button type="button" class="btn btn-sm" style="padding:3px 10px;background:#fff;border:1px solid var(--gray-300);font-size:11px" onclick="AttComp.setBioPreset('all')">All Data</button>
+            </div>
+
+            <div class="form-row" style="margin-bottom:12px">
+              <div class="field" style="margin-bottom:0">
+                <label>Date Range — From</label>
+                <input type="date" id="ac-bio-from"/>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>Date Range — To</label>
+                <input type="date" id="ac-bio-to"/>
+              </div>
+              <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;gap:6px">
+                <button class="btn btn-sm" style="background:#0f2744;color:#fff;border-color:#0f2744" onclick="AttComp.previewBioCount()">👁 Load Preview</button>
+                <button class="btn btn-sm btn-secondary" onclick="AttComp.clearBioFilters()">✕ Clear</button>
+              </div>
+            </div>
+            <div id="ac-bio-status" style="font-size:12px;color:var(--gray-600);min-height:18px;margin-bottom:10px"></div>
+            <!-- Preview + summary area -->
+            <div id="ac-bio-preview" style="display:none;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px"></div>
+          </div>
+        </div>
+
+        <!-- ── SUB D: LEAVE LOG (moved from Reports tab) ──────────────────── -->
+        <div style="border:1.5px solid #d4edda;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#1a6b3c,#2d8a57);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">📋</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">D. Student Leave Log Report</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65)">Session-wise leave history · status · excessive leave flags</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="background:#fff;color:#1a6b3c;border-color:#fff;font-weight:600" onclick="generateLeaveReport('xlsx')">⬇ Download .xlsx</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)" onclick="generateLeaveReport('pdf')">🖨 Print / PDF</button>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#f4fff7">
+            <!-- Session selector + filters -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Session / Semester <span class="req">*</span></label>
+                  <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Hostel Block</label>
+                  <input type="text" id="rpt2-filter-hostel" placeholder="e.g. Block A" oninput="renderLeaveTable()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Roll No. / Name</label>
+                  <input type="text" id="rpt2-filter-roll" placeholder="Search…" oninput="renderLeaveTable()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Leave Status</label>
+                  <select id="rpt2-filter-status" onchange="renderLeaveTable()">
+                    <option value="">All</option>
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom:8px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Date Range — From</label>
+                  <input type="date" id="rpt2-filter-from" onchange="renderLeaveTable()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Date Range — To</label>
+                  <input type="date" id="rpt2-filter-to" onchange="renderLeaveTable()"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Excessive Leave Threshold (days)</label>
+                  <input type="number" id="rpt2-excess-threshold" value="10" min="1" style="width:100%" oninput="renderLeaveTable()"/>
+                </div>
+                <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
+                  <button class="btn btn-sm btn-secondary" onclick="clearRpt2Filters()" style="width:100%">✕ Clear Filters</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <label style="font-size:12px;color:var(--gray-600)">Sort by:</label>
+                <select id="rpt2-sort" style="font-size:12px;padding:4px 8px" onchange="renderLeaveTable()">
+                  <option value="roll">Roll No.</option>
+                  <option value="name">Student Name</option>
+                  <option value="room">Room No.</option>
+                  <option value="days">No. of Days ↓</option>
+                </select>
+                <span id="rpt2-count" style="font-size:12px;color:var(--gray-600);margin-left:auto"></span>
+              </div>
+            </div>
+            <!-- Table -->
+            <div id="rpt2-table-wrap" style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:var(--radius-md);background:#fff">
+              <div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">Click <strong>Load Report</strong> to fetch latest data.</div>
+            </div>
+            <!-- Summary -->
+            <div id="rpt2-summary" style="margin-top:12px;display:none">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Leave Records</div>
+                  <div id="rpt2-sum-total" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Leave Days</div>
+                  <div id="rpt2-sum-days" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Avg Days / Student</div>
+                  <div id="rpt2-sum-avg" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+                </div>
+                <div style="flex:1;min-width:120px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+                  <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">⚠ Excessive Leave</div>
+                  <div id="rpt2-sum-excess" style="font-size:20px;font-weight:700;color:var(--danger)">—</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px">
+              <button class="btn btn-sm" style="background:#1a6b3c;color:#fff;border-color:#1a6b3c" onclick="loadLeaveReport()" id="btn-load-rpt2">🔄 Load / Refresh Report</button>
+              <span id="rpt2-load-status" style="font-size:12px;margin-left:10px"></span>
+            </div>
+          </div>
+        </div>
+      </div><!-- end adm-tab-attcomp -->
+
   </div><!-- adm-dashboard -->
 
   <!-- ── ADMIN STUDENT DETAIL PANEL ── -->
@@ -2921,6 +3475,8 @@
     </div>
   </div>
 
+
+
 </section>
 
 </main>
@@ -2941,7 +3497,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v38.15';
+const EXPECTED_BACKEND_VERSION = 'v52.0';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -3594,7 +4150,7 @@ async function callBackend(action, data={}) {
   // submitConsolidatedPayment). These actions have huge JSON keys (due to base64
   // photo/signature data) that make JSON.stringify extremely slow, and they must
   // always get a fresh response from the server.
-  const SKIP_DEDUP = ['newStudent', 'updateRejectedAdmission', 'submitConsolidatedPayment', 'payFine', 'uploadGeneratedPdf'];
+  const SKIP_DEDUP = ['newStudent', 'updateRejectedAdmission', 'submitConsolidatedPayment', 'payFine', 'uploadGeneratedPdf', 'uploadDatFilesToDrive', 'saveBiometricAttendance', 'uploadBiometricFiles', 'generateAttendanceComplianceReportFromDrive', 'downloadBiometricRawDataAsCSV', 'reindexBiometricIndex'];
   const useDedup = !SKIP_DEDUP.includes(action);
   const key = useDedup ? (action + JSON.stringify(data)) : (action + '_' + Date.now());
   if(useDedup && _inflightRequests.has(key)) {
@@ -3614,7 +4170,7 @@ async function callBackend(action, data={}) {
       // Skip retry for write operations that could have side effects (the SKIP_DEDUP
       // list above) — those need explicit idempotency checks at the server, which
       // submitConsolidatedPayment already has (v37.0).
-      const NO_RETRY = ['submitConsolidatedPayment', 'payFine', 'newStudent', 'updateRejectedAdmission', 'uploadGeneratedPdf'];
+      const NO_RETRY = ['submitConsolidatedPayment', 'payFine', 'newStudent', 'updateRejectedAdmission', 'uploadGeneratedPdf', 'uploadDatFilesToDrive', 'saveBiometricAttendance', 'uploadBiometricFiles', 'generateAttendanceComplianceReportFromDrive', 'downloadBiometricRawDataAsCSV', 'reindexBiometricIndex'];
       const canRetry = !NO_RETRY.includes(action);
       const MAX_RETRIES = canRetry ? 3 : 0;
       const BASE_DELAY = 800; // ms — first retry waits 800ms, then 1600, then 3200
@@ -3627,7 +4183,7 @@ async function callBackend(action, data={}) {
         // they genuinely can be slow. The previous 30s-for-everything + 3 retries
         // meant a stuck login could hang for ~2 minutes before finally giving up —
         // the warden saw "Verifying…" forever.
-        const isWrite = ['newStudent','updateStudent','updateRejectedAdmission','submitConsolidatedPayment','payFine','approvePayment','approvePaymentBatch','rejectPayment','rejectPaymentBatch','verifyFinePayment','provisionalApprove','approveStudent','issueNoDues','decideLeave','applyLeave','bulkApproveLeaves','wardenEditStudent','wardenDeleteStudent','issueAllotmentLetter','reissueAllotmentLetter','regenProvisionalLetter','initNewSemester','imposeFine','revokeFine','updateHostelInfo','saveNoDuesPreCheck','saveImage','submitGrievance','replyGrievance','addNotice','deleteNotice','sendMessageToStudent','deleteMessage','debarStudent','undebarStudent','issueFeeDemandNotices','issueFeeDemandNoticeForStudent','wardenRequestRecheck','adminSaveIntake','adminAllotAccommodation','markCautionRefunded','uploadGeneratedPdf','recalcLateFines'].includes(action);
+        const isWrite = ['newStudent','updateStudent','updateRejectedAdmission','submitConsolidatedPayment','payFine','approvePayment','approvePaymentBatch','rejectPayment','rejectPaymentBatch','verifyFinePayment','provisionalApprove','approveStudent','issueNoDues','decideLeave','applyLeave','bulkApproveLeaves','wardenEditStudent','wardenDeleteStudent','issueAllotmentLetter','reissueAllotmentLetter','regenProvisionalLetter','initNewSemester','imposeFine','revokeFine','updateHostelInfo','saveNoDuesPreCheck','saveImage','submitGrievance','replyGrievance','addNotice','deleteNotice','sendMessageToStudent','deleteMessage','debarStudent','undebarStudent','issueFeeDemandNotices','issueFeeDemandNoticeForStudent','wardenRequestRecheck','adminSaveIntake','adminAllotAccommodation','markCautionRefunded','uploadGeneratedPdf','recalcLateFines','uploadDatFilesToDrive','saveBiometricAttendance','uploadBiometricFiles','downloadBiometricRawDataAsCSV'].includes(action);
         // v38.9: KNOWN-LONG operations — these generate PDFs for many students,
         // recompute fines across the whole sheet, or re-share hundreds of Drive
         // files. They routinely take 1-5 minutes. The previous 45s write timeout
@@ -3644,7 +4200,14 @@ async function callBackend(action, data={}) {
           'fixAllDriveSharing',         // re-shares hundreds of Drive files
           'regenProvisionalLetter',      // can be slow under load
           'approvePaymentBatch',         // batch payment verification
-          'rejectPaymentBatch'          // batch payment rejection
+          'rejectPaymentBatch',         // batch payment rejection
+          'uploadDatFilesToDrive',       // v52: legacy — base64-decode + write .dat files to Drive
+          'saveBiometricAttendance',     // v52: legacy chunked sheet write
+          'uploadBiometricFiles',         // v52: base64-decode + write .dat to Drive + parse + index
+          'generateAttendanceComplianceReportFromDrive', // v52: opens Drive files, parses, aggregates
+          'downloadBiometricRawDataAsCSV', // v52: opens Drive files, merges CSV
+          'getBiometricRawPunches',        // v52: opens Drive files, returns merged raw punches
+          'reindexBiometricIndex'          // v52.3: scans Drive folder + parses un-indexed .dat files
         ]);
         const isKnownLong = KNOWN_LONG.has(action);
         const timeoutMs = isKnownLong ? 300000 : (isWrite ? 45000 : 12000);
@@ -3770,16 +4333,173 @@ async function callBackend(action, data={}) {
 // ══════════════════════════════════════════════════════════
 // FILE HANDLING
 // ══════════════════════════════════════════════════════════
-function handleFile(key, minKB, maxKB) {
+
+// ── v42.0: CLIENT-SIDE IMAGE COMPRESSION ──────────────────────────
+// Phone cameras produce 3–12 MB JPEGs, far over our upload limits
+// (photo 200KB, signature/receipt 100KB, damage photo 500KB). Instead of
+// raising the limits, we compress IN THE BROWSER before the size check.
+//
+// Goal (per user spec): land the file AS CLOSE AS POSSIBLE to (maxKB - 10KB)
+// — i.e. use the HIGHEST JPEG quality that still fits AND grow the
+// dimension to use more of the budget when the source is simple (e.g. a
+// signature compresses so well that high quality leaves it tiny). We never
+// want an over-compressed tiny file.
+//
+// Algorithm (3 phases):
+//   target = maxKB - 10  (hard ceiling)
+//   starting long-edge dimension from maxKB:
+//     maxKB <= 100  -> 1100 px   (signature, receipt)
+//     maxKB <= 200  -> 1280 px   (passport photo)
+//     maxKB  > 200  -> 1600 px   (damage photos — keep detail)
+//
+//   PHASE 1 (pick highest quality at startDim): try JPEG quality in
+//     descending order [0.92, 0.85, 0.78, 0.70, 0.62, 0.55, 0.45]; the first
+//     one whose blob <= target is the best (highest quality that fits).
+//
+//   PHASE 2 (grow to fill budget): if the Phase 1 result is using < 70% of
+//     the target budget, the source is simple and high quality leaves it
+//     tiny — so grow the dimension at quality 0.92 (up to the source's
+//     native resolution) and re-encode. Keep the largest dimension whose
+//     output is still <= target. This spends the leftover budget on
+//     RESOLUTION, not quality, so the result is crisp and near the ceiling.
+//
+//   PHASE 3 (shrink to fit): if Phase 1 found nothing under target (very
+//     dense source), shrink maxDim in 200 px steps down to a 400 px floor
+//     and retry the quality ladder.
+//
+// Returns a new File (always JPEG) sized to sit just under the ceiling.
+// EXIF orientation is handled via createImageBitmap({imageOrientation:
+// 'from-image'}) where supported; falls back to a plain Image() otherwise.
+// Undecodable sources (e.g. HEIC on Android) return the original file so
+// handleFile's MIME check can reject it with a clear message.
+function compressImage(file, opts) {
+  const minKB = opts.minKB || 0;
+  const maxKB = opts.maxKB || 200;
+  const targetKB = maxKB - 10;                 // hard ceiling we aim just under
+
+  const startDim = maxKB <= 100 ? 1100 : (maxKB <= 200 ? 1280 : 1600);
+  const QUAL_LADDER = [0.92, 0.85, 0.78, 0.70, 0.62, 0.55, 0.45];
+  const GROW_FACTORS = [1.3, 1.6, 2.0];         // try larger dims to fill budget
+
+  return new Promise(async (resolve) => {
+    // ── decode (orientation-aware where possible) ──
+    let bitmap = null;
+    try {
+      if ('createImageBitmap' in window) {
+        bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      }
+    } catch(e) { bitmap = null; }
+    if(!bitmap) {
+      try {
+        const img = await new Promise((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = URL.createObjectURL(file);
+        });
+        bitmap = img;
+      } catch(e) {
+        // Can't decode (e.g. HEIC) — return original, let MIME check handle it.
+        resolve(file); return;
+      }
+    }
+    const srcW = bitmap.width, srcH = bitmap.height;
+    if(!srcW || !srcH) { resolve(file); return; }
+    const nativeMax = Math.max(srcW, srcH);
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if(!ctx) { resolve(file); return; }
+
+    // Helper: encode at a given long-edge dim + quality, return {blob, kb} or null.
+    async function encodeAt(dim, q) {
+      const scale = Math.min(1, dim / nativeMax);
+      canvas.width  = Math.round(srcW * scale);
+      canvas.height = Math.round(srcH * scale);
+      ctx.fillStyle = '#fff';                 // white bg for transparent PNGs
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', q));
+      if(!blob) return null;
+      return { blob, kb: blob.size / 1024, dim, q, w: canvas.width, h: canvas.height };
+    }
+
+    let best = null;  // {blob, kb, dim, q, w, h}
+
+    // ── PHASE 1: highest quality at startDim that fits ──
+    for(const q of QUAL_LADDER) {
+      const r = await encodeAt(startDim, q);
+      if(r && r.kb <= targetKB) { best = r; break; }
+    }
+
+    // ── PHASE 3 (if Phase 1 found nothing): shrink dimension, retry ladder ──
+    if(!best) {
+      let d = startDim;
+      while(!best && d > 400) {
+        d -= 200;
+        for(const q of QUAL_LADDER) {
+          const r = await encodeAt(d, q);
+          if(r && r.kb <= targetKB) { best = r; break; }
+        }
+      }
+      // last resort: smallest dim, lowest quality
+      if(!best) {
+        const r = await encodeAt(400, 0.45);
+        if(r) best = r;
+      }
+    }
+
+    // ── PHASE 2 (if best is using < 70% of budget): grow dimension at q0.92 ──
+    // to spend leftover budget on RESOLUTION (keeps result near ceiling, not tiny).
+    if(best && best.kb < targetKB * 0.70) {
+      for(const f of GROW_FACTORS) {
+        const gd = Math.min(Math.round(startDim * f), nativeMax);
+        if(gd <= best.dim) continue;
+        const r = await encodeAt(gd, 0.92);
+        if(!r) continue;
+        if(r.kb <= targetKB) {
+          if(r.kb > best.kb) best = r;   // bigger + still fits -> better
+        } else {
+          break;                         // larger dim overshoots -> stop growing
+        }
+      }
+    }
+
+    if(bitmap.close) try { bitmap.close(); } catch(e){}
+    if(!best) { resolve(file); return; }
+
+    resolve(new File([best.blob],
+      (file.name||'upload').replace(/\.(png|jpg|jpeg|heic|webp)$/i,'') + '.jpg',
+      { type:'image/jpeg', lastModified: Date.now() }));
+  });
+}
+
+async function handleFile(key, minKB, maxKB) {
   const input = document.getElementById('file-'+key);
   const zone  = document.getElementById('zone-'+key);
   const icon  = document.getElementById('icon-'+key);
   const fname = document.getElementById('fname-'+key);
   const fsize = document.getElementById('fsize-'+key);
   const errEl = document.getElementById('err-'+key);
+  const statusEl = document.getElementById('fsize-'+key); // reuse the small hint line
 
-  const file = input.files[0];
-  if(!file) return;
+  const rawFile = input.files[0];
+  if(!rawFile) return;
+
+  let file = rawFile;
+  let origKB = rawFile.size / 1024;
+
+  // v42.0: compress BEFORE the size check. If the source is an image we can
+  // decode, this brings it just under (maxKB - 10). Non-decodable (HEIC etc.)
+  // falls through to the MIME/size checks below unchanged.
+  let compressed = false;
+  if(origKB > (maxKB - 10)) {
+    if(statusEl) statusEl.textContent = 'Compressing…';
+    try {
+      const out = await compressImage(rawFile, { minKB, maxKB });
+      if(out && out.size && out.size < rawFile.size) { file = out; compressed = true; }
+    } catch(e) { /* compression failed — fall back to original */ }
+  }
   const kb = file.size / 1024;
 
   let err = null;
@@ -3798,6 +4518,7 @@ function handleFile(key, minKB, maxKB) {
   //   3. If file.type is empty (common on Android), check the file extension
   //   4. If still can't determine, ACCEPT the file — let the backend handle it.
   //      Better to try uploading than to block the student from submitting.
+  // v42.0: compressed output is always image/jpeg, so this check passes cleanly.
   const ACCEPTED_MIMES = ['image/jpeg','image/jpg','image/pjpeg','image/png'];
   let isImage = ACCEPTED_MIMES.includes(file.type);
   if(!isImage && !file.type) {
@@ -3816,6 +4537,7 @@ function handleFile(key, minKB, maxKB) {
   if(err) {
     showErr(key, err);
     if(zone) zone.classList.add('error-zone');
+    if(statusEl) statusEl.textContent = compressed ? (kb.toFixed(1)+' KB — still over limit, please retake at lower resolution') : (minKB+'–'+maxKB+' KB allowed');
     return;
   }
   if(errEl) { errEl.textContent=''; errEl.classList.add('hidden'); }
@@ -3841,7 +4563,31 @@ function handleFile(key, minKB, maxKB) {
   }
 
   if(fname) fname.textContent = file.name;
-  if(fsize) fsize.textContent = kb.toFixed(1)+' KB';
+  // v42.0: show original→compressed size so the user understands why their big
+  // camera photo was accepted.
+  if(fsize) fsize.textContent = compressed
+    ? (origKB.toFixed(0)+' KB → '+kb.toFixed(1)+' KB ✓')
+    : (kb.toFixed(1)+' KB');
+}
+
+// v42.0: Open the file input for `key` in either CAMERA mode (mobile rear
+// camera via capture="environment") or GALLERY mode (normal picker).
+// On desktop the capture attribute is ignored, so both modes just open the
+// file picker — harmless. We toggle the attribute on the existing <input>
+// (rather than cloning it) so the single onchange="handleFile(...)" binding
+// keeps working for both modes.
+function triggerUpload(key, useCamera) {
+  const input = document.getElementById('file-' + key);
+  if(!input) return;
+  if(useCamera) input.setAttribute('capture', 'environment');
+  else input.removeAttribute('capture');
+  // Reset value so re-picking the same file re-fires onchange (some browsers
+  // don't fire onchange if the chosen file is identical to the last).
+  input.value = '';
+  input.click();
+  // Stop the click that opened this from also bubbling to the zone's own
+  // onclick (which would open the picker a second time).
+  if(window.event && window.event.stopPropagation) window.event.stopPropagation();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -6261,6 +7007,11 @@ function renderPaymentActions(s) {
             <div class="file-icon" id="icon-cp-img">🧾</div>
             <div class="file-info"><p id="fname-cp-img">Click to upload receipt image</p><small>JPEG or PNG · 20–100 KB</small></div>
           </div>
+          <!-- v42.0 camera buttons -->
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('cp-img', true)">📷 Take Photo</button>
+            <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('cp-img', false)">📁 Choose Photo</button>
+          </div>
           <input type="file" id="file-cp-img" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('cp-img',20,100)"/>
           <div class="err-msg hidden" id="err-cp-img"></div>
         </div>
@@ -8242,9 +8993,12 @@ function wrFilterStudents() {
 
   const q = (document.getElementById('wr-students-search')?.value||'').toLowerCase().trim();
 
+  // v44.0: search also matches room no. — typing a room number lists every
+  // student residing in that room (hostelInfo.roomNo).
   const matchFn = s => !q ||
     s.name.toLowerCase().includes(q) ||
-    s.rollFull.toLowerCase().includes(q);
+    s.rollFull.toLowerCase().includes(q) ||
+    String((s.hostelInfo && s.hostelInfo.roomNo) || '').toLowerCase().includes(q);
 
   const active = wrStudents.filter(s => s.status !== 'alumni' && matchFn(s));
   const alumni = wrStudents.filter(s => s.status === 'alumni'  && matchFn(s));
@@ -8339,7 +9093,7 @@ function wrTab(name) {
   // Actual HTML button order (verified):
   //   applications, students, fines, leaves, nodues, letters, grievances,
   //   unlock, datesettings, reports, messages, notices, debar
-  const TAB_ORDER = ['applications','students','fines','leaves','nodues','letters','grievances','unlock','datesettings','reports','messages','notices','editstudent','alumni','debar'];
+  const TAB_ORDER = ['applications','students','fines','leaves','nodues','letters','grievances','unlock','datesettings','reports','attcomp','messages','notices','editstudent','alumni','debar'];
   TAB_ORDER.forEach(t=>{
     const el = document.getElementById('wr-tab-'+t);
     if(el) el.classList.toggle('hidden', t!==name);
@@ -8366,6 +9120,7 @@ function wrTab(name) {
   else if(name==='letters') renderWardenLetters();
   else if(name==='datesettings') loadDateWindows();
   else if(name==='reports') { /* data loaded on demand via Load buttons — Report 3 shares getDebars cache */ }
+  else if(name==='attcomp') { AttComp.onTabEnter(); }
   else if(name==='notices') { loadWardenNotices(); }
   else if(name==='messages') { loadWardenSentMessages(); }
   else if(name==='editstudent') { _wrEditReset(); }
@@ -12047,12 +12802,12 @@ function admRenderStats() {
 }
 
 function admTab(name) {
-  ['payments','allotment','unlock','leaves','grievances','messages','nodues'].forEach(t=>{
+  ['payments','allotment','unlock','leaves','grievances','messages','nodues','attcomp'].forEach(t=>{
     const el = document.getElementById('adm-tab-'+t);
     if(el) el.classList.toggle('hidden', t!==name);
   });
   document.querySelectorAll('#adm-dashboard .tab-btn').forEach((b,i)=>{
-    b.classList.toggle('active', ['payments','allotment','unlock','leaves','grievances','messages','nodues'][i]===name);
+    b.classList.toggle('active', ['payments','allotment','unlock','leaves','grievances','messages','nodues','attcomp'][i]===name);
   });
   if(name==='payments') admRenderPayList();
   else if(name==='allotment') admRenderAllStudents();
@@ -12072,6 +12827,7 @@ function admTab(name) {
     const previewEl = document.getElementById('adm-unlock-student-preview');
     if(previewEl) previewEl.innerHTML = '';
   }
+  else if(name==='attcomp') { AttComp.onTabEnter(); }
   else if(name==='nodues') {
     document.getElementById('adm-nd-result').classList.add('hidden');
     // Reset all inspection radios to OK
@@ -13035,7 +13791,7 @@ function admRenderAllStudents() {
     <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <div style="position:relative;flex:1;min-width:200px;max-width:380px">
         <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
-        <input id="adm-allot-search" type="text" placeholder="Search by name or roll number…"
+        <input id="adm-allot-search" type="text" placeholder="Search by name, roll no., or room no.…"
           style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
           oninput="admFilterAllStudents()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
       </div>
@@ -13055,9 +13811,12 @@ function admFilterAllStudents() {
   const allActive = admStudents.filter(s => s.status !== 'alumni');
   const allAlumni = admStudents.filter(s => s.status === 'alumni');
 
+  // v44.0: search also matches room no. — typing a room number lists every
+  // student residing in that room (hostelInfo.roomNo).
   const matchFn = s => !q ||
     s.name.toLowerCase().includes(q) ||
-    s.rollFull.toLowerCase().includes(q);
+    s.rollFull.toLowerCase().includes(q) ||
+    String((s.hostelInfo && s.hostelInfo.roomNo) || '').toLowerCase().includes(q);
 
   const active = allActive.filter(matchFn);
   const alumni = allAlumni.filter(matchFn);
@@ -15057,10 +15816,21 @@ async function doUndebarStudent(rollFull, debarId, studentName) {
     let msg = stillDebarred
       ? 'Debarment record lifted. Student still has other active debar records.'
       : 'Debarment lifted. Student status restored to Approved.';
-    if(!stillDebarred && r.hdnIssued) {
-      msg += ' Hostel Fee Demand Notice (HDN) issued for current session.';
-    } else if(!stillDebarred && r.hdnIssued === false) {
-      msg += ' No outstanding fee due for current session — HDN not required.';
+    // v49.0: On lift, HDNs are issued for (a) any mid-session debar session whose
+    // fee was held as "debarred_due" and is now restored to outstanding, AND (b)
+    // the current active session the student is being lifted into (if it had no
+    // due yet and isn't paid). Fully-skipped sessions are billed as if they never
+    // happened — no fee, no HDN, no dues — so don't mention them.
+    if(!stillDebarred) {
+      const n = r.hdnCount || 0;
+      if(n > 0) {
+        const sems = (r.hdnSessions||[]).join(', ');
+        msg += ' ' + n + ' Hostel Fee Demand Notice(s) issued for: ' + (sems || 'the debarred session(s)') + '.';
+      } else if(r.feeWaived === false) {
+        msg += ' No mid-session fee held and no current-session due created — no HDN required. Fully-skipped sessions are not billed.';
+      } else {
+        msg += ' Fee was waived for the debarment period — no HDN required.';
+      }
     }
     toast(msg, 'success');
   } else {
@@ -15109,6 +15879,11 @@ function quickDebarFromPanel() {
       <div class="file-zone" id="zone-resubmit-img" onclick="document.getElementById('file-resubmit-img').click()">
         <div class="file-icon" id="icon-resubmit-img">🧾</div>
         <div class="file-info"><p id="fname-resubmit-img">Upload corrected receipt image</p><small>20–100 KB</small></div>
+      </div>
+      <!-- v42.0 camera buttons -->
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('resubmit-img', true)">📷 Take Photo</button>
+        <button type="button" class="btn btn-sm btn-secondary" style="flex:1;min-width:120px" onclick="triggerUpload('resubmit-img', false)">📁 Choose Photo</button>
       </div>
       <input type="file" id="file-resubmit-img" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('resubmit-img',20,100)"/>
       <div class="err-msg hidden" id="err-resubmit-img"></div>
@@ -16294,8 +17069,12 @@ function _printReport(tableWrapperId, title, session, hostel, genDate) {
       h2{margin:0 0 2px;font-size:15px}
       .meta{font-size:11px;color:#555;margin-bottom:12px}
       table{width:100%;border-collapse:collapse}
-      th{background:#0f2744;color:#fff;padding:6px 8px;text-align:left;font-size:10px}
-      td{padding:5px 8px;border-bottom:1px solid #ddd;font-size:10px}
+      th{background:#0f2744;color:#fff;padding:6px 8px;text-align:center;font-size:10px}
+      td{padding:5px 8px;border-bottom:1px solid #ddd;font-size:10px;text-align:center}
+      /* v52.5: force every column header + every cell value to be centered,
+         overriding any per-cell inline text-align:left/right carried over
+         from the on-screen table HTML embedded below. */
+      th,td{text-align:center !important}
       tr:nth-child(even) td{background:#f8f8f8}
       @media print{@page{margin:15mm}}
     </style>
@@ -16312,6 +17091,1258 @@ function _printReport(tableWrapperId, title, session, hostel, genDate) {
 
 // v25.5: Load notices on page load
 loadHomeNotices();
+</script>
+
+<script>
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// v44.0: ATTENDANCE COMPLIANCE — AttComp namespace
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab feature for BOTH warden and admin (shared code). Three sub-sections:
+//   A. Holiday Settings   — CRUD on the backend Holidays sheet
+//   B. Compliance Report  — parse multi-file .dat, merge, count Present/Absent/
+//                            Leave/AWP per student for a chosen month, export
+//   C. Leave Log          — moved from the Reports tab (uses existing
+//                            loadLeaveReport/renderLeaveTable/generateLeaveReport)
+//
+// Present rule (locked): a student is Present for a working day iff they have
+// >=1 MORNING punch (06:00–11:00) AND >=1 EVENING punch (19:00–22:30) on that
+// date. check-in vs check-out (the inout field) is ignored. Multiple .dat
+// files from multiple biometric devices are merged and deduped by (PIN, date)
+// before the AM/PM split. Working days = every date in the chosen window
+// (Sunday IS a working day — this is a hostel) minus the Holidays sheet. PINs
+// PINs appendix (never silently dropped).
+
+const AttComp = (function() {
+  const MOR_START = 6.0,  MOR_END  = 11.0;       // 06:00–11:00 (decimal hours)
+  const EVE_START = 19.0, EVE_END  = 22.5;       // 19:00–22:30
+  // Branch code -> short name (per spec)
+  const BRANCH = {15:'CE',18:'CSE',20:'EE',21:'EC',25:'ME',48:'FTS'};
+
+  // In-memory state (rebuilt on each Generate)
+  let _holidays = [];        // [{date,description}]
+  let _students = [];        // from getAllStudents (rollFull, name)
+  let _leaves = [];          // from getWardenLeaves (approved only used)
+  let _punches = [];         // merged punches: {pin, date:'YYYY-MM-DD', hm:decimal}
+  let _fileSummary = [];     // per-file parse stats for UI
+  let _unmatched = [];       // PINs that didn't resolve to a student
+  let _report = [];          // compiled per-student rows (biometric-registered)
+  let _notRegistered = [];   // students with zero punches — separate appendix
+  let _periodLabel = '';     // e.g. "01-11-2026 to 30-11-2026"
+  let _periodISO = {from:'', to:''};  // raw ISO for filenames
+
+  // v44.0: The Attendance Compliance tab exists for BOTH warden and admin.
+  // Both panels use the same inner element ids (ac-*), and both panels stay
+  // in the DOM (one hidden). document.getElementById always returns the FIRST
+  // match in DOM order — the warden panel — so the admin panel would silently
+  // read/write the warden's hidden inputs and appear broken. acEl() resolves an
+  // element inside the panel that is currently VISIBLE, so each role's tab
+  // drives its own inputs/outputs.
+  function _activePanel() {
+    const adm = document.getElementById('adm-tab-attcomp');
+    if(adm && !adm.classList.contains('hidden')) return adm;
+    const wr = document.getElementById('wr-tab-attcomp');
+    return wr || document;
+  }
+  function acEl(id) {
+    const root = _activePanel();
+    if(!root) return document.getElementById(id);
+    // querySelector('#id') is scoped to root but '#id' still matches globally
+    // in old browsers; use the element's own id search inside root instead.
+    const el = root.querySelector('#' + CSS.escape(id));
+    return el || document.getElementById(id);
+  }
+
+  // ── PIN -> normalized roll. Returns null if not parseable.
+  // PIN format: 137 + BB + YY + RRR (10 digits, institute prefix 137)
+  //   1371525001 -> 137 | 15(CE) | 25(2025) | 001 -> "001/CE/2025"
+  function pinToRoll(pin) {
+    const p = String(pin).trim();
+    if(!/^\d{10}$/.test(p)) return null;
+    if(!p.startsWith('137')) return null;
+    const branch = p.slice(3,5);
+    const yr = p.slice(5,7);
+    const roll = p.slice(7,10);
+    const b = BRANCH[branch];
+    if(!b) return null;
+    // Normalize roll: strip leading zeros so "1/CE/2025" == "01/CE/2025" == "001/CE/2025"
+    const rollNum = String(parseInt(roll, 10));
+    return rollNum + '/' + b + '/20' + yr;
+  }
+
+  // Normalize a stored rollFull the same way (strip leading zeros in the
+  // roll segment) so the comparison is padding-tolerant.
+  function normalizeRoll(rollFull) {
+    if(!rollFull) return '';
+    const s = String(rollFull).trim();
+    // Format "NN/BRANCH/YYYY" — strip leading zeros from the first segment.
+    const m = s.match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+    if(!m) return s.toLowerCase();
+    return String(parseInt(m[1],10)) + '/' + m[2].toUpperCase() + '/' + m[3];
+  }
+
+  // v50.0: Format a list of ISO dates as human-readable month blocks.
+  // Input:  ['2026-09-01','2026-09-07','2026-09-25','2026-10-03']
+  // Output (HTML): '<b>Sept. 26:</b> 1, 7, 25<br><b>Oct. 26:</b> 3'
+  // v52.6: the month label is BOLD and each month is on its own line (<br>),
+  // instead of '; '-joined on one line. Months are grouped, abbreviated
+  // (Sept., Oct., ...), 2-digit year. Days ascending, comma-separated.
+  // Empty input → ''.
+  const _MONTH_ABBR = ['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sept.','Oct.','Nov.','Dec.'];
+  // Internal: build the per-month blocks as an array of {label, body} so both
+  // the HTML (bold + <br>) and plain-text (newline, no bold) renderers share it.
+  function _dateListBlocks(isoDates) {
+    if(!Array.isArray(isoDates) || !isoDates.length) return [];
+    const groups = {};  // '2026-09' -> [dayNumber]
+    isoDates.forEach(iso => {
+      const mm = String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if(!mm) return;
+      const key = mm[1] + '-' + mm[2];
+      if(!groups[key]) groups[key] = [];
+      groups[key].push(parseInt(mm[3], 10));
+    });
+    return Object.keys(groups).sort().map(k => {
+      const yr = k.slice(0,4), mo = parseInt(k.slice(5,7),10);
+      const days = Array.from(new Set(groups[k])).sort((a,b)=>a-b);
+      return { label: _MONTH_ABBR[mo-1] + ' ' + yr.slice(2) + ':', body: days.join(', ') };
+    });
+  }
+  // HTML rendering: bold month label, each month on its own line (<br>).
+  function formatDateList(isoDates) {
+    const blocks = _dateListBlocks(isoDates);
+    if(!blocks.length) return '';
+    return blocks.map(b => '<b>' + b.label + '</b> ' + b.body).join('<br>');
+  }
+  // Plain-text rendering for XLSX: month label (not bold — XLSX single cells
+  // can't mix bold + plain in SheetJS aoa_to_sheet), each month on its own
+  // line (\n). The cell wrap flag is set on the sheet so newlines render.
+  function formatDateListPlain(isoDates) {
+    const blocks = _dateListBlocks(isoDates);
+    if(!blocks.length) return '';
+    return blocks.map(b => b.label + ' ' + b.body).join('\n');
+  }
+
+  // v52.6: sort compliance-report rows by BRANCH then by YEAR then by ROLL.
+  // Roll format is "NN/BRANCH/YYYY" — branch is the middle segment (uppercased),
+  // year is the last segment. Custom branch order: CE, CSE, EE, EC, FTS, ME;
+  // any other branch sorts after these. Within a branch, sort by year
+  // ascending, then by the leading serial number, then by the full string.
+  const _ATT_BRANCH_ORDER = ['CE','CSE','EE','EC','FTS','ME'];
+  function _attBranchOf(rollFull) {
+    if(!rollFull) return '';
+    const m = String(rollFull).trim().match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+    return m ? m[2].toUpperCase() : '';
+  }
+  function _attBranchRank(branch) {
+    const i = _ATT_BRANCH_ORDER.indexOf(String(branch||'').toUpperCase());
+    return i < 0 ? _ATT_BRANCH_ORDER.length : i;   // unknown branches → last
+  }
+  // Serial number from a "NN/BRANCH/YYYY" roll (0 if unparseable) for numeric sort.
+  function _attRollSerial(rollFull) {
+    const m = String(rollFull||'').trim().match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+    return m ? parseInt(m[1],10) : 0;
+  }
+  // Admission year from a "NN/BRANCH/YYYY" roll (0 if unparseable).
+  function _attRollYear(rollFull) {
+    const m = String(rollFull||'').trim().match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+    return m ? parseInt(m[3],10) : 0;
+  }
+  // Comparator: branch order → year → roll serial → full roll string (numeric).
+  function _attSortByBranchThenRoll(a, b) {
+    const ra = _attBranchRank(_attBranchOf(a.roll)), rb = _attBranchRank(_attBranchOf(b.roll));
+    if(ra !== rb) return ra - rb;
+    const ya = _attRollYear(a.roll), yb = _attRollYear(b.roll);
+    if(ya !== yb) return ya - yb;
+    const sa = _attRollSerial(a.roll), sb = _attRollSerial(b.roll);
+    if(sa !== sb) return sa - sb;
+    return String(a.roll||'').localeCompare(String(b.roll||''), undefined, {numeric:true});
+  }
+
+  // ── Parse a single .dat File object (plain text, tab-separated, CRLF).
+  // Returns {punches:[{pin,date,hm}], stats:{total,parseable,unmatchedPins:Set}}.
+  async function parseDatFile(file) {
+    const text = await file.text();
+    const lines = text.split(/\r?\n/);
+    const punches = [];
+    let total = 0;
+    const unmatchedPins = new Set();
+    for(const line of lines) {
+      if(!line.trim()) continue;
+      total++;
+      // Format: PIN<TAB>YYYY-MM-DD HH:MM:SS<TAB>verify<TAB>inout<TAB>workcode<TAB>reserved
+      const parts = line.split('\t');
+      if(parts.length < 2) continue;
+      const pin = (parts[0]||'').trim();
+      const dtStr = (parts[1]||'').trim();
+      // Match "YYYY-MM-DD HH:MM:SS"
+      const m = dtStr.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+      if(!m) continue;
+      const date = m[1] + '-' + m[2] + '-' + m[3];
+      const hm = parseInt(m[4],10) + parseInt(m[5],10)/60.0;
+      const roll = pinToRoll(pin);
+      if(!roll) unmatchedPins.add(pin);
+      punches.push({pin, date, hm, roll});
+    }
+    return {punches, stats:{total, parseable: punches.length - Array.from(unmatchedPins).reduce((a,p)=>a+countPin(punches,p),0), unmatchedPins}};
+  }
+  function countPin(punches, pin){ return punches.filter(p=>p.pin===pin).length; }
+
+  // ── Load students + leaves + holidays in parallel when tab opens.
+  async function onTabEnter() {
+    // Default the date window to the current month (1st -> last day).
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    const pad = n => String(n).padStart(2, '0');
+    const fEl = acEl('ac-from');
+    const tEl = acEl('ac-to');
+    if(fEl && !fEl.value) fEl.value = y + '-' + pad(m+1) + '-01';
+    if(tEl && !tEl.value) tEl.value = y + '-' + pad(m+1) + '-' + pad(lastDay);
+    loadHolidays();
+    loadBiometricIndex();   // v52.0: populate the saved-files index table
+  }
+
+  // v52.0: load the Biometric Index from the backend and render the table.
+  async function loadBiometricIndex() {
+    const wrap = acEl('ac-bio-index');
+    if(!wrap) return;
+    wrap.innerHTML = '<div style="padding:10px;color:var(--gray-400);font-size:12px">Loading saved files…</div>';
+    try {
+      const r = await callBackend('getBiometricIndex', {});
+      if(!r || !r.success) {
+        wrap.innerHTML = '<div style="padding:10px;color:var(--danger);font-size:12px">Failed: ' + ((r && r.error) || 'unknown') + '</div>';
+        return;
+      }
+      renderBiometricIndex(r.index || []);
+    } catch(e) {
+      wrap.innerHTML = '<div style="padding:10px;color:var(--danger);font-size:12px">Error: ' + (e && e.message || 'unknown') + '</div>';
+    }
+  }
+
+  // v52.3: manually trigger a Drive re-scan for un-indexed .dat files. This is
+  // the escape hatch when the compliance report says "No files cover the
+  // window" but the warden can see files on Drive — typically because the
+  // files were uploaded before the v52.2 UTF-8 fix (parse threw, index row
+  // never written). Re-scanning parses them and writes the missing index
+  // rows in place. (The report also self-heals automatically on Generate,
+  // but this button gives explicit feedback.)
+  async function reindexFromDrive() {
+    const btn = acEl('ac-reindex-btn');
+    const wrap = acEl('ac-bio-index');
+    if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Scanning…'; }
+    try {
+      const r = await callBackend('reindexBiometricIndex', {});
+      if(wrap) {
+        const cls = (r && r.recovered > 0) ? 'var(--success)' : 'var(--gray-600)';
+        wrap.innerHTML = '<div style="padding:10px;color:' + cls + ';font-size:12px">' + _esc((r && r.message) || 'Re-scan complete.') + '</div>';
+      }
+      toast((r && r.message) || 'Re-scan complete.', (r && r.recovered > 0) ? 'success' : 'info');
+      if(r && r.recovered > 0) {
+        await loadBiometricIndex();   // re-render the now-populated index table
+      }
+    } catch(e) {
+      if(wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--danger);font-size:12px">Re-scan failed: ' + (e && e.message || 'unknown') + '</div>';
+      toast('Re-scan failed: ' + (e && e.message || 'unknown'), 'error');
+    } finally {
+      if(btn) { btn.disabled = false; btn.innerHTML = '🔍 Re-scan Drive'; }
+    }
+  }
+
+  // v52.0: render the saved-files index as a compact table.
+  function renderBiometricIndex(index) {
+    const wrap = acEl('ac-bio-index');
+    if(!wrap) return;
+    if(!index.length) {
+      wrap.innerHTML = '<div style="padding:14px;text-align:center;color:var(--gray-400);font-size:12px">No biometric files saved yet. Upload .dat file(s) above — they are stored on Drive and indexed here by month.</div>';
+      return;
+    }
+    let rows = '';
+    index.forEach(f => {
+      const safeName = String(f.fileName||'').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+      const dt = (f.uploadedAt||'').slice(0,16).replace('T',' ');
+      const link = f.driveUrl
+        ? '<a href="' + f.driveUrl + '" target="_blank" style="color:var(--primary);text-decoration:none">' + safeName + '</a>'
+        : safeName;
+      rows += '<tr style="border-bottom:1px solid var(--gray-100)">' +
+              '<td style="padding:6px 8px;font-family:monospace;font-size:11px">' + link + '</td>' +
+              '<td style="padding:6px 8px;text-align:center">' + (f.monthLabel||'—') + '</td>' +
+              '<td style="padding:6px 8px;text-align:center;font-family:monospace;font-size:11px">' + (_fmtDispDDMMYYYY(f.firstPunch)||'—') + '</td>' +
+              '<td style="padding:6px 8px;text-align:center;font-family:monospace;font-size:11px">' + (_fmtDispDDMMYYYY(f.lastPunch)||'—') + '</td>' +
+              '<td style="padding:6px 8px;text-align:center">' + (f.rowCount||0) + '</td>' +
+              '<td style="padding:6px 8px;text-align:center;font-size:10px;color:var(--gray-500)">' + dt + '</td>' +
+              '</tr>';
+    });
+    wrap.innerHTML =
+      '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">' +
+      '<thead><tr style="background:#0f2744;color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.4px">' +
+      '<th style="padding:6px 8px;text-align:left">File Name</th>' +
+      '<th style="padding:6px 8px;text-align:center">Month</th>' +
+      '<th style="padding:6px 8px;text-align:center">First Punch</th>' +
+      '<th style="padding:6px 8px;text-align:center">Last Punch</th>' +
+      '<th style="padding:6px 8px;text-align:center">Rows</th>' +
+      '<th style="padding:6px 8px;text-align:center">Uploaded</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  // ── Holiday CRUD UI ───────────────────────────────────────────────────────
+  async function loadHolidays() {
+    const r = await callBackend('getHolidays', {});
+    const listEl = acEl('ac-hol-list');
+    if(!r.success) {
+      if(listEl) listEl.innerHTML = '<div style="padding:14px;color:var(--danger);font-size:13px">Failed: '+(r.error||'')+'</div>';
+      _holidays = [];
+      return;
+    }
+    _holidays = r.holidays || [];
+    renderHolidays();
+  }
+
+  function renderHolidays() {
+    const el = acEl('ac-hol-list');
+    if(!el) return;
+    if(!_holidays.length) {
+      el.innerHTML = '<div style="padding:18px;text-align:center;color:var(--gray-400);font-size:13px">No holidays set. Add institute holidays (any date, including Sunday) above.</div>';
+      return;
+    }
+    let html = '<table class="data-table" style="min-width:100%"><thead><tr><th>Date</th><th>Day</th><th>Description</th><th>Added By</th><th style="width:80px">Action</th></tr></thead><tbody>';
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    _holidays.forEach(h => {
+      const d = new Date(h.date + 'T00:00:00');
+      const day = dayNames[d.getDay()] || '';
+      html += '<tr><td style="font-weight:600">' + _fmtDispDDMMYYYY(h.date) + '</td><td>' + day + '</td><td>' + (h.description||'—') + '</td><td style="font-size:12px">' + (h.addedBy||'—') + '</td><td><button class="btn btn-sm" style="color:var(--danger);padding:2px 8px" onclick="AttComp.deleteHoliday(\'' + h.date + '\')">✕ Delete</button></td></tr>';
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }
+
+  async function addHoliday() {
+    const startEl = acEl('ac-hol-start');
+    const endEl   = acEl('ac-hol-end');
+    const descEl  = acEl('ac-hol-desc');
+    const msgEl   = acEl('ac-hol-msg');
+    const start   = startEl ? startEl.value : '';
+    const end     = endEl   ? endEl.value   : '';
+    const desc    = descEl  ? descEl.value.trim() : '';
+    if(!start || !end) { if(msgEl) msgEl.innerHTML = '<span style="color:var(--danger)">Please pick both From and To dates.</span>'; return; }
+    const s = new Date(start + 'T00:00:00');
+    const e = new Date(end + 'T00:00:00');
+    if(e < s) { if(msgEl) msgEl.innerHTML = '<span style="color:var(--danger)">The To date must be on or after the From date.</span>'; return; }
+    if(msgEl) msgEl.innerHTML = '<span style="color:var(--gray-500)">Saving…</span>';
+    const actor = AttComp.currentActor();
+    // Walk each date in the range inclusive. Sunday is a normal day for a
+    // hostel and CAN be a holiday, so we save every date in the range. The
+    // backend upserts, so an existing holiday on a date is overwritten
+    // rather than duplicated.
+    const results = {ok:0, errors:[]};
+    let cur = new Date(s);
+    while(cur <= e) {
+      const iso = cur.getFullYear() + '-' + String(cur.getMonth()+1).padStart(2,'0') + '-' + String(cur.getDate()).padStart(2,'0');
+      const r = await callBackend('saveHoliday', {date:iso, description:desc, addedBy:actor});
+      if(r.success) results.ok++;
+      else results.errors.push(iso + ': ' + (r.error||'failed'));
+      cur.setDate(cur.getDate() + 1);
+    }
+    if(startEl) startEl.value = '';
+    if(endEl) endEl.value = '';
+    if(descEl) descEl.value = '';
+    let summary = '✅ Added ' + results.ok + ' holiday(s).';
+    if(results.errors.length) summary += ' ⚠ ' + results.errors.length + ' failed: ' + results.errors.join('; ');
+    if(msgEl) msgEl.innerHTML = '<span style="color:' + (results.errors.length ? 'var(--warning)' : 'var(--success)') + '">' + summary + '</span>';
+    loadHolidays();
+  }
+
+  // Bug 3 fix: list the selected .dat file names immediately after selection.
+  function listSelectedFiles() {
+    const input = acEl('ac-dat-files');
+    const listEl = acEl('ac-files-list');
+    if(!input || !listEl) return;
+    const files = input.files;
+    if(!files || !files.length) { listEl.innerHTML = ''; return; }
+    let html = '<strong>' + files.length + ' file(s) selected:</strong><ul style="margin:4px 0 0 18px;padding:0">';
+    for(let i = 0; i < files.length; i++) {
+      html += '<li style="list-style:disc">' + files[i].name + ' <span style="color:var(--gray-400)">(' + (files[i].size/1024).toFixed(1) + ' KB)</span></li>';
+    }
+    html += '</ul>';
+    listEl.innerHTML = html;
+  }
+
+  async function deleteHoliday(date) {
+    if(!confirm('Delete holiday for ' + _fmtDispDDMMYYYY(date) + '?')) return;
+    const r = await callBackend('deleteHoliday', {date});
+    if(!r.success) { alert('Failed: ' + (r.error||'')); return; }
+    loadHolidays();
+  }
+
+  // v52.0: Upload & Save (Drive-canonical). Reads each selected .dat file as
+  // base64 and uploads it to the backend via uploadBiometricFiles, which:
+  //   1. Saves the raw .dat verbatim to Drive ("Biometric Raw Attendance files"
+  //      subfolder), overwriting any same-named file (Option 4A).
+  //   2. Parses it ONCE server-side to auto-detect first/last punch, month
+  //      label, and row count (Option 1A).
+  //   3. Writes ONE row to the "Biometric Index" sheet (upsert by file name).
+  // The raw punches are NEVER stored in a sheet — Drive is the canonical
+  // source. The Compliance Report (Section B) reads the index, opens the
+  // matching Drive files, and aggregates on the fly.
+  // No more per-punch sheet writes → no 100k-row ceiling, no timeout.
+  async function uploadAndSave() {
+    const btn = acEl('ac-save-btn');
+    const statusEl = acEl('ac-save-status');
+    const filesInput = acEl('ac-dat-files');
+    const files = filesInput ? filesInput.files : null;
+    if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Uploading…'; }
+    if(statusEl) statusEl.innerHTML = '';
+
+    if(!files || !files.length) {
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">Select at least one .dat file first.</span>';
+      if(btn) { btn.disabled = false; btn.innerHTML = '💾 Upload &amp; Save to Drive'; }
+      return;
+    }
+    try {
+      // Step 1: read each file as base64 in the browser.
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--gray-500)">Reading ' + files.length + ' file(s)…</span>';
+      const fileList = [];
+      for(let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const buf = await f.arrayBuffer();
+        // base64-encode the bytes
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for(let j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+        const b64 = btoa(bin);
+        fileList.push({ name: f.name, base64: b64, contentType: f.type || '' });
+      }
+
+      // Step 2: upload to Drive + write index rows (server-side parse).
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--gray-500)">Uploading ' + fileList.length + ' file(s) to Drive &amp; indexing…</span>';
+      const actor = currentActor ? currentActor() : null;
+      const res = await callBackend('uploadBiometricFiles', {
+        files: fileList,
+        uploadedBy: (actor && actor.email) ? actor.email : (actor && actor.userId) ? actor.userId : 'Warden'
+      });
+      if(!res || !res.success) {
+        // v52.1: backend now returns res.error + res.failures[] with the real
+        // per-file reasons. Surface them so the warden sees WHY it failed
+        // (Drive permission, empty payload, parse error, …) instead of "unknown".
+        const errTop  = (res && res.error) ? res.error : 'Unknown error — no response from server.';
+        const fails  = (res && Array.isArray(res.failures)) ? res.failures : [];
+        let html = '<span style="color:var(--danger)">' + _esc('Upload & Save failed: ' + errTop) + '</span>';
+        if(fails.length) {
+          html += '<div style="margin-top:6px;font-size:11px;color:var(--gray-600)">Failed file(s):</div><ul style="margin:4px 0 0 18px;padding:0;font-size:11px;color:var(--danger)">';
+          fails.forEach(fl => {
+            html += '<li><strong>' + _esc(fl.name || '(unnamed)') + '</strong> — ' + _esc(fl.message || 'unknown') + '</li>';
+          });
+          html += '</ul>';
+        }
+        if(statusEl) statusEl.innerHTML = html;
+        if(btn) { btn.disabled = false; btn.innerHTML = '💾 Upload &amp; Save to Drive'; }
+        toast('Upload & Save failed: ' + errTop, 'error');
+        return;
+      }
+
+      // Step 3: refresh the index table + render the per-file parse summary.
+      _fileSummary = (res.savedFiles || []).map(sf => ({
+        file: sf.name,
+        total: sf.rowCount || 0,
+        parseable: sf.rowCount || 0,
+        unmatchedPins: sf.unmatchedPins || [],
+        monthLabel: sf.monthLabel || '',
+        firstPunch: sf.firstPunch || '',
+        lastPunch: sf.lastPunch || '',
+        driveUrl: sf.driveUrl || '',
+        replaced: sf.replaced || 0   // v52.2: 0 = new upload, >0 = overwrote existing
+      }));
+      renderFileSummary();
+      await loadBiometricIndex();
+
+      const savedCount = res.saved || 0;
+      const failedCount = res.failed || 0;
+      const replacedCount = res.replaced || 0;   // v52.2: same-named files trashed+overwritten
+      const folderUrl = res.folderUrl || '';
+      const partialFails = (failedCount && Array.isArray(res.failures)) ? res.failures : [];
+      // v52.2: reflect "replaced N existing" in the message so the warden has
+      // clear confirmation when a re-upload overwrote previous device exports
+      // (the user's "replace or verify" guidance).
+      let msg = 'Saved ' + savedCount + ' file(s) to Drive';
+      if(replacedCount > 0) msg += ' — replaced ' + replacedCount + ' existing file(s)';
+      if(failedCount) msg += ' (' + failedCount + ' failed)';
+      msg += '. Index updated.';
+      let statusHtml = '<span style="color:var(--success)">' + msg + '</span>'
+        + (folderUrl ? ' &nbsp;<a href="' + folderUrl + '" target="_blank" style="font-size:11px;color:var(--primary)">📂 Open Drive folder</a>' : '');
+      // v52.1: list the per-file failures even on partial success, so the
+      // warden knows which device exports need re-uploading.
+      if(partialFails.length) {
+        statusHtml += '<div style="margin-top:6px;font-size:11px;color:var(--gray-600)">Failed file(s):</div><ul style="margin:4px 0 0 18px;padding:0;font-size:11px;color:var(--danger)">';
+        partialFails.forEach(fl => {
+          statusHtml += '<li><strong>' + _esc(fl.name || '(unnamed)') + '</strong> — ' + _esc(fl.message || 'unknown') + '</li>';
+        });
+        statusHtml += '</ul>';
+      }
+      // v52.2: per-file new-vs-replaced breakdown so the warden can verify each
+      // overwrite (the "verify" half of the guidance).
+      const savedList = Array.isArray(res.savedFiles) ? res.savedFiles : [];
+      if(savedList.length) {
+        statusHtml += '<div style="margin-top:6px;font-size:11px;color:var(--gray-600)">Indexed file(s):</div><ul style="margin:4px 0 0 18px;padding:0;font-size:11px;color:var(--gray-700)">';
+        savedList.forEach(sf => {
+          const tag = sf.replaced ? ('<span style="color:var(--primary)">replaced</span> ') : 'new ';
+          statusHtml += '<li><strong>' + _esc(sf.name || '(unnamed)') + '</strong> — ' + tag +
+            (sf.rowCount || 0) + ' rows · ' + _esc(sf.monthLabel || (sf.firstPunch || '—') + '→' + (sf.lastPunch || '—')) + '</li>';
+        });
+        statusHtml += '</ul>';
+      }
+      if(statusEl) statusEl.innerHTML = statusHtml;
+      toast(replacedCount > 0
+        ? ('Uploaded ' + savedCount + ' file(s) — replaced ' + replacedCount + ' existing. Index updated.')
+        : ('Uploaded ' + savedCount + ' file(s) to Drive. Compliance report in Section B reads them directly.'), 'success');
+
+      // Clear the file input so a re-pick is a fresh upload.
+      if(filesInput) filesInput.value = '';
+      const listEl = acEl('ac-files-list');
+      if(listEl) listEl.innerHTML = '';
+    } catch(e) {
+      console.error('uploadAndSave error', e);
+      // v52.1: a thrown JS error with no .message (e.g. AbortError on timeout,
+      // or a bare string) used to render as the bare word "unknown". Show the
+      // error name + a hint when the message is empty so the warden has a clue.
+      const eMsg = (e && e.message) ? e.message
+                : (e && e.name)   ? (e.name + ' (no detail)')
+                : (typeof e === 'string') ? e
+                : 'Unexpected client-side error — check the browser console.';
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">Error: ' + _esc(eMsg) + '</span>';
+      toast('Upload & Save failed: ' + eMsg, 'error');
+    } finally {
+      if(btn) { btn.disabled = false; btn.innerHTML = '💾 Upload &amp; Save to Drive'; }
+    }
+  }
+
+  // ── Generate the compliance report ────────────────────────────────────────
+  // v51.0: generate() now reads punches from the saved "Biometric Attendance"
+  // sheet (populated by Section C's "Upload & Save" button) via
+  // getBiometricAttendance, scoped to the chosen date window. It no longer
+  // parses uploaded .dat files here — upload+save is a separate step in C.
+  async function generate() {
+    const btn = acEl('ac-gen-btn');
+    const statusEl = acEl('ac-gen-status');
+    // Bug F: read the date window instead of month + year.
+    const fromStr = acEl('ac-from')?.value;
+    const toStr   = acEl('ac-to')?.value;
+    if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Processing…'; }
+    if(statusEl) statusEl.innerHTML = '';
+
+    if(!fromStr || !toStr) {
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">Pick both From and To dates.</span>';
+      if(btn) { btn.disabled = false; btn.innerHTML = '📊 Generate Compliance Report'; }
+      return;
+    }
+    const fromDate = new Date(fromStr + 'T00:00:00');
+    const toDate   = new Date(toStr   + 'T00:00:00');
+    if(isNaN(fromDate.getTime()) || isNaN(toDate.getTime()) || toDate < fromDate) {
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">The To date must be on or after the From date.</span>';
+      if(btn) { btn.disabled = false; btn.innerHTML = '📊 Generate Compliance Report'; }
+      return;
+    }
+
+    try {
+      // v52.0: the server does ALL the heavy lifting — it reads the Biometric
+      // Index, opens the matching Drive files, parses on the fly, dedups on
+      // (pin|date|time), aggregates per student (present/absent/leave/AWP with
+      // the specific dates of leave & AWP), applies the debar-date cap, and
+      // returns the full report. The frontend just renders it.
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--gray-500)">Generating report from saved Drive files (' + fromStr + ' → ' + toStr + ')…</span>';
+      const r = await callBackend('generateAttendanceComplianceReportFromDrive', { from: fromStr, to: toStr });
+      if(!r || !r.success) {
+        if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">Report failed: ' + ((r && r.error) || 'unknown error') + '</span>';
+        if(btn) { btn.disabled = false; btn.innerHTML = '📊 Generate Compliance Report'; }
+        return;
+      }
+
+      // Map the server response onto the existing render state.
+      _report = (r.students || []).map(s => ({
+        roll: s.roll, name: s.name, present: s.present, absent: s.absent,
+        leave: s.leave, awp: s.awp, debarDate: s.debarDate || '',
+        notRegistered: !!s.notRegistered,
+        leaveDates: s.leaveDates || [], awpDates: s.awpDates || []
+      }));
+      _notRegistered = (r.notRegistered || []).map(s => ({
+        roll: s.roll, name: s.name, present: s.present, absent: s.absent,
+        leave: s.leave, awp: s.awp, debarDate: s.debarDate || '',
+        notRegistered: true,
+        leaveDates: s.leaveDates || [], awpDates: s.awpDates || []
+      }));
+      _unmatched = r.unmatched || [];
+      // _fileSummary from the per-file punch counts the server returned.
+      _fileSummary = (r.files || []).map(f => ({
+        file: f.name, total: f.count || 0, parseable: f.count || 0,
+        unmatchedPins: [], error: f.error || ''
+      }));
+      _punches = [];   // not needed anymore; server aggregates
+      const workingDays = r.workingDays || 0;
+
+      // v52.0: warn if no matching files / punches for the window.
+      const fileCount = r.fileCount || 0;
+      const totalPunches = r.totalPunches || 0;
+      if(!fileCount) {
+        if(statusEl) statusEl.innerHTML = '<span style="color:var(--warning)">⚠ No saved biometric files cover ' + fromStr + ' → ' + toStr + '. If you uploaded .dat files earlier, click <strong>🔍 Re-scan Drive</strong> in Section C (the files may be on Drive but not yet indexed). Otherwise upload &amp; save your .dat file(s) in Section C first. The report below shows every student as absent / not-registered.</span>';
+      }
+
+      // Render preview + per-file summary.
+      _periodLabel = _fmtDispDDMMYYYY(fromStr) + ' to ' + _fmtDispDDMMYYYY(toStr);
+      _periodISO = {from: fromStr, to: toStr};
+      renderFileSummary();
+      renderPreview();
+      if(statusEl && fileCount) {
+        if(statusEl) statusEl.innerHTML = '<span style="color:var(--success)">✅ ' + (_report.length + _notRegistered.length) + ' students (' + _report.length + ' biometric · ' + _notRegistered.length + ' not registered) · ' + workingDays + ' working days · ' + fileCount + ' file(s) · ' + totalPunches + ' punches (read from Drive)</span>';
+      }
+    } catch(err) {
+      console.error('AttComp.generate error', err);
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">Error: ' + (err.message||err) + '</span>';
+    } finally {
+      if(btn) { btn.disabled = false; btn.innerHTML = '📊 Generate Compliance Report'; }
+    }
+  }
+
+  function renderFileSummary() {
+    const wrap = acEl('ac-files-summary');
+    const tbl = acEl('ac-files-table');
+    if(!wrap || !tbl) return;
+    if(!_fileSummary.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    let totalPunches = 0, totalParseable = 0, totalUnmatched = 0;
+    _fileSummary.forEach(f => {
+      totalPunches += f.total;
+      totalParseable += f.parseable;
+      totalUnmatched += f.unmatchedPins.length;
+    });
+    let html = '<table class="data-table" style="min-width:600px"><thead><tr><th>File</th><th>Status</th><th>Punches</th><th>Parseable</th><th>Unmatched PINs</th></tr></thead><tbody>';
+    _fileSummary.forEach(f => {
+      // v52.2: show whether this file was a new upload or replaced an existing
+      // Drive file (the "verify" half of the user's guidance).
+      const statusBadge = f.replaced
+        ? '<span style="color:var(--primary);font-weight:600">↻ Replaced</span>'
+        : '<span style="color:var(--success);font-weight:600">✓ New</span>';
+      html += '<tr><td style="font-family:monospace;font-size:12px">' + _esc(f.file) + '</td><td>' + statusBadge + '</td><td>' + f.total + '</td><td>' + f.parseable + '</td><td>' + (f.unmatchedPins.length ? '<span style="color:var(--warning)">'+f.unmatchedPins.length+' ('+f.unmatchedPins.join(', ')+')</span>' : '0') + '</td></tr>';
+    });
+    html += '<tr style="font-weight:700;background:#f0f7ff"><td>MERGED</td><td></td><td>' + totalPunches + '</td><td>' + totalParseable + '</td><td>' + totalUnmatched + '</td></tr>';
+    html += '</tbody></table>';
+    tbl.innerHTML = html;
+  }
+
+  // Bug E: render the report period banner + the not-registered appendix.
+  function renderPreview() {
+    const wrap = acEl('ac-preview-wrap');
+    const tbl = acEl('ac-preview-table');
+    const banner = acEl('ac-period-banner');
+    const notregWrap = acEl('ac-notreg-wrap');
+    const notregList = acEl('ac-notreg-list');
+    const unmWrap = acEl('ac-unmatched-wrap');
+    const unmList = acEl('ac-unmatched-list');
+    if(!wrap || !tbl) return;
+    wrap.style.display = 'block';
+
+    // Period banner (Bug E)
+    if(banner) {
+      banner.innerHTML =
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<span style="font-size:20px">🗓️</span>' +
+          '<div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">Report Period</div>' +
+          '<div style="font-size:16px;font-weight:700;color:#1a6b3c">' + _periodLabel + '</div></div>' +
+          '<div style="margin-left:auto;font-size:11px;color:var(--gray-500);text-align:right">Every day is a working day (incl. Sunday — hostel).<br>Institute holidays excluded from working days.</div>' +
+        '</div>';
+    }
+
+    // Main compliance table (Bug D: debar date column)
+    const COLS = ['Roll','Name of Student','Debar Date','Present','Absent','Leave Taken','Absent without Permission'];
+    let html = '<table class="data-table" style="min-width:980px"><thead><tr>';
+    COLS.forEach(c => html += '<th>' + c + '</th>');
+    html += '</tr></thead><tbody>';
+    let tP=0,tA=0,tL=0,tW=0;
+    // v52.6: sort by branch (CE,CSE,EE,EC,FTS,ME) then by roll number.
+    const sortedReport = _report.slice().sort(_attSortByBranchThenRoll);
+    sortedReport.forEach(r => {
+      tP += r.present; tA += r.absent; tL += r.leave; tW += r.awp;
+      const debarCell = r.debarDate
+        ? '<span style="color:var(--danger);font-weight:600">' + _fmtDispDDMMYYYY(r.debarDate) + '</span>'
+        : '<span style="color:var(--gray-300)">—</span>';
+      // v52.6: date-list — bold month label, each month on its own line (<br>).
+      const leaveDatesStr = formatDateList(r.leaveDates);
+      const awpDatesStr   = formatDateList(r.awpDates);
+      const leaveSub = leaveDatesStr
+        ? '<div style="font-size:10px;color:var(--gray-500);font-weight:400;margin-top:3px;line-height:1.35;white-space:normal;max-width:220px">📅 ' + leaveDatesStr + '</div>'
+        : '';
+      const awpSub = awpDatesStr
+        ? '<div style="font-size:10px;color:var(--gray-500);font-weight:400;margin-top:3px;line-height:1.35;white-space:normal;max-width:220px">📅 ' + awpDatesStr + '</div>'
+        : '';
+      html += '<tr><td style="font-weight:600;color:var(--navy)">' + (r.roll||'—') + '</td><td>' + (r.name||'—') + '</td><td style="text-align:center">' + debarCell + '</td><td style="text-align:center">' + r.present + '</td><td style="text-align:center">' + r.absent + '</td><td style="text-align:center">' + r.leave + leaveSub + '</td><td style="text-align:center;color:var(--danger);font-weight:600">' + r.awp + awpSub + '</td></tr>';
+    });
+    html += '<tr style="font-weight:700;background:#f0f7ff"><td colspan="3">TOTAL</td><td style="text-align:center">' + tP + '</td><td style="text-align:center">' + tA + '</td><td style="text-align:center">' + tL + '</td><td style="text-align:center">' + tW + '</td></tr>';
+    html += '</tbody></table>';
+    tbl.innerHTML = html;
+
+    // Not-registered appendix (Bug C) — v52.6: same branch-then-roll sort.
+    if(_notRegistered.length && notregWrap && notregList) {
+      notregWrap.style.display = 'block';
+      let nhtml = '<div style="margin-bottom:8px">' + _notRegistered.length + ' student(s) registered in the hostel but with no biometric punches in the uploaded file(s). Please register their biometric attendance.</div>';
+      nhtml += '<table class="data-table" style="min-width:480px;background:#fff"><thead><tr><th>Roll</th><th>Name of Student</th><th>Debar Date</th></tr></thead><tbody>';
+      _notRegistered.slice().sort(_attSortByBranchThenRoll).forEach(r => {
+        const debarCell = r.debarDate
+          ? '<span style="color:var(--danger);font-weight:600">' + _fmtDispDDMMYYYY(r.debarDate) + '</span>'
+          : '<span style="color:var(--gray-300)">—</span>';
+        nhtml += '<tr><td style="font-weight:600;color:var(--navy)">' + (r.roll||'—') + '</td><td>' + (r.name||'—') + '</td><td style="text-align:center">' + debarCell + '</td></tr>';
+      });
+      nhtml += '</tbody></table>';
+      notregList.innerHTML = nhtml;
+    } else if(notregWrap) {
+      notregWrap.style.display = 'none';
+    }
+
+    // Unmatched appendix (unchanged)
+    const allUnmatched = _unmatched.concat(Array.from(new Set(_fileSummary.flatMap(f => f.unmatchedPins))).map(p => ({pin: p})));
+    if(allUnmatched.length && unmWrap && unmList) {
+      unmWrap.style.display = 'block';
+      unmList.innerHTML = allUnmatched.map(u => u.roll ? 'Roll ' + u.roll + ' (10-digit PIN, not in student DB)' : 'PIN ' + u.pin + ' (not 10-digit 137-prefix)').join('<br>');
+    } else if(unmWrap) {
+      unmWrap.style.display = 'none';
+    }
+  }
+
+  // ── Exports ──────────────────────────────────────────────────────────────
+  function exportXlsx() {
+    if(!_report.length && !_notRegistered.length) { toast('Generate the report first.', 'error'); return; }
+    const hostel = _rptInstituteName();
+    const genDate = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    const wb = XLSX.utils.book_new();
+    const headerRows = [
+      [hostel],
+      ['Attendance Compliance Report'],
+      ['Period: ' + _periodLabel, '', '', '', '', '', '', '', 'Generated: ' + genDate],
+      ['Present rule: morning 06:00–11:00 AND evening 19:00–22:30 (same day). Every day is a working day (incl. Sunday — hostel). Institute holidays excluded. Debarred students: attendance counted only up to the debar date.'],
+      []
+    ];
+    // v50.0: added two columns — "Leave Dates" and "AWP Dates" — listing the
+    // specific dates (grouped by month) under the Leave Taken and AWP counts.
+    // v52.6: months use 'Sept. 26:' style with each month on its own line (\n);
+    // rows are sorted by branch (CE,CSE,EE,EC,FTS,ME) then roll number.
+    const dataHeaders = ['Roll','Name of Student','Debar Date','Present','Absent','Leave Taken','Leave Dates','Absent without Permission','AWP Dates'];
+    const sortedForXlsx = _report.slice().sort(_attSortByBranchThenRoll);
+    const dataRows = sortedForXlsx.map(r => [r.roll, r.name, r.debarDate ? _fmtDispDDMMYYYY(r.debarDate) : '', r.present, r.absent, r.leave, formatDateListPlain(r.leaveDates), r.awp, formatDateListPlain(r.awpDates)]);
+    const tP = _report.reduce((a,r)=>a+r.present,0);
+    const tA = _report.reduce((a,r)=>a+r.absent,0);
+    const tL = _report.reduce((a,r)=>a+r.leave,0);
+    const tW = _report.reduce((a,r)=>a+r.awp,0);
+    const sumRow = ['TOTAL','', '', tP,tA,tL,'',tW,''];
+    const wsData = [...headerRows, dataHeaders, ...dataRows, [], sumRow];
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    ws['!cols'] = [16,28,14,10,10,14,30,24,30].map(w => ({wch:w}));
+    // v52.6: enable text wrap on the two date-list columns (G=7th, I=9th) so
+    // the per-month newlines actually render as multiple lines in the cell.
+    const _wrap = { s: { alignment: { wrapText: true, vertical: 'top' } } };
+    for(let rr = 0; rr < dataRows.length; rr++) {
+      const excelRow = headerRows.length + 1 + rr;   // +1 for dataHeaders row
+      const cellG = XLSX.utils.encode_cell({ r: excelRow, c: 6 });
+      const cellI = XLSX.utils.encode_cell({ r: excelRow, c: 8 });
+      if(ws[cellG]) ws[cellG] = Object.assign({}, ws[cellG], _wrap);
+      if(ws[cellI]) ws[cellI] = Object.assign({}, ws[cellI], _wrap);
+    }
+    XLSX.utils.book_append_sheet(wb, ws, 'Compliance');
+
+    // Not-registered sheet (Bug C) — v52.6: branch-then-roll sort.
+    if(_notRegistered.length) {
+      const nrData = [
+        ['Students Not Registered in Biometric — no punches in uploaded files'],
+        ['Period: ' + _periodLabel],
+        [],
+        ['Roll','Name of Student','Debar Date'],
+        ..._notRegistered.slice().sort(_attSortByBranchThenRoll).map(r => [r.roll, r.name, r.debarDate ? _fmtDispDDMMYYYY(r.debarDate) : ''])
+      ];
+      const wsN = XLSX.utils.aoa_to_sheet(nrData);
+      wsN['!cols'] = [16,28,14].map(w => ({wch:w}));
+      XLSX.utils.book_append_sheet(wb, wsN, 'Not Registered');
+    }
+
+    // Unmatched appendix sheet
+    const allUnmatched = _unmatched.concat(Array.from(new Set(_fileSummary.flatMap(f => f.unmatchedPins))).map(p => ({pin:p})));
+    if(allUnmatched.length) {
+      const wsU = XLSX.utils.aoa_to_sheet([
+        ['Unmatched PINs / Rolls — not resolved to a student'],
+        [],
+        ['PIN or Roll','Reason'],
+        ...allUnmatched.map(u => [u.roll ? u.roll : u.pin, u.roll ? '10-digit PIN, roll not in Students DB' : 'Not a 10-digit 137-prefix PIN'])
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsU, 'Unmatched PINs');
+    }
+    XLSX.writeFile(wb, 'Attendance_Compliance_' + _periodISO.from + '_to_' + _periodISO.to + '.xlsx');
+    toast('Compliance report .xlsx downloaded.', 'success');
+  }
+
+  function exportPdf() {
+    if(!_report.length && !_notRegistered.length) { toast('Generate the report first.', 'error'); return; }
+    const hostel = _rptInstituteName();
+    const genDate = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    const win = window.open('', '_blank');
+    let rows = '';
+    let tP=0,tA=0,tL=0,tW=0;
+    // v52.6: sort by branch (CE,CSE,EE,EC,FTS,ME) then by roll number.
+    _report.slice().sort(_attSortByBranchThenRoll).forEach(r => {
+      tP+=r.present; tA+=r.absent; tL+=r.leave; tW+=r.awp;
+      const debar = r.debarDate ? _fmtDispDDMMYYYY(r.debarDate) : '—';
+      // v52.6: date-list — bold month label, each month on its own line (<br>).
+      const leaveDatesStr = formatDateList(r.leaveDates);
+      const awpDatesStr   = formatDateList(r.awpDates);
+      const leaveSub = leaveDatesStr ? '<div style="font-size:8px;color:#666;font-weight:400;margin-top:2px;line-height:1.3;white-space:normal">'+leaveDatesStr+'</div>' : '';
+      const awpSub   = awpDatesStr   ? '<div style="font-size:8px;color:#666;font-weight:400;margin-top:2px;line-height:1.3;white-space:normal">'+awpDatesStr+'</div>' : '';
+      rows += '<tr><td>'+(r.roll||'—')+'</td><td>'+(r.name||'—')+'</td><td style="text-align:center">'+debar+'</td><td style="text-align:center">'+r.present+'</td><td style="text-align:center">'+r.absent+'</td><td style="text-align:center;vertical-align:top">'+r.leave+leaveSub+'</td><td style="text-align:center;vertical-align:top">'+r.awp+awpSub+'</td></tr>';
+    });
+    // Not-registered section — v52.6: same branch-then-roll sort.
+    let notregHtml = '';
+    if(_notRegistered.length) {
+      notregHtml = '<h4 style="margin-top:18px;color:#a00">Students Not Registered in Biometric ('+_notRegistered.length+')</h4>';
+      notregHtml += '<div style="font-size:10px;color:#555;margin-bottom:6px">Hostel-registered students with no punches in the uploaded file(s). Register their biometric attendance.</div>';
+      notregHtml += '<table style="width:100%;border-collapse:collapse;margin-top:6px"><thead><tr><th style="text-align:left;border-bottom:1px solid #999;padding:4px 6px">Roll</th><th style="text-align:left;border-bottom:1px solid #999;padding:4px 6px">Name of Student</th><th style="text-align:left;border-bottom:1px solid #999;padding:4px 6px">Debar Date</th></tr></thead><tbody>';
+      _notRegistered.slice().sort(_attSortByBranchThenRoll).forEach(r => {
+        notregHtml += '<tr><td style="padding:3px 6px;border-bottom:1px solid #eee;font-family:monospace">'+(r.roll||'—')+'</td><td style="padding:3px 6px;border-bottom:1px solid #eee">'+(r.name||'—')+'</td><td style="padding:3px 6px;border-bottom:1px solid #eee;text-align:center">'+(r.debarDate?_fmtDispDDMMYYYY(r.debarDate):'—')+'</td></tr>';
+      });
+      notregHtml += '</tbody></table>';
+    }
+    let unmatchedHtml = '';
+    const allUnmatched = _unmatched.concat(Array.from(new Set(_fileSummary.flatMap(f => f.unmatchedPins))).map(p => ({pin:p})));
+    if(allUnmatched.length) {
+      unmatchedHtml = '<h4 style="margin-top:18px;color:#a00">Unmatched PINs (not resolved to a student)</h4><table style="width:100%;border-collapse:collapse;margin-top:6px"><thead><tr><th style="text-align:left;border-bottom:1px solid #999;padding:4px 6px">PIN / Roll</th><th style="text-align:left;border-bottom:1px solid #999;padding:4px 6px">Reason</th></tr></thead><tbody>';
+      allUnmatched.forEach(u => {
+        unmatchedHtml += '<tr><td style="padding:3px 6px;border-bottom:1px solid #eee;font-family:monospace">'+(u.roll||u.pin)+'</td><td style="padding:3px 6px;border-bottom:1px solid #eee;font-size:10px">'+(u.roll?'10-digit PIN, roll not in Students DB':'Not a 10-digit 137-prefix PIN')+'</td></tr>';
+      });
+      unmatchedHtml += '</tbody></table>';
+    }
+    win.document.write('<!DOCTYPE html><html><head><title>Attendance Compliance — ' + _periodLabel + '</title><style>body{font-family:Arial,sans-serif;font-size:11px;color:#000;padding:20px}h2{margin:0 0 2px;font-size:15px}h3{margin:0 0 4px;font-size:13px}.meta{font-size:11px;color:#555;margin-bottom:6px}.period{font-size:13px;font-weight:700;color:#1a6b3c;background:#eef7ef;border:1.5px solid #1a6b3c;border-radius:4px;padding:8px 12px;margin-bottom:12px}table{width:100%;border-collapse:collapse}th{background:#0f2744;color:#fff;padding:6px 8px;text-align:center;font-size:10px}td{padding:5px 8px;border-bottom:1px solid #ddd;font-size:10px;text-align:center}th,td{text-align:center !important}tr:nth-child(even) td{background:#f8f8f8}@media print{@page{margin:15mm}}</style></head><body><h2>' + hostel + '</h2><h3>Attendance Compliance Report</h3><div class="period">🗓️ Report Period: ' + _periodLabel + '</div><div class="meta">Present rule: morning 06:00–11:00 AND evening 19:00–22:30 (same day). Every day is a working day (incl. Sunday — hostel). Institute holidays excluded. Debarred students: attendance counted up to the debar date. Generated: ' + genDate + '</div><table><thead><tr><th>Roll</th><th>Name of Student</th><th>Debar Date</th><th>Present</th><th>Absent</th><th>Leave Taken</th><th>Absent without Permission</th></tr></thead><tbody>' + rows + '<tr style="font-weight:700;background:#eef3fa"><td colspan="3">TOTAL</td><td style="text-align:center">'+tP+'</td><td style="text-align:center">'+tA+'</td><td style="text-align:center">'+tL+'</td><td style="text-align:center">'+tW+'</td></tr></tbody></table>' + notregHtml + unmatchedHtml + '</body></html>');
+    win.document.close();
+    win.focus();
+    setTimeout(()=>win.print(), 600);
+  }
+
+  // Derive the actor name for the audit field: 'Warden' or 'Admin' depending on
+  // which section is currently visible (sec-warden vs sec-admin). The frontend
+  // does not store a logged-in name global; the existing Notices feature also
+  // just hardcodes 'Warden', so this matches that convention but is section-aware.
+  function currentActor() {
+    const w = document.getElementById('sec-warden');
+    const a = document.getElementById('sec-admin');
+    if(a && !a.classList.contains('hidden')) return 'Admin';
+    return 'Warden';
+  }
+
+  // ── v45.0: BIOMETRIC ATTENDANCE RAW-DATA EXPORT (with summary) ─────────
+  // Fetches archived punches (optionally filtered by date range), computes a
+  // summary (overall + per-student + per-date), and exports raw + summary as
+  // .xlsx (extra sheets) or PDF (after the raw table). Preset chips + a live
+  // preview/summary panel let the user see the count before downloading.
+  let _bioPreview = null;   // cached {punches, students, summary, rangeLabel}
+
+  // Set the From/To date inputs from a named preset. ISO YYYY-MM-DD strings.
+  function setBioPreset(preset) {
+    const fromEl = acEl('ac-bio-from'), toEl = acEl('ac-bio-to');
+    const pad = n => String(n).padStart(2,'0');
+    const iso = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    const now = new Date();
+    let from = '', to = '';
+    switch(preset) {
+      case 'today':     from = to = iso(now); break;
+      case 'yesterday': { const d = new Date(now); d.setDate(d.getDate()-1); from = to = iso(d); break; }
+      case 'week': {     // Monday .. Sunday of current week
+        const d0 = new Date(now);
+        const dow = (d0.getDay()+6)%7; // 0=Mon
+        d0.setDate(d0.getDate()-dow);
+        const d1 = new Date(d0); d1.setDate(d1.getDate()+6);
+        from = iso(d0); to = iso(d1); break;
+      }
+      case 'lastweek': {
+        const d0 = new Date(now);
+        const dow = (d0.getDay()+6)%7;
+        d0.setDate(d0.getDate()-dow-7);
+        const d1 = new Date(d0); d1.setDate(d1.getDate()+6);
+        from = iso(d0); to = iso(d1); break;
+      }
+      case 'month': {    // 1st .. last day of current month
+        from = iso(new Date(now.getFullYear(), now.getMonth(), 1));
+        to   = iso(new Date(now.getFullYear(), now.getMonth()+1, 0)); break;
+      }
+      case 'lastmonth': {
+        const y = now.getMonth()===0 ? now.getFullYear()-1 : now.getFullYear();
+        const m = now.getMonth()===0 ? 11 : now.getMonth()-1;
+        from = iso(new Date(y, m, 1));
+        to   = iso(new Date(y, m+1, 0)); break;
+      }
+      case '30': {
+        const d = new Date(now); d.setDate(d.getDate()-29); from = iso(d); to = iso(now); break;
+      }
+      case 'all': default: from = ''; to = ''; break;
+    }
+    if(fromEl) fromEl.value = from;
+    if(toEl)   toEl.value   = to;
+    const sEl = acEl('ac-bio-status');
+    if(sEl) sEl.textContent = preset==='all' ? 'Preset: All data (no date filter).' : ('Preset applied: ' + (from||'…') + ' → ' + (to||'…'));
+    // Hide stale preview so the user doesn't think it still matches.
+    _bioPreview = null;
+    const pv = acEl('ac-bio-preview');
+    if(pv) { pv.style.display = 'none'; pv.innerHTML = ''; }
+  }
+
+  // Build the summary object from raw punches + students. Returns:
+  //   { overall:{total, students, dates, morningPunches, eveningPunches, unmatchedPunches},
+  //     perStudent:[{roll, name, punches, dates, morning, evening}],
+  //     perDate:[{date, punches, students, morning, evening}] }
+  function _computeBioSummary(punches, students) {
+    // MOR/EVE bands mirror the compliance report (06:00-11:00, 19:00-22:30).
+    const MOR_START = 6.0, MOR_END = 11.0, EVE_START = 19.0, EVE_END = 22.5;
+    // name lookup by normalized roll (students already have rollFull + name)
+    const nameByRoll = {};
+    (students || []).forEach(s => {
+      const nr = normalizeRoll(s.rollFull || '');
+      if(nr) nameByRoll[nr] = s.name || '';
+    });
+    // unmatched = punch with no roll (PIN not resolved to a student)
+    let morningPunches = 0, eveningPunches = 0, unmatchedPunches = 0;
+    const stuMap = {};   // nr -> {roll, name, punches, dates:Set, morning, evening}
+    const dateMap = {};  // dateISO -> {punches, students:Set, morning, evening}
+    const dateSet = new Set();
+    const studentSet = new Set();
+    punches.forEach(p => {
+      const hm = _hmToDecimal(p.timeHM); // "HH:MM" -> decimal hours
+      const isM = hm >= MOR_START && hm <= MOR_END;
+      const isE = hm >= EVE_START && hm <= EVE_END;
+      if(isM) morningPunches++;
+      if(isE) eveningPunches++;
+      const nr = normalizeRoll(p.rollFull || '');
+      const resolved = !!nr && !!nameByRoll[nr];
+      if(!resolved) unmatchedPunches++;
+      if(nr) studentSet.add(nr);
+      dateSet.add(p.dateISO || '');
+      // per-student
+      if(nr) {
+        if(!stuMap[nr]) stuMap[nr] = { roll: p.rollFull || '', name: nameByRoll[nr] || '—', punches: 0, dates: new Set(), morning: 0, evening: 0 };
+        stuMap[nr].punches++;
+        if(p.dateISO) stuMap[nr].dates.add(p.dateISO);
+        if(isM) stuMap[nr].morning++;
+        if(isE) stuMap[nr].evening++;
+      }
+      // per-date
+      const d = p.dateISO || '';
+      if(!dateMap[d]) dateMap[d] = { punches: 0, students: new Set(), morning: 0, evening: 0 };
+      dateMap[d].punches++;
+      if(nr) dateMap[d].students.add(nr);
+      if(isM) dateMap[d].morning++;
+      if(isE) dateMap[d].evening++;
+    });
+    const perStudent = Object.keys(stuMap).map(nr => {
+      const s = stuMap[nr];
+      return { roll: s.roll, name: s.name, punches: s.punches, dates: s.dates.size, morning: s.morning, evening: s.evening };
+    }).sort((a,b) => (a.roll||'').localeCompare(b.roll||''));
+    const perDate = Object.keys(dateMap).sort().map(d => ({
+      date: d, punches: dateMap[d].punches, students: dateMap[d].students.size,
+      morning: dateMap[d].morning, evening: dateMap[d].evening
+    }));
+    return {
+      overall: {
+        total: punches.length,
+        students: studentSet.size,
+        dates: dateSet.size,
+        morningPunches, eveningPunches, unmatchedPunches
+      },
+      perStudent, perDate
+    };
+  }
+
+  // "HH:MM" -> decimal hours (14 -> 14, 14:30 -> 14.5). "" -> -1 (won't match any band).
+  function _hmToDecimal(hm) {
+    if(!hm) return -1;
+    const m = String(hm).match(/^(\d{1,2}):(\d{2})/);
+    if(!m) return -1;
+    return parseInt(m[1],10) + parseInt(m[2],10)/60;
+  }
+
+  // Load the punches + students for the current From/To, compute the summary,
+  // cache it for the export, and render an inline preview in the panel.
+  async function previewBioCount() {
+    const statusEl = acEl('ac-bio-status');
+    const previewEl = acEl('ac-bio-preview');
+    const fromEl = acEl('ac-bio-from'), toEl = acEl('ac-bio-to');
+    const from = fromEl ? fromEl.value : '';
+    const to   = toEl   ? toEl.value   : '';
+    if(statusEl) statusEl.textContent = 'Loading preview…';
+    try {
+      const [bioR, stuR] = await Promise.all([
+        // v52.5 FIX: call the REAL v52 Drive-reading backend, not the deprecated
+        // getBiometricAttendance stub which always returns punches:[]. This is
+        // why the preview used to show "0 punches" while the CSV/PDF download
+        // (which already used getBiometricRawPunches) returned real data.
+        callBackend('getBiometricRawPunches', { from, to }),
+        callBackend('getAllStudents', {})
+      ]);
+      if(!bioR.success) {
+        if(statusEl) statusEl.textContent = 'Failed: ' + (bioR.error || 'unknown');
+        _bioPreview = null; if(previewEl){ previewEl.style.display='none'; }
+        return;
+      }
+      const punches = bioR.punches || [];
+      const students = (stuR.success && stuR.students) ? stuR.students : (stuR.success && stuR.allStudents) ? stuR.allStudents : [];
+      const summary = _computeBioSummary(punches, students);
+      const rangeLabel = (from || to) ? (_fmtDispDDMMYYYY(from) + ' to ' + _fmtDispDDMMYYYY(to)) : 'All archived data';
+      _bioPreview = { punches, students, summary, rangeLabel };
+      const fileCount = bioR.fileCount || 0;
+      if(punches.length > 0) {
+        if(statusEl) statusEl.textContent = 'Preview ready: ' + punches.length + ' punches across ' + summary.overall.dates + ' date(s) and ' + summary.overall.students + ' student(s), from ' + fileCount + ' file(s). Download to export raw data + summary.';
+      } else if(fileCount > 0) {
+        if(statusEl) statusEl.innerHTML = '<span style="color:var(--warning)">⚠ ' + fileCount + ' file(s) indexed but no punches fall in ' + _fmtDispDDMMYYYY(from) + ' → ' + _fmtDispDDMMYYYY(to) + '. Widen the date range above.</span>';
+      } else {
+        if(statusEl) statusEl.innerHTML = '<span style="color:var(--warning)">⚠ No saved biometric files cover ' + _fmtDispDDMMYYYY(from) + ' → ' + _fmtDispDDMMYYYY(to) + '. Upload &amp; save .dat file(s) in Section C first (or click 🔍 Re-scan Drive).</span>';
+      }
+      _renderBioPreview(previewEl, punches, summary, rangeLabel);
+    } catch(e) {
+      console.error('previewBioCount error', e);
+      if(statusEl) statusEl.textContent = 'Error: ' + (e && e.message || 'unknown');
+      _bioPreview = null; if(previewEl){ previewEl.style.display='none'; }
+    }
+  }
+
+  function _renderBioPreview(el, punches, summary, rangeLabel) {
+    if(!el) return;
+    const o = summary.overall;
+    // top K students by punch count (cap to 12 for the inline preview)
+    const topStudents = summary.perStudent.slice().sort((a,b)=>b.punches-a.punches).slice(0,12);
+    let studentRows = '';
+    if(topStudents.length) {
+      studentRows = '<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:11px"><thead><tr style="background:#eef3fa"><th style="text-align:left;padding:4px 6px;border-bottom:1px solid #bbb">Roll No.</th><th style="text-align:left;padding:4px 6px;border-bottom:1px solid #bbb">Name</th><th style="text-align:center;padding:4px 6px;border-bottom:1px solid #bbb">Punches</th><th style="text-align:center;padding:4px 6px;border-bottom:1px solid #bbb">Days</th><th style="text-align:center;padding:4px 6px;border-bottom:1px solid #bbb">Morn</th><th style="text-align:center;padding:4px 6px;border-bottom:1px solid #bbb">Eve</th></tr></thead><tbody>';
+      topStudents.forEach(s => {
+        studentRows += '<tr><td style="font-family:monospace;padding:3px 6px;border-bottom:1px solid #eee">'+(s.roll||'—')+'</td><td style="padding:3px 6px;border-bottom:1px solid #eee">'+(s.name||'—')+'</td><td style="text-align:center;padding:3px 6px;border-bottom:1px solid #eee">'+s.punches+'</td><td style="text-align:center;padding:3px 6px;border-bottom:1px solid #eee">'+s.dates+'</td><td style="text-align:center;padding:3px 6px;border-bottom:1px solid #eee">'+s.morning+'</td><td style="text-align:center;padding:3px 6px;border-bottom:1px solid #eee">'+s.evening+'</td></tr>';
+      });
+      const more = summary.perStudent.length - topStudents.length;
+      if(more>0) studentRows += '<tr><td colspan="6" style="padding:4px 6px;font-size:10px;color:#666;font-style:italic">…and '+more+' more student(s) in the full summary (in the export).</td></tr>';
+      studentRows += '</tbody></table>';
+    } else {
+      studentRows = '<div style="font-size:11px;color:#666">No resolved student punches in this range.</div>';
+    }
+    el.style.display = 'block';
+    el.innerHTML =
+      '<div style="font-size:12px;font-weight:700;color:#0f2744;margin-bottom:6px">📋 Preview — ' + rangeLabel + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+        _pvCard('Total Punches', o.total) +
+        _pvCard('Students', o.students) +
+        _pvCard('Dates', o.dates) +
+        _pvCard('Morning (06–11)', o.morningPunches) +
+        _pvCard('Evening (19–22:30)', o.eveningPunches) +
+        _pvCard('Unmatched PINs', o.unmatchedPunches) +
+      '</div>' +
+      '<div style="font-size:11px;font-weight:700;color:#0f2744;margin-bottom:2px">Top students by punch count</div>' + studentRows;
+  }
+
+  function _pvCard(label, val) {
+    return '<div style="flex:1;min-width:90px;background:#eef3fa;border:1px solid #c7d7ee;border-radius:6px;padding:8px 10px;text-align:center"><div style="font-size:10px;color:#0f2744;text-transform:uppercase;letter-spacing:.3px">'+label+'</div><div style="font-size:18px;font-weight:700;color:#0f2744">'+val+'</div></div>';
+  }
+
+  async function exportBioRaw(fmt) {
+    const statusEl = acEl('ac-bio-status');
+    const fromEl = acEl('ac-bio-from'), toEl = acEl('ac-bio-to');
+    const from = fromEl ? fromEl.value : '';
+    const to   = toEl   ? toEl.value   : '';
+    if(statusEl) statusEl.textContent = 'Fetching archived punches…';
+    try {
+      // v52.0: read raw punches from Drive (merged + deduped) instead of the
+      // deprecated per-punch sheet archive.
+      const bioR = await callBackend('getBiometricRawPunches', { from, to });
+      if(!bioR.success) {
+        if(statusEl) statusEl.textContent = 'Failed: ' + (bioR.error || 'unknown');
+        toast('Failed to fetch biometric data: ' + (bioR.error||''), 'error');
+        return;
+      }
+      const punches = bioR.punches || [];
+      const rangeLabel = (from || to) ? (_fmtDispDDMMYYYY(from) + ' to ' + _fmtDispDDMMYYYY(to)) : 'All saved data';
+      // If we already have a preview for the SAME range, reuse its summary
+      // (the punches themselves are re-fetched fresh from Drive here).
+      let summary;
+      if(_bioPreview && _bioPreview.rangeLabel === rangeLabel) {
+        summary = _bioPreview.summary;
+      } else {
+        const stuR = await callBackend('getAllStudents', {});
+        const students = (stuR.success && stuR.students) ? stuR.students : (stuR.success && stuR.allStudents) ? stuR.allStudents : [];
+        summary = _computeBioSummary(punches, students);
+        _bioPreview = { punches, students, summary, rangeLabel };
+      }
+      if(!punches.length) {
+        if(statusEl) statusEl.textContent = 'No archived punches found for the selected range.';
+        toast('No archived punches to export.', 'info');
+        return;
+      }
+      const hostel = _rptInstituteName();
+      const genDate = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+      const o = summary.overall;
+
+      if(fmt === 'xlsx') {
+        const wb = XLSX.utils.book_new();
+        // Sheet 1: raw punches
+        const rawHeader = [
+          [hostel],
+          ['Biometric Attendance — Raw Punch Data'],
+          ['Period: ' + rangeLabel, '', '', '', '', 'Generated: ' + genDate],
+          ['Source: archived from uploaded .dat files. Dedup by PIN + date + time.'],
+          []
+        ];
+        const dataHeaders = ['PIN','Roll No.','Date (YYYY-MM-DD)','Time (HH:MM)','Source File','Uploaded At'];
+        const dataRows = punches.map(p => [p.pin||'', p.rollFull||'', p.dateISO||'', p.timeHM||'', p.sourceFile||'', p.uploadedAt||'']);
+        const ws = XLSX.utils.aoa_to_sheet([...rawHeader, dataHeaders, ...dataRows]);
+        ws['!cols'] = [14,18,16,12,28,24].map(w => ({wch:w}));
+        XLSX.utils.book_append_sheet(wb, ws, 'Biometric Raw');
+
+        // Sheet 2: summary — overall stats + per-date
+        const sumHeader = [
+          [hostel],
+          ['Biometric Attendance — Summary Report'],
+          ['Period: ' + rangeLabel, '', 'Generated: ' + genDate],
+          [],
+          ['OVERALL STATISTICS', '', ''],
+          ['Metric', 'Value', ''],
+          ['Total Punches', o.total, ''],
+          ['Distinct Students', o.students, ''],
+          ['Distinct Dates', o.dates, ''],
+          ['Morning Punches (06:00–11:00)', o.morningPunches, ''],
+          ['Evening Punches (19:00–22:30)', o.eveningPunches, ''],
+          ['Punches Outside M/E Bands', o.total - o.morningPunches - o.eveningPunches, ''],
+          ['Unmatched PINs (no student)', o.unmatchedPunches, ''],
+          []
+        ];
+        const perDateHdr = ['Date (YYYY-MM-DD)', 'Total Punches', 'Distinct Students', 'Morning', 'Evening'];
+        const perDateRows = summary.perDate.map(d => [d.date, d.punches, d.students, d.morning, d.evening]);
+        const wsSum = XLSX.utils.aoa_to_sheet([...sumHeader, perDateHdr, ...perDateRows]);
+        wsSum['!cols'] = [32,16,18,10,10].map(w => ({wch:w}));
+        XLSX.utils.book_append_sheet(wb, wsSum, 'Summary by Date');
+
+        // Sheet 3: per-student summary
+        const stuHdr = ['Roll No.','Name','Total Punches','Distinct Days','Morning','Evening'];
+        const stuRows = summary.perStudent.map(s => [s.roll, s.name, s.punches, s.dates, s.morning, s.evening]);
+        const wsStu = XLSX.utils.aoa_to_sheet([
+          [hostel],
+          ['Biometric Attendance — Per-Student Summary'],
+          ['Period: ' + rangeLabel],
+          [],
+          stuHdr, ...stuRows
+        ]);
+        wsStu['!cols'] = [18,28,14,14,10,10].map(w => ({wch:w}));
+        XLSX.utils.book_append_sheet(wb, wsStu, 'Summary by Student');
+
+        const fname = 'Biometric_Raw_' + (from || 'all') + '_to_' + (to || 'all') + '.xlsx';
+        XLSX.writeFile(wb, fname);
+        if(statusEl) statusEl.textContent = 'Exported ' + punches.length + ' punches + summary to .xlsx (3 sheets).';
+        toast('Biometric .xlsx downloaded (raw + summary).', 'success');
+      } else {
+        // PDF via printable popup: raw table + summary section
+        const win = window.open('', '_blank');
+        let rows = '';
+        punches.forEach((p, i) => {
+          const bg = i % 2 ? '#f8f8f8' : '#fff';
+          rows += '<tr style="background:' + bg + '"><td style="font-family:monospace">' + (p.pin||'—') + '</td><td style="font-family:monospace">' + (p.rollFull||'—') + '</td><td>' + (p.dateISO||'—') + '</td><td style="text-align:center">' + (p.timeHM||'—') + '</td><td style="font-size:10px">' + (p.sourceFile||'—') + '</td></tr>';
+        });
+        // per-date summary rows
+        let perDateRowsHtml = '';
+        summary.perDate.forEach((d, i) => {
+          const bg = i % 2 ? '#f8f8f8' : '#fff';
+          perDateRowsHtml += '<tr style="background:'+bg+'"><td>'+d.date+'</td><td style="text-align:center">'+d.punches+'</td><td style="text-align:center">'+d.students+'</td><td style="text-align:center">'+d.morning+'</td><td style="text-align:center">'+d.evening+'</td></tr>';
+        });
+        // per-student summary rows (cap the PDF table to first 60, note the rest)
+        let perStuRowsHtml = '';
+        const cap = 60;
+        summary.perStudent.slice(0, cap).forEach((s, i) => {
+          const bg = i % 2 ? '#f8f8f8' : '#fff';
+          perStuRowsHtml += '<tr style="background:'+bg+'"><td style="font-family:monospace">'+(s.roll||'—')+'</td><td>'+(s.name||'—')+'</td><td style="text-align:center">'+s.punches+'</td><td style="text-align:center">'+s.dates+'</td><td style="text-align:center">'+s.morning+'</td><td style="text-align:center">'+s.evening+'</td></tr>';
+        });
+        const moreStudents = summary.perStudent.length - cap;
+        if(moreStudents > 0) perStuRowsHtml += '<tr><td colspan="6" style="font-size:10px;color:#666;font-style:italic;padding:4px 6px">…and '+moreStudents+' more student(s) — see the .xlsx for the full per-student summary.</td></tr>';
+
+        const summaryHtml =
+          '<div style="page-break-before:always"></div>' +
+          '<h3 style="color:#0f2744;margin-top:0">Summary Report</h3>' +
+          '<div class="meta" style="margin-bottom:8px">Computed from the ' + o.total + ' raw punches above. Morning = 06:00–11:00, Evening = 19:00–22:30 (same bands as the compliance report).</div>' +
+          '<h4 style="margin:8px 0 4px;color:#0f2744">Overall</h4>' +
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:10px"><thead><tr><th>Metric</th><th style="text-align:center">Value</th></tr></thead><tbody>' +
+          '<tr><td>Total Punches</td><td style="text-align:center">'+o.total+'</td></tr>' +
+          '<tr><td>Distinct Students</td><td style="text-align:center">'+o.students+'</td></tr>' +
+          '<tr><td>Distinct Dates</td><td style="text-align:center">'+o.dates+'</td></tr>' +
+          '<tr><td>Morning Punches (06:00–11:00)</td><td style="text-align:center">'+o.morningPunches+'</td></tr>' +
+          '<tr><td>Evening Punches (19:00–22:30)</td><td style="text-align:center">'+o.eveningPunches+'</td></tr>' +
+          '<tr><td>Outside M/E Bands</td><td style="text-align:center">'+(o.total - o.morningPunches - o.eveningPunches)+'</td></tr>' +
+          '<tr><td>Unmatched PINs (no student)</td><td style="text-align:center">'+o.unmatchedPunches+'</td></tr>' +
+          '</tbody></table>' +
+          '<h4 style="margin:10px 0 4px;color:#0f2744">Per-Date Summary</h4>' +
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:10px"><thead><tr><th>Date</th><th style="text-align:center">Punches</th><th style="text-align:center">Students</th><th style="text-align:center">Morning</th><th style="text-align:center">Evening</th></tr></thead><tbody>' + perDateRowsHtml + '</tbody></table>' +
+          '<h4 style="margin:10px 0 4px;color:#0f2744">Per-Student Summary</h4>' +
+          '<table style="width:100%;border-collapse:collapse"><thead><tr><th>Roll No.</th><th>Name</th><th style="text-align:center">Punches</th><th style="text-align:center">Days</th><th style="text-align:center">Morning</th><th style="text-align:center">Evening</th></tr></thead><tbody>' + perStuRowsHtml + '</tbody></table>';
+
+        win.document.write('<!DOCTYPE html><html><head><title>Biometric Attendance — Raw Data + Summary</title><style>body{font-family:Arial,sans-serif;font-size:11px;color:#000;padding:20px}h2{margin:0 0 2px;font-size:15px}h3{margin:0 0 4px;font-size:13px}.meta{font-size:11px;color:#555;margin-bottom:6px}.period{font-size:13px;font-weight:700;color:#0f2744;background:#eef3fa;border:1.5px solid #0f2744;border-radius:4px;padding:8px 12px;margin-bottom:12px}table{width:100%;border-collapse:collapse}th{background:#0f2744;color:#fff;padding:6px 8px;text-align:center;font-size:10px}td{padding:5px 8px;border-bottom:1px solid #ddd;font-size:10px;text-align:center}th,td{text-align:center !important}tr:nth-child(even) td{background:#f8f8f8}@media print{@page{margin:12mm}}</style></head><body><h2>' + hostel + '</h2><h3>Biometric Attendance — Raw Punch Data</h3><div class="period">🗓️ Period: ' + rangeLabel + '</div><div class="meta">Source: archived from uploaded .dat files. Dedup by PIN + date + time. Total punches: ' + punches.length + '. Generated: ' + genDate + '</div><table><thead><tr><th>PIN</th><th>Roll No.</th><th>Date</th><th>Time</th><th>Source File</th></tr></thead><tbody>' + rows + '</tbody></table>' + summaryHtml + '</body></html>');
+        win.document.close();
+        win.focus();
+        setTimeout(()=>win.print(), 600);
+        if(statusEl) statusEl.textContent = 'PDF opened with ' + punches.length + ' punches + summary (use Print → Save as PDF).';
+      }
+    } catch(e) {
+      console.error('exportBioRaw error', e);
+      if(statusEl) statusEl.textContent = 'Error: ' + (e && e.message || 'unknown');
+      toast('Export failed: ' + (e && e.message || ''), 'error');
+    }
+  }
+
+  // v52.0: exportBioRawCSV — download the merged raw punches for the selected
+  // window as a single CSV (PIN, Roll, Date, Time, Source File). The server
+  // reads the matching Drive files, dedups on (pin|date|time), and returns the
+  // CSV text. We trigger a browser download of the returned string.
+  async function exportBioRawCSV() {
+    const statusEl = acEl('ac-bio-status');
+    const fromEl = acEl('ac-bio-from'), toEl = acEl('ac-bio-to');
+    const from = fromEl ? fromEl.value : '';
+    const to   = toEl   ? toEl.value   : '';
+    if(statusEl) statusEl.textContent = 'Building CSV from Drive files…';
+    try {
+      const r = await callBackend('downloadBiometricRawDataAsCSV', { from, to });
+      if(!r || !r.success) {
+        if(statusEl) statusEl.textContent = 'Failed: ' + ((r && r.error) || 'unknown');
+        toast('CSV download failed: ' + ((r && r.error) || ''), 'error');
+        return;
+      }
+      if(!r.rows) {
+        if(statusEl) statusEl.textContent = 'No saved punches found for the selected range.';
+        toast('No punches to export for this range.', 'info');
+        return;
+      }
+      // Trigger a download of the CSV string.
+      const blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = r.fileName || ('biometric_raw_' + from + '_to_' + to + '.csv');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if(statusEl) statusEl.textContent = 'Downloaded ' + r.rows + ' punch(es) from ' + (r.fileCount || 0) + ' file(s) as CSV.';
+      toast('CSV downloaded (' + r.rows + ' rows, ' + (r.fileCount || 0) + ' files).', 'success');
+    } catch(e) {
+      console.error('exportBioRawCSV error', e);
+      if(statusEl) statusEl.textContent = 'Error: ' + (e && e.message || 'unknown');
+      toast('CSV export failed: ' + (e && e.message || ''), 'error');
+    }
+  }
+
+  function clearBioFilters() {
+    const f = acEl('ac-bio-from'), t = acEl('ac-bio-to'), s = acEl('ac-bio-status');
+    if(f) f.value = '';
+    if(t) t.value = '';
+    if(s) s.textContent = 'Date filters cleared. Next export will include ALL archived punches.';
+    _bioPreview = null;
+    const pv = acEl('ac-bio-preview');
+    if(pv) { pv.style.display = 'none'; pv.innerHTML = ''; }
+  }
+
+  return {
+    onTabEnter, loadHolidays, addHoliday, deleteHoliday, listSelectedFiles,
+    uploadAndSave, loadBiometricIndex, reindexFromDrive, generate, exportXlsx, exportPdf, exportBioRaw, exportBioRawCSV, clearBioFilters,
+    setBioPreset, previewBioCount, currentActor
+  };
+})();
 </script>
 </body>
 </html>
