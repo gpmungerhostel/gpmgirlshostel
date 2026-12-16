@@ -12230,16 +12230,18 @@ async function loadMyAttendance() {
     wrap.innerHTML = `<div class="alert alert-danger">⚠ ${r.error || 'Could not load attendance.'}</div>`;
     return;
   }
-  if(!r.records || !r.records.length) {
-    wrap.innerHTML = '<p style="color:var(--gray-400);font-size:13px">No attendance data available yet. Your monthly attendance appears here after the warden uploads the biometric attendance file for that month.</p>';
-    return;
-  }
-  wrap.innerHTML = _renderMyAttendance(r.records, r.admissionDate);
+  // v52.7: backend now returns only COMPLETE PAST months. The running month and
+  // any month whose full biometric file isn't uploaded yet are filtered out and
+  // listed in r.pendingMonths. _renderMyAttendance handles the empty case too
+  // (which may still have pendingMonths to mention).
+  wrap.innerHTML = _renderMyAttendance(r.records || [], r.admissionDate || "", r.pendingMonths || []);
 }
 
-function _renderMyAttendance(records, admissionDate) {
+function _renderMyAttendance(records, admissionDate, pendingMonths) {
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  const monthLabel = ym => { const y=+ym.slice(0,4), m=+ym.slice(5,7); return MONTHS[m-1] + " " + y; };
+  // v52.7: short header label "Aug. 26" so the table fits without horizontal scroll.
+  const MONTHS_ABBR = ["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."];
+  const monthLabel = ym => { const y=+ym.slice(0,4), m=+ym.slice(5,7); return MONTHS_ABBR[m-1] + " " + String(y).slice(2); };
   const fmtDates = dd => {
     if(!dd) return '<span style="color:var(--gray-400)">—</span>';
     const list = dd.split(",").filter(Boolean);
@@ -12249,6 +12251,13 @@ function _renderMyAttendance(records, admissionDate) {
     const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? (m[3] + " " + MONTHS[+m[2]-1] + " " + m[1]) : String(iso||"");
   };
+  // v52.7: empty case — may still have pending months to surface.
+  if(!records.length) {
+    const msg = (pendingMonths && pendingMonths.length)
+      ? `No attendance to show yet. Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded for that month.`
+      : "No attendance data available yet. Your monthly attendance appears here after the warden uploads the complete biometric attendance file for that month.";
+    return `<p style="color:var(--gray-400);font-size:13px">${msg}</p>`;
+  }
   const nrMonths = records.filter(r => r.nr);
   const nrBanner = nrMonths.length
     ? `<div class="alert" style="background:#fff4e5;border-left:3px solid #f59e0b;border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;font-size:12px;color:#92400e">
@@ -12259,23 +12268,29 @@ function _renderMyAttendance(records, admissionDate) {
   const admNote = admissionDate
     ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance counted from your first allotment letter date: <strong>${fmtAdm(admissionDate)}</strong>. Days before that are excluded from absence.</p>`
     : "";
+  const pendingNote = (pendingMonths && pendingMonths.length)
+    ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded.</p>`
+    : "";
   const totalAwp = records.reduce((s,r)=>s+r.awpCount,0);
   const totalFine = totalAwp * 500;
+  // v52.7: compact, centered table. No min-width (was 760px → forced horizontal
+  // scroll and hid the Proposed Fine column). Date cells wrap into multiple rows
+  // (white-space:normal) so a long date list stays narrow.
   const rows = records.map(r => {
     const nrMark = r.nr ? ' <span style="color:#f59e0b" title="No biometric punches this month">⚠</span>' : '';
     return `<tr>
-      <td style="font-weight:600;white-space:nowrap">${monthLabel(r.month)}${nrMark}</td>
-      <td style="text-align:center">${r.present}</td>
-      <td style="text-align:center">${r.absent}</td>
-      <td style="font-size:11px;line-height:1.6">
+      <td style="font-weight:600;white-space:nowrap;text-align:center;padding:6px 4px">${monthLabel(r.month)}${nrMark}</td>
+      <td style="text-align:center;padding:6px 4px">${r.present}</td>
+      <td style="text-align:center;padding:6px 4px">${r.absent}</td>
+      <td style="text-align:center;padding:6px 4px;max-width:96px">
         <div style="font-weight:600">${r.leaveCount}</div>
-        <div style="color:var(--gray-600);font-size:10px">${fmtDates(r.leaveDates)}</div>
+        <div style="color:var(--gray-600);font-size:10px;white-space:normal;line-height:1.35">${fmtDates(r.leaveDates)}</div>
       </td>
-      <td style="font-size:11px;line-height:1.6">
+      <td style="text-align:center;padding:6px 4px;max-width:96px">
         <div style="font-weight:600;color:var(--danger)">${r.awpCount}</div>
-        <div style="color:var(--danger);font-size:10px;opacity:.85">${fmtDates(r.awpDates)}</div>
+        <div style="color:var(--danger);font-size:10px;opacity:.85;white-space:normal;line-height:1.35">${fmtDates(r.awpDates)}</div>
       </td>
-      <td style="text-align:center;font-weight:600">₹${r.proposedFine.toLocaleString('en-IN')}<div style="font-size:9px;color:var(--gray-500);font-weight:400">indicative</div></td>
+      <td style="text-align:center;padding:6px 4px;font-weight:600">₹${r.proposedFine.toLocaleString('en-IN')}<div style="font-size:9px;color:var(--gray-500);font-weight:400">indicative</div></td>
     </tr>`;
   }).join("");
   const footer = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;padding:8px 12px;background:var(--gray-50,#f7f8fa);border-radius:var(--radius-md);font-size:12px">
@@ -12285,17 +12300,17 @@ function _renderMyAttendance(records, admissionDate) {
     <p style="font-size:11px;color:var(--gray-500);margin-top:10px;line-height:1.5">
       <strong>Proposed fine is indicative</strong> — calculated as (absent without permission × ₹500/day). It is <em>not</em> an imposed charge; actual fines are levied separately by the Warden. Attendance updates automatically here when the monthly biometric file is uploaded. <em>Absent = leave taken + absent without permission.</em>
     </p>`;
-  return `${nrBanner}${admNote}
+  return `${nrBanner}${admNote}${pendingNote}
     <div style="overflow-x:auto">
-      <table class="table" style="width:100%;font-size:12px;min-width:760px">
+      <table class="table" style="width:100%;font-size:11px;border-collapse:collapse">
         <thead>
           <tr style="background:var(--primary,#0f2744);color:#fff">
-            <th style="text-align:left">Month</th>
-            <th style="text-align:center">Present</th>
-            <th style="text-align:center">Absent</th>
-            <th style="text-align:left">Leave Taken<div style="font-size:9px;font-weight:400;opacity:.85">(dates)</div></th>
-            <th style="text-align:left">Absent without Permission<div style="font-size:9px;font-weight:400;opacity:.85">(dates)</div></th>
-            <th style="text-align:center">Proposed Fine<div style="font-size:9px;font-weight:400;opacity:.85">₹500/day</div></th>
+            <th style="text-align:center;padding:6px 4px">Month</th>
+            <th style="text-align:center;padding:6px 4px">Present</th>
+            <th style="text-align:center;padding:6px 4px">Absent</th>
+            <th style="text-align:center;padding:6px 4px" title="Leave Taken">Leave<div style="font-size:9px;font-weight:400;opacity:.85">(dates)</div></th>
+            <th style="text-align:center;padding:6px 4px" title="Absent without Permission">AWP<div style="font-size:9px;font-weight:400;opacity:.85">(dates)</div></th>
+            <th style="text-align:center;padding:6px 4px" title="Proposed Fine">Fine<div style="font-size:9px;font-weight:400;opacity:.85">₹500/day</div></th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
