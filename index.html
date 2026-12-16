@@ -2171,6 +2171,7 @@
                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">🗂️ Saved Biometric Files (Index)</div>
                 <div style="display:flex;gap:6px">
                   <button class="btn btn-sm btn-secondary" onclick="AttComp.reindexFromDrive()" id="ac-reindex-btn">🔍 Re-scan Drive</button>
+                  <button class="btn btn-sm btn-secondary" onclick="AttComp.rebuildMatrix()" id="ac-rebuild-matrix-btn" title="Rebuild the cached per-student monthly Attendance sheet from every indexed .dat file. Run once after upgrading to v52.7 (history backfill), or whenever the matrix looks stale. Takes 1–5 min.">🔄 Rebuild Matrix</button>
                   <button class="btn btn-sm btn-secondary" onclick="AttComp.loadBiometricIndex()">↻ Refresh</button>
                 </div>
               </div>
@@ -3339,6 +3340,7 @@
                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600)">🗂️ Saved Biometric Files (Index)</div>
                 <div style="display:flex;gap:6px">
                   <button class="btn btn-sm btn-secondary" onclick="AttComp.reindexFromDrive()" id="ac-reindex-btn">🔍 Re-scan Drive</button>
+                  <button class="btn btn-sm btn-secondary" onclick="AttComp.rebuildMatrix()" id="ac-rebuild-matrix-btn" title="Rebuild the cached per-student monthly Attendance sheet from every indexed .dat file. Run once after upgrading to v52.7 (history backfill), or whenever the matrix looks stale. Takes 1–5 min.">🔄 Rebuild Matrix</button>
                   <button class="btn btn-sm btn-secondary" onclick="AttComp.loadBiometricIndex()">↻ Refresh</button>
                 </div>
               </div>
@@ -4288,7 +4290,7 @@ async function callBackend(action, data={}) {
       // Skip retry for write operations that could have side effects (the SKIP_DEDUP
       // list above) — those need explicit idempotency checks at the server, which
       // submitConsolidatedPayment already has (v37.0).
-      const NO_RETRY = ['submitConsolidatedPayment', 'payFine', 'newStudent', 'updateRejectedAdmission', 'uploadGeneratedPdf', 'uploadDatFilesToDrive', 'saveBiometricAttendance', 'uploadBiometricFiles', 'generateAttendanceComplianceReportFromDrive', 'downloadBiometricRawDataAsCSV', 'reindexBiometricIndex'];
+      const NO_RETRY = ['submitConsolidatedPayment', 'payFine', 'newStudent', 'updateRejectedAdmission', 'uploadGeneratedPdf', 'uploadDatFilesToDrive', 'saveBiometricAttendance', 'uploadBiometricFiles', 'generateAttendanceComplianceReportFromDrive', 'downloadBiometricRawDataAsCSV', 'reindexBiometricIndex', 'rebuildAttendanceMatrix'];
       const canRetry = !NO_RETRY.includes(action);
       const MAX_RETRIES = canRetry ? 3 : 0;
       const BASE_DELAY = 800; // ms — first retry waits 800ms, then 1600, then 3200
@@ -4325,7 +4327,8 @@ async function callBackend(action, data={}) {
           'generateAttendanceComplianceReportFromDrive', // v52: opens Drive files, parses, aggregates
           'downloadBiometricRawDataAsCSV', // v52: opens Drive files, merges CSV
           'getBiometricRawPunches',        // v52: opens Drive files, returns merged raw punches
-          'reindexBiometricIndex'          // v52.3: scans Drive folder + parses un-indexed .dat files
+          'reindexBiometricIndex',          // v52.3: scans Drive folder + parses un-indexed .dat files
+          'rebuildAttendanceMatrix'         // v52.7: re-parses every .dat file + compliance per month (1-5 min)
         ]);
         const isKnownLong = KNOWN_LONG.has(action);
         const timeoutMs = isKnownLong ? 300000 : (isWrite ? 45000 : 12000);
@@ -17694,6 +17697,38 @@ const AttComp = (function() {
     }
   }
 
+  // v52.7: one-click rebuild of the cached Attendance matrix. Derives every
+  // month present in the Biometric Index and recomputes the full per-student
+  // monthly Attendance sheet (present/absent/leave/AWP/NR) from the .dat files
+  // on Drive. Run once after upgrading to v52.7 (history backfill), or any time
+  // the matrix looks stale. This is a KNOWN_LONG, NO_RETRY action (re-parses
+  // every .dat file — 1 to 5 minutes), so the button shows a spinner and the
+  // fetch gets a 5-minute timeout. Dedup stays ON so a double-click waits for
+  // the in-flight rebuild instead of spawning a second one.
+  async function rebuildMatrix() {
+    const btn = acEl('ac-rebuild-matrix-btn');
+    const wrap = acEl('ac-bio-index');
+    if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Rebuilding…'; }
+    try {
+      const r = await callBackend('rebuildAttendanceMatrix', {});
+      if(wrap) {
+        const cls = (r && r.success) ? 'var(--success)' : 'var(--danger)';
+        const msg = (r && r.success)
+          ? 'Matrix rebuilt: ' + (r.recomputed || 0) + ' student-months across ' +
+            ((r.months && r.months.length) || 0) + ' month(s), ' + (r.students || 0) + ' students.'
+          : 'Rebuild failed: ' + ((r && r.error) || 'unknown');
+        wrap.innerHTML = '<div style="padding:10px;color:' + cls + ';font-size:12px">' + _esc(msg) + '</div>';
+      }
+      toast((r && r.success) ? 'Attendance matrix rebuilt.' : ('Rebuild failed: ' + ((r && r.error) || 'unknown')),
+            (r && r.success) ? 'success' : 'error');
+    } catch(e) {
+      if(wrap) wrap.innerHTML = '<div style="padding:10px;color:var(--danger);font-size:12px">Rebuild failed: ' + (e && e.message || 'unknown') + '</div>';
+      toast('Rebuild failed: ' + (e && e.message || 'unknown'), 'error');
+    } finally {
+      if(btn) { btn.disabled = false; btn.innerHTML = '🔄 Rebuild Matrix'; }
+    }
+  }
+
   // v52.0: render the saved-files index as a compact table.
   function renderBiometricIndex(index) {
     const wrap = acEl('ac-bio-index');
@@ -18684,7 +18719,7 @@ const AttComp = (function() {
 
   return {
     onTabEnter, loadHolidays, addHoliday, deleteHoliday, listSelectedFiles,
-    uploadAndSave, loadBiometricIndex, reindexFromDrive, generate, exportXlsx, exportPdf, exportBioRaw, exportBioRawCSV, clearBioFilters,
+    uploadAndSave, loadBiometricIndex, reindexFromDrive, rebuildMatrix, generate, exportXlsx, exportPdf, exportBioRaw, exportBioRawCSV, clearBioFilters,
     setBioPreset, previewBioCount, currentActor
   };
 })();
