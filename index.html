@@ -807,6 +807,7 @@
         <button class="tab-btn active" onclick="csTab('info')">Profile</button>
         <button class="tab-btn" onclick="csTab('dues')" id="cs-tab-btn-dues">Payments &amp; Dues</button>
         <button class="tab-btn" onclick="csTab('leave')" id="cs-tab-btn-leave">Leave</button>
+        <button class="tab-btn" onclick="csTab('attendance')" id="cs-tab-btn-attendance">Attendance</button>
         <button class="tab-btn" onclick="csTab('update')" id="cs-tab-btn-update">Update</button>
         <button class="tab-btn" onclick="csTab('grievance')" id="cs-tab-btn-grievance">Grievances</button>
       </div>
@@ -890,6 +891,12 @@
         </div>
         <div id="lv-days-preview" style="font-size:13px;color:var(--navy-mid);font-weight:600;margin-bottom:12px"></div>
         <button class="btn btn-primary" onclick="applyLeave()" id="btn-apply-leave">Submit Leave Application</button>
+      </div>
+
+      <!-- Attendance Tab (v52.7) — monthly per-student attendance from the cached matrix -->
+      <div id="cs-tab-attendance" class="hidden">
+        <div class="section-heading">My Attendance</div>
+        <div id="cs-attendance-list"><p style="color:var(--gray-400);font-size:13px">Loading…</p></div>
       </div>
 
       <!-- Grievances Tab -->
@@ -1209,6 +1216,13 @@
           </div>
           <span id="wr-leaves-search-count" style="font-size:12px;color:var(--gray-400)"></span>
         </div>
+        <!-- v52.4: Emergency pending FIRST — these need the warden's attention
+             before the routine queue (the student has already returned and is
+             waiting for their approval letter). Verified one-by-one, never
+             bulk-approved. -->
+        <div class="section-heading">Pending Emergency Leave Requests <span class="tab-badge" id="wr-leave-emergency-badge" style="display:none;background:#c0392b;color:#fff;font-size:11px;vertical-align:middle">0</span></div>
+        <div id="wr-leave-emergency"><p style="color:var(--gray-400);font-size:13px">No pending emergency leave requests.</p></div>
+        <hr class="divider"/>
         <div class="section-heading">Pending Leave Requests</div>
         <div id="wr-bulk-approve-bar" style="background:#eef3ff;border:1px solid #c5d3f0;border-radius:8px;padding:12px 14px;margin-bottom:14px;display:none">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
@@ -1483,7 +1497,7 @@
               <div class="field" style="margin-bottom:0">
                 <label>Session Start Date <span class="req">*</span></label>
                 <input type="date" id="dw-newsemester-start"/>
-                <div class="hint">The date from which the new semester begins</div>
+                <div class="hint">The date from which the new session begins</div>
               </div>
               <div class="field" style="margin-bottom:0">
                 <label>Session End Date</label>
@@ -1532,7 +1546,7 @@
               <span style="font-size:22px">🗓️</span>
               <div>
                 <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">Panel 4 — Fee Payment Deadline for Registered Students</div>
-                <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:1px">Auto: 10 days from semester session start (Panel 3)</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:1px">Auto: 10 days from session start (Panel 3)</div>
               </div>
             </div>
             <span id="dw-p4-badge" class="dw-status-badge" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">— Loading —</span>
@@ -1546,7 +1560,7 @@
             <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
               <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px;letter-spacing:.3px;text-transform:uppercase">Current Session Payment Deadline</div>
               <div id="dw-p4-deadline-info">
-                <div style="font-size:12px;color:var(--gray-400);font-style:italic">Activate a semester in Panel 3 to see the warden-set deadline here.</div>
+                <div style="font-size:12px;color:var(--gray-400);font-style:italic">Activate a session in Panel 3 to see the warden-set deadline here.</div>
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
@@ -1676,8 +1690,8 @@
               <div style="display:flex;gap:8px;align-items:center">
                 <label style="font-size:12px;color:var(--gray-600)">Sort by:</label>
                 <select id="rpt1-sort" style="font-size:12px;padding:4px 8px" onchange="renderOccupancyTable()">
-                  <option value="room">Room No.</option>
                   <option value="roll">Roll No.</option>
+                  <option value="room">Room No.</option>
                   <option value="name">Student Name</option>
                 </select>
                 <button class="btn btn-sm btn-secondary" onclick="clearRpt1Filters()">✕ Clear Filters</button>
@@ -1779,7 +1793,7 @@
                   <input type="text" id="rpt3-filter-roll" placeholder="Search…" oninput="renderDebarReport()"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
-                  <label>Semester / Session</label>
+                  <label>Session</label>
                   <input type="text" id="rpt3-filter-sem" placeholder="e.g. Odd 2026 or Even 2027" oninput="renderDebarReport()"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
@@ -1952,8 +1966,8 @@
               <div style="display:flex;gap:8px;align-items:center">
                 <label style="font-size:12px;color:var(--gray-600)">Sort by:</label>
                 <select id="rpt5-sort" style="font-size:12px;padding:4px 8px" onchange="renderAlumniReport()">
-                  <option value="name">Name</option>
                   <option value="roll">Roll No.</option>
+                  <option value="name">Name</option>
                   <option value="vacated">Vacated Date</option>
                 </select>
                 <span id="rpt5-count" style="font-size:12px;color:var(--gray-600);margin-left:auto"></span>
@@ -2216,7 +2230,7 @@
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
-                  <label>Session / Semester <span class="req">*</span></label>
+                  <label>Session <span class="req">*</span></label>
                   <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
@@ -2293,6 +2307,59 @@
             <div style="margin-top:12px">
               <button class="btn btn-sm" style="background:#1a6b3c;color:#fff;border-color:#1a6b3c" onclick="loadLeaveReport()" id="btn-load-rpt2">🔄 Load / Refresh Report</button>
               <span id="rpt2-load-status" style="font-size:12px;margin-left:10px"></span>
+            </div>
+          </div>
+        </div>
+        <!-- ── SUB E: EMERGENCY LEAVE (v52.4) ─────────────────────────────── -->
+        <!-- Register emergency leave taken by a student (post-hoc). Warden adds →
+             letter issued immediately (Drive-shared, push sent). Admin adds →
+             pending warden approval (appears in Leave Requests tab). -->
+        <div style="border:1.5px solid #f5cccc;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#c0392b,#e74c3c);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🚨</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">E. Emergency Leave</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.75)">Register emergency leave taken by a student. You add → approval letter issued immediately. Added leaves reflect in all reports.</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#fdf2f2">
+            <!-- Step 1: search student by roll no or name -->
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">Step 1 — Search Student</div>
+              <div style="position:relative;max-width:420px">
+                <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
+                <input id="wr-emerg-search" type="text" placeholder="Type roll no or name…" autocomplete="off"
+                  style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none"
+                  oninput="_emergSearch('wr')" onfocus="this.style.borderColor='#c0392b'" onblur="this.style.borderColor='var(--gray-200)'"/>
+                <div id="wr-emerg-results" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--gray-200);border-radius:0 0 var(--radius-md) var(--radius-md);box-shadow:0 4px 12px rgba(0,0,0,.1);max-height:240px;overflow-y:auto;z-index:50;display:none"></div>
+              </div>
+              <div id="wr-emerg-selected" style="margin-top:12px;display:none"></div>
+            </div>
+            <!-- Step 2: leave details (enabled once a student is selected) -->
+            <div id="wr-emerg-form" style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;display:none">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">Step 2 — Emergency Leave Details</div>
+              <div class="form-row" style="margin-bottom:10px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Departure Date <span class="req">*</span></label>
+                  <input type="date" id="wr-emerg-dep"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Return Date <span class="req">*</span></label>
+                  <input type="date" id="wr-emerg-ret"/>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px">
+                <label>Reason <span class="req">*</span></label>
+                <textarea id="wr-emerg-reason" rows="2" placeholder="e.g. Family emergency — serious illness of parent"
+                  style="width:100%;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical"></textarea>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" id="wr-emerg-submit-btn" onclick="_emergSubmit('wr','wardenAddEmergencyLeave')" style="background:#c0392b;border-color:#c0392b">🚨 Add Emergency Leave</button>
+                <span id="wr-emerg-status" style="font-size:12px"></span>
+              </div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:8px">⚠ Max 30 days per entry. Overlapping leaves are rejected. The approval letter uses the same sequential Ref. No. as normal leave and is shared on the student's email via Google Drive.</div>
             </div>
           </div>
         </div>
@@ -3331,7 +3398,7 @@
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">🔍 Filters</div>
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
-                  <label>Session / Semester <span class="req">*</span></label>
+                  <label>Session <span class="req">*</span></label>
                   <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
@@ -3408,6 +3475,57 @@
             <div style="margin-top:12px">
               <button class="btn btn-sm" style="background:#1a6b3c;color:#fff;border-color:#1a6b3c" onclick="loadLeaveReport()" id="btn-load-rpt2">🔄 Load / Refresh Report</button>
               <span id="rpt2-load-status" style="font-size:12px;margin-left:10px"></span>
+            </div>
+          </div>
+        </div>
+        <!-- ── SUB E: EMERGENCY LEAVE (v52.4) ─────────────────────────────── -->
+        <!-- Admin registers emergency leave → pending warden approval. The warden
+             sees it in their Leave Requests tab → "Pending Emergency Leave Requests"
+             and approves one-by-one (the approval letter is issued on approval). -->
+        <div style="border:1.5px solid #f5cccc;border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px">
+          <div style="background:linear-gradient(135deg,#c0392b,#e74c3c);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🚨</span>
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:700">E. Emergency Leave</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.75)">Register emergency leave for a student. Submission goes to the warden for approval — the letter is issued once the warden approves.</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;background:#fdf2f2">
+            <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">Step 1 — Search Student</div>
+              <div style="position:relative;max-width:420px">
+                <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
+                <input id="adm-emerg-search" type="text" placeholder="Type roll no or name…" autocomplete="off"
+                  style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none"
+                  oninput="_emergSearch('adm')" onfocus="this.style.borderColor='#c0392b'" onblur="this.style.borderColor='var(--gray-200)'"/>
+                <div id="adm-emerg-results" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--gray-200);border-radius:0 0 var(--radius-md) var(--radius-md);box-shadow:0 4px 12px rgba(0,0,0,.1);max-height:240px;overflow-y:auto;z-index:50;display:none"></div>
+              </div>
+              <div id="adm-emerg-selected" style="margin-top:12px;display:none"></div>
+            </div>
+            <div id="adm-emerg-form" style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;display:none">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gray-600);margin-bottom:10px">Step 2 — Emergency Leave Details</div>
+              <div class="form-row" style="margin-bottom:10px">
+                <div class="field" style="margin-bottom:0">
+                  <label>Departure Date <span class="req">*</span></label>
+                  <input type="date" id="adm-emerg-dep"/>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Return Date <span class="req">*</span></label>
+                  <input type="date" id="adm-emerg-ret"/>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px">
+                <label>Reason <span class="req">*</span></label>
+                <textarea id="adm-emerg-reason" rows="2" placeholder="e.g. Family emergency — serious illness of parent"
+                  style="width:100%;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical"></textarea>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary btn-sm" id="adm-emerg-submit-btn" onclick="_emergSubmit('adm','adminAddEmergencyLeave')" style="background:#c0392b;border-color:#c0392b">🚨 Submit for Warden Approval</button>
+                <span id="adm-emerg-status" style="font-size:12px"></span>
+              </div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:8px">⚠ Max 30 days per entry. Overlapping leaves are rejected. On warden approval, the letter (same sequential Ref. No. as normal leave) is shared on the student's email via Google Drive.</div>
             </div>
           </div>
         </div>
@@ -4655,6 +4773,11 @@ function applyInputFormatting() {
  * Disambiguate semester/session display.
  * Session string like "Odd 2026" => "Odd 2026 Session"
  * Session string like "Odd 2026" => shown with "(Session)" suffix for clarity
+ *
+ * v52.3: legacy bare numeric values (e.g. "1", "3" from pre-migration records) are
+ * shown as "—" — never as "Session #N". A bare number does not carry a year, so
+ * rendering it as "Session #3" was the exact source of confusion we are removing.
+ * Old PDFs/XLSX on Drive are not regenerated; only NEW renders go through here.
  */
 function semLabel(val) {
   if(!val && val !== 0) return '—';
@@ -4664,9 +4787,10 @@ function semLabel(val) {
   if(s.toLowerCase().endsWith('session')) return s;
   // Named session: "Odd 2025", "Even 2026" — append " Session"
   if(/^(odd|even)\s+\d{4}$/i.test(s)) return s + ' Session';
-  // Pure numeric legacy value (e.g. "1", "3") — show as "Session #N" not "1 Session"
+  // Pure numeric legacy value (e.g. "1", "3") — no year information is recoverable,
+  // so we display "—" rather than invent a misleading "Session #N" label.
   const n = Number(s);
-  if(!isNaN(n) && n > 0 && String(n) === s) return 'Session #' + n;
+  if(!isNaN(n) && n > 0 && String(n) === s) return '—';
   // Any other string — append Session suffix
   return s + ' Session';
 }
@@ -4719,12 +4843,14 @@ function sessionToSlot(sessionId) {
 
 /**
  * Consistent fee payment label that clearly distinguishes semester# vs session.
+ * v52.3: legacy bare numerics route through semLabel() so they show "—" instead
+ * of "Semester N" — no future document should display a numeric session label.
  */
 function feeLabel(semester, paymentType) {
   if(paymentType === 'registrationFee') return 'Registration Fee (one-time, non-refundable)';
   if(paymentType === 'cautionMoney')    return 'Caution Money (one-time, refundable on vacating)';
   const n = Number(semester);
-  if(!isNaN(n) && n > 0 && n <= 8) return 'Hostel Allotment Fee — Semester ' + n;
+  if(!isNaN(n) && n > 0 && n <= 8) return 'Hostel Allotment Fee — ' + semLabel(semester);
   if(semester) return 'Hostel Allotment Fee — ' + semester + ' (Session)';
   return 'Hostel Allotment Fee';
 }
@@ -5749,7 +5875,7 @@ function renderStudentProfile() {
     notice.innerHTML = `<div class="alert alert-danger" style="margin-top:12px;border-left:4px solid var(--danger)">
       <strong>🚫 Hostel Debarment Notice</strong>
       <div style="margin-top:8px;font-size:13px">
-        You have been <strong>debarred from the hostel</strong> for the following semester(s):
+        You have been <strong>debarred from the hostel</strong> for the following session(s):
         <strong style="color:var(--danger)">${activeSems.join(', ') || 'N/A'}</strong>
       </div>
       ${debarDetailRows}
@@ -5903,7 +6029,7 @@ function renderStudentProfile() {
       if(btn) {
         btn.style.display = '';
         btn.disabled = true;
-        btn.title = 'Locked until semester dues are cleared and allotment letter is issued.';
+        btn.title = 'Locked until session dues are cleared and allotment letter is issued.';
         btn.style.opacity = '0.4';
         btn.style.cursor = 'not-allowed';
       }
@@ -7224,7 +7350,7 @@ async function initNewSemester() {
                    })();
   const resultEl = document.getElementById('sem-init-result');
 
-  if(!semester) { if(resultEl) resultEl.innerHTML='<div class="alert alert-danger">Please select a semester number.</div>'; return; }
+  if(!semester) { if(resultEl) resultEl.innerHTML='<div class="alert alert-danger">Please select a session.</div>'; return; }
   if(!deadline) { if(resultEl) resultEl.innerHTML='<div class="alert alert-danger">Please set a session start date in Panel 3.</div>'; return; }
 
   const todayStr = todayYMD();
@@ -7261,7 +7387,7 @@ async function initNewSemester() {
       loadWardenData(true);
     }
   } else {
-    if(resultEl) resultEl.innerHTML=`<div class="alert alert-danger">❌ ${r.error||'Failed to initialize semester.'}</div>`;
+    if(resultEl) resultEl.innerHTML=`<div class="alert alert-danger">❌ ${r.error||'Failed to initialize session.'}</div>`;
     toast('Error: '+(r.error||''), 'error');
   }
 }
@@ -7532,7 +7658,7 @@ function _wrEditRenderForm(s) {
           <input type="text" id="wr-edit-admission-session" value="${_esc(s.admissionSession||'')}" placeholder="e.g. Odd 2025"/>
         </div>
         <div class="field">
-          <label>Current Semester No.</label>
+          <label>Current Session</label>
           <input type="text" id="wr-edit-semester-no" value="${_esc(s.semesterNo||'')}"/>
         </div>
       </div>
@@ -7544,7 +7670,7 @@ function _wrEditRenderForm(s) {
           <div class="hint">v36.0: Repurposed as <strong>Share Tag</strong> — tracks which Drive file IDs have been shared with the student's email. JSON format: <code>{"shared":true,"fileIds":{"FILE_ID":"email"}}</code>. Delete this field's content to force re-sharing via "Fix All Drive Sharing".</div>
         </div>
         <div class="field">
-          <label>Renewal Semester (if any)</label>
+          <label>Renewal Session (if any)</label>
           <input type="text" id="wr-edit-renewal-sem" value="${_esc(s.renewalSemester||'')}"/>
         </div>
       </div>
@@ -7660,7 +7786,7 @@ function _wrEditRenderPayments(s) {
             <input type="text" data-pmt="${i}" data-field="paymentType" value="${_esc(pt)}" style="font-size:12px;padding:6px 8px"/>
           </div>
           <div class="field" style="margin-bottom:6px">
-            <label style="font-size:11px">Semester</label>
+            <label style="font-size:11px">Session</label>
             <input type="text" data-pmt="${i}" data-field="semester" value="${_esc(sem)}" style="font-size:12px;padding:6px 8px"/>
           </div>
           <div class="field" style="margin-bottom:6px">
@@ -8064,17 +8190,18 @@ function csTab(name) {
     return;
   }
   // The 'dues' tab replaces both 'payment' and 'fines' in the unified view
-  const allTabs = ['info','dues','payment','fines','leave','grievance','update'];
+  const allTabs = ['info','dues','payment','fines','leave','attendance','grievance','update'];
   allTabs.forEach(t => {
     const el = document.getElementById('cs-tab-'+t);
     if(el) el.classList.toggle('hidden', t !== name);
   });
   document.querySelectorAll('#cs-profile .tab-btn').forEach((b,i) => {
-    const tabNames = ['info','dues','leave','update','grievance'];
+    const tabNames = ['info','dues','leave','attendance','update','grievance'];
     b.classList.toggle('active', tabNames[i] === name);
   });
   if(name === 'dues')      { renderDuesTab(); }
   if(name === 'leave')     { loadMyLeaves(); updateDaysPreview(); }
+  if(name === 'attendance') { loadMyAttendance(); }   // v52.7: read-only, not debar/sem-locked
   if(name === 'grievance') { loadMyGrievances(); }
   // Bug Fix 1 (HDN stale link): silently re-fetch csStudent in background whenever
   // the student opens the Profile tab so any newly reissued documents (HDN, allotment
@@ -8824,7 +8951,7 @@ function renderApplicationsList() {
           ${isRenewal
             ? (hasPaymentSubmitted
                 ? `<div class="student-meta" style="color:var(--info)">Renewal fee submitted for ${semLabel(s.renewalSemester)} — verify receipt &amp; issue allotment letter</div>`
-                : `<div class="student-meta" style="color:var(--warning)">New semester started — student has not yet submitted fee payment for ${semLabel(s.renewalSemester)}</div>`)
+                : `<div class="student-meta" style="color:var(--warning)">New session started — student has not yet submitted fee payment for ${semLabel(s.renewalSemester)}</div>`)
             : `<div class="student-meta">${s.district||''}, Bihar — PIN ${s.pin||''}</div>
                <div class="student-meta">Fee payment submitted — ready for final allotment approval</div>`
           }
@@ -9030,12 +9157,12 @@ function wrFilterStudents() {
       const dbRecs = Array.isArray(links.debarRecords) ? links.debarRecords : [];
       const actSems = dbRecs.filter(d=>d.active).flatMap(d=>d.semesters||[]);
       statusExtra = actSems.length
-        ? `<div style="font-size:10px;color:var(--danger);font-weight:600;margin-top:2px">🚫 ${actSems.map(v=>{const n=Number(v);return(!isNaN(n)&&n>=1&&n<=8)?'Sem '+n:v;}).join(', ')}</div>`
+        ? `<div style="font-size:10px;color:var(--danger);font-weight:600;margin-top:2px">🚫 ${actSems.map(v=>semLabel(v)).join(', ')}</div>`
         : '';
     } else if(s.status==='approved') {
       statusLabel = 'approved';
       statusExtra = maxApprovedSem
-        ? `<div style="font-size:10px;color:var(--success);font-weight:600;margin-top:2px">up to Sem ${maxApprovedSem}</div>`
+        ? `<div style="font-size:10px;color:var(--success);font-weight:600;margin-top:2px">up to ${semLabel(maxApprovedSem)}</div>`
         : `<div style="font-size:10px;color:var(--gray-400);margin-top:2px">${semLabel(s.admissionSession||s.semesterNo||'—')}</div>`;
     } else {
       statusLabel = s.status||'pending';
@@ -9365,9 +9492,9 @@ async function openApprove(rollFull, viewOnly=false) {
     const _semLock = (_preCheck && typeof _preCheck === 'object' && !Array.isArray(_preCheck)) ? _preCheck.semLock : null;
     let allotLetterBtnHtml = '';
     if(_semLock && _semLock.locked && !_semLock.allotmentLetterIssued) {
-      allotLetterBtnHtml = '<button class="btn btn-gold" onclick="issueAllotmentLetterForStudent(\'' + s.rollFull + '\')" style="font-size:13px">📄 Issue Allotment Letter — Sem ' + _semLock.semester + '</button>';
+      allotLetterBtnHtml = '<button class="btn btn-gold" onclick="issueAllotmentLetterForStudent(\'' + s.rollFull + '\')" style="font-size:13px">📄 Issue Allotment Letter — ' + semLabel(_semLock.semester) + '</button>';
     } else if(_semLock && _semLock.allotmentLetterIssued) {
-      allotLetterBtnHtml = '<span style="font-size:12px;font-weight:600;color:var(--success);padding:8px 0;display:inline-block">✅ Allotment Letter Issued (Sem ' + _semLock.semester + ')</span>';
+      allotLetterBtnHtml = '<span style="font-size:12px;font-weight:600;color:var(--success);padding:8px 0;display:inline-block">✅ Allotment Letter Issued (' + semLabel(_semLock.semester) + ')</span>';
     }
 
     // HDN button — show for approved/pending students only
@@ -11227,8 +11354,8 @@ async function recalcDues() {
     <div class="alert alert-warning" style="margin-bottom:12px;font-size:12px">
       <strong>ℹ️ Heads up — New Session Activated After Student Vacated</strong><br/>
       This student's account shows <strong>Pending</strong> status because the system activated
-      a new semester (<em>${newSemDues.map(d=>d.semester).join(', ')}</em>) after they had already
-      stopped residing. That new-semester fee is <strong>not counted</strong> against No Dues for
+      a new session (<em>${newSemDues.map(d=>d.semester).join(', ')}</em>) after they had already
+      stopped residing. That new-session fee is <strong>not counted</strong> against No Dues for
       ${semLabel(selSem)} — it has been excluded from the balance below.<br/>
       <span style="color:var(--success);font-weight:600">✓ No Dues can be issued for ${semLabel(selSem)} if all other checks pass.</span>
     </div>` : '';
@@ -11237,7 +11364,7 @@ async function recalcDues() {
   document.getElementById('nd-dues-checks').innerHTML = vacatedBanner + `
     <div class="dues-check-row ${isApproved?'dues-ok':'dues-bad'}">
       <span>Application Status</span>
-      <span>${isApproved ? (pendingOnlyDueToNewSem ? '✓ Eligible (pending due to new semester only)' : '✓ Approved') : '✗ Pending approval'}</span>
+      <span>${isApproved ? (pendingOnlyDueToNewSem ? '✓ Eligible (pending due to new session only)' : '✓ Approved') : '✗ Pending approval'}</span>
     </div>
     <div class="dues-check-row ${feeBalance===0?'dues-ok':'dues-bad'}">
       <span>Allotment Fee (${semLabel(sessionsUpToSel[0]||selSem)} – ${semLabel(selSem)})</span>
@@ -12084,6 +12211,96 @@ async function loadMyLeaves() {
   }).join('');
 }
 
+// ─── STUDENT ATTENDANCE FUNCTIONS (v52.7) ───────────────────────────────────
+// Reads the precomputed Attendance matrix (SH_ATTENDANCE) via getMyAttendance.
+// One row per month: Month | Present | Absent | Leave Taken (+dates) |
+// Absent without Permission (+dates) | Proposed Fine (awp × ₹500, indicative).
+// Zero-punch months show a "Register yourself for Biometric Attendance" notice.
+// Not debar/semester-locked — read-only, and a debarred student needs to see it.
+async function loadMyAttendance() {
+  if(!csStudent) return;
+  const wrap = document.getElementById('cs-attendance-list');
+  if(!wrap) return;
+  wrap.innerHTML = '<p style="color:var(--gray-400);font-size:13px">Loading attendance…</p>';
+  const r = await callBackend('getMyAttendance', { rollFull: csStudent.rollFull });
+  if(!r.success) {
+    wrap.innerHTML = `<div class="alert alert-danger">⚠ ${r.error || 'Could not load attendance.'}</div>`;
+    return;
+  }
+  if(!r.records || !r.records.length) {
+    wrap.innerHTML = '<p style="color:var(--gray-400);font-size:13px">No attendance data available yet. Your monthly attendance appears here after the warden uploads the biometric attendance file for that month.</p>';
+    return;
+  }
+  wrap.innerHTML = _renderMyAttendance(r.records, r.admissionDate);
+}
+
+function _renderMyAttendance(records, admissionDate) {
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const monthLabel = ym => { const y=+ym.slice(0,4), m=+ym.slice(5,7); return MONTHS[m-1] + " " + y; };
+  const fmtDates = dd => {
+    if(!dd) return '<span style="color:var(--gray-400)">—</span>';
+    const list = dd.split(",").filter(Boolean);
+    return list.length ? list.join(", ") : '<span style="color:var(--gray-400)">—</span>';
+  };
+  const fmtAdm = iso => {
+    const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + " " + MONTHS[+m[2]-1] + " " + m[1]) : String(iso||"");
+  };
+  const nrMonths = records.filter(r => r.nr);
+  const nrBanner = nrMonths.length
+    ? `<div class="alert" style="background:#fff4e5;border-left:3px solid #f59e0b;border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;font-size:12px;color:#92400e">
+         ⚠ <strong>Register yourself for Biometric Attendance at earliest.</strong>
+         Month${nrMonths.length>1?'s':''} marked ⚠ (${nrMonths.map(r=>monthLabel(r.month)).join(", ")}) have no biometric punches recorded — every working day is counted as absent without permission until your biometric is registered.
+       </div>`
+    : "";
+  const admNote = admissionDate
+    ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance counted from your first allotment letter date: <strong>${fmtAdm(admissionDate)}</strong>. Days before that are excluded from absence.</p>`
+    : "";
+  const totalAwp = records.reduce((s,r)=>s+r.awpCount,0);
+  const totalFine = totalAwp * 500;
+  const rows = records.map(r => {
+    const nrMark = r.nr ? ' <span style="color:#f59e0b" title="No biometric punches this month">⚠</span>' : '';
+    return `<tr>
+      <td style="font-weight:600;white-space:nowrap">${monthLabel(r.month)}${nrMark}</td>
+      <td style="text-align:center">${r.present}</td>
+      <td style="text-align:center">${r.absent}</td>
+      <td style="font-size:11px;line-height:1.6">
+        <div style="font-weight:600">${r.leaveCount}</div>
+        <div style="color:var(--gray-600);font-size:10px">${fmtDates(r.leaveDates)}</div>
+      </td>
+      <td style="font-size:11px;line-height:1.6">
+        <div style="font-weight:600;color:var(--danger)">${r.awpCount}</div>
+        <div style="color:var(--danger);font-size:10px;opacity:.85">${fmtDates(r.awpDates)}</div>
+      </td>
+      <td style="text-align:center;font-weight:600">₹${r.proposedFine.toLocaleString('en-IN')}<div style="font-size:9px;color:var(--gray-500);font-weight:400">indicative</div></td>
+    </tr>`;
+  }).join("");
+  const footer = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;padding:8px 12px;background:var(--gray-50,#f7f8fa);border-radius:var(--radius-md);font-size:12px">
+      <span>Total absent without permission: <strong style="color:var(--danger)">${totalAwp} day(s)</strong></span>
+      <span>Indicative total: <strong>₹${totalFine.toLocaleString('en-IN')}</strong></span>
+    </div>
+    <p style="font-size:11px;color:var(--gray-500);margin-top:10px;line-height:1.5">
+      <strong>Proposed fine is indicative</strong> — calculated as (absent without permission × ₹500/day). It is <em>not</em> an imposed charge; actual fines are levied separately by the Warden. Attendance updates automatically here when the monthly biometric file is uploaded. <em>Absent = leave taken + absent without permission.</em>
+    </p>`;
+  return `${nrBanner}${admNote}
+    <div style="overflow-x:auto">
+      <table class="table" style="width:100%;font-size:12px;min-width:760px">
+        <thead>
+          <tr style="background:var(--primary,#0f2744);color:#fff">
+            <th style="text-align:left">Month</th>
+            <th style="text-align:center">Present</th>
+            <th style="text-align:center">Absent</th>
+            <th style="text-align:left">Leave Taken<div style="font-size:9px;font-weight:400;opacity:.85">(dates)</div></th>
+            <th style="text-align:left">Absent without Permission<div style="font-size:9px;font-weight:400;opacity:.85">(dates)</div></th>
+            <th style="text-align:center">Proposed Fine<div style="font-size:9px;font-weight:400;opacity:.85">₹500/day</div></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    ${footer}`;
+}
+
 async function applyLeave() {
   if(!csStudent) return;
   const reason  = document.getElementById('lv-reason')?.value;
@@ -12324,6 +12541,99 @@ async function renderWardenLetters() {
   list.innerHTML = html || '<p style="color:var(--gray-400);font-size:13px">No issued letters found.</p>';
 }
 
+// v52.4: EMERGENCY LEAVE (Section E of Attendance Compliance) — shared search +
+// submit logic used by BOTH the warden (prefix 'wr', cache wrStudents) and admin
+// (prefix 'adm', cache admStudents) portals. The action name differs by role:
+//   warden → 'wardenAddEmergencyLeave' (auto-approve, letter issued immediately)
+//   admin  → 'adminAddEmergencyLeave'  (pending warden approval)
+let _emergSelectedRoll = { wr: null, adm: null };
+
+function _emergGetStudents(prefix) {
+  if(prefix === 'wr') return (typeof wrStudents !== 'undefined') ? wrStudents : [];
+  if(prefix === 'adm') return (typeof admStudents !== 'undefined') ? admStudents : [];
+  return [];
+}
+
+function _emergSearch(prefix) {
+  const q = (document.getElementById(prefix + '-emerg-search')?.value || '').toLowerCase().trim();
+  const resultsDiv = document.getElementById(prefix + '-emerg-results');
+  if(!resultsDiv) return;
+  if(!q) { resultsDiv.style.display = 'none'; resultsDiv.innerHTML = ''; return; }
+  const students = _emergGetStudents(prefix);
+  if(!students.length) {
+    resultsDiv.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--gray-500)">Student list not loaded yet — open the Students tab first, then return here.</div>';
+    resultsDiv.style.display = '';
+    return;
+  }
+  const matches = students.filter(s =>
+    (s.status === 'approved' || s.status === 'pending') &&
+    ((s.rollFull||'').toLowerCase().includes(q) || (s.name||'').toLowerCase().includes(q))
+  ).slice(0, 20);
+  if(!matches.length) {
+    resultsDiv.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:var(--gray-500)">No matching students.</div>';
+    resultsDiv.style.display = '';
+    return;
+  }
+  resultsDiv.innerHTML = matches.map(s => {
+    const hi = s.hostelInfo || {};
+    return '<div onclick="_emergSelect(\'' + prefix + '\',\'' + String(s.rollFull).replace(/'/g,"\\'") + '\')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--gray-100);font-size:12px" onmouseover="this.style.background=\'#f0f4f8\'" onmouseout="this.style.background=\'#fff\'"><strong>' + (s.name||'') + '</strong> · ' + (s.rollFull||'') + ' <span style="color:var(--gray-500)">· ' + (hi.hostel||'—') + (hi.roomNo?(' Rm '+hi.roomNo):'') + '</span></div>';
+  }).join('');
+  resultsDiv.style.display = '';
+}
+
+function _emergSelect(prefix, rollFull) {
+  const students = _emergGetStudents(prefix);
+  const s = students.find(x => x.rollFull === rollFull);
+  const selectedDiv = document.getElementById(prefix + '-emerg-selected');
+  const formDiv = document.getElementById(prefix + '-emerg-form');
+  const resultsDiv = document.getElementById(prefix + '-emerg-results');
+  const searchInput = document.getElementById(prefix + '-emerg-search');
+  if(!s || !selectedDiv) return;
+  _emergSelectedRoll[prefix] = rollFull;
+  if(resultsDiv) resultsDiv.style.display = 'none';
+  if(searchInput) searchInput.value = (s.name||'') + ' (' + rollFull + ')';
+  const hi = s.hostelInfo || {};
+  selectedDiv.innerHTML = '<div style="background:#eef3ff;border:1px solid #c5d3f0;border-radius:var(--radius-md);padding:10px 12px;font-size:12px"><strong style="color:var(--navy)">' + (s.name||'') + '</strong> · ' + rollFull + '<br/><span style="color:var(--gray-600)">Hostel: ' + (hi.hostel||'—') + ' · Room: ' + (hi.roomNo||'—') + ' · Mobile: ' + (s.contactNo||'—') + '</span></div>';
+  selectedDiv.style.display = '';
+  if(formDiv) formDiv.style.display = '';
+}
+
+async function _emergSubmit(prefix, action) {
+  const rollFull = _emergSelectedRoll[prefix];
+  const statusEl = document.getElementById(prefix + '-emerg-status');
+  const btn = document.getElementById(prefix + '-emerg-submit-btn');
+  const btnLabel = (prefix === 'wr') ? '🚨 Add Emergency Leave' : '🚨 Submit for Warden Approval';
+  if(!rollFull) { if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">⚠ Select a student first.</span>'; return; }
+  const dep = (document.getElementById(prefix + '-emerg-dep')?.value || '').trim();
+  const ret = (document.getElementById(prefix + '-emerg-ret')?.value || '').trim();
+  const reason = (document.getElementById(prefix + '-emerg-reason')?.value || '').trim();
+  if(!dep || !ret) { if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">⚠ Departure and return dates are required.</span>'; return; }
+  if(reason.length < 5) { if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">⚠ Reason is required (min 5 characters).</span>'; return; }
+  if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Submitting…'; }
+  if(statusEl) statusEl.innerHTML = '<span style="color:var(--gray-500)">Submitting…</span>';
+  try {
+    const r = await callBackend(action, { rollFull, departureDt: dep, returnDt: ret, reason });
+    if(btn) { btn.disabled = false; btn.innerHTML = btnLabel; }
+    if(r && r.success) {
+      if(statusEl) statusEl.innerHTML = '<span style="color:#1a6b3c">✓ ' + (r.message || 'Done') + (r.leaveId ? ' (Ref: ' + r.leaveId + ')' : '') + '</span>';
+      // Reset the form for the next entry
+      ['dep','ret','reason'].forEach(f => { const el = document.getElementById(prefix + '-emerg-' + f); if(el) el.value = ''; });
+      _emergSelectedRoll[prefix] = null;
+      const formDiv = document.getElementById(prefix + '-emerg-form');
+      const selectedDiv = document.getElementById(prefix + '-emerg-selected');
+      const searchInput = document.getElementById(prefix + '-emerg-search');
+      if(formDiv) formDiv.style.display = 'none';
+      if(selectedDiv) selectedDiv.style.display = 'none';
+      if(searchInput) searchInput.value = '';
+    } else {
+      if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">✗ ' + ((r && r.error) || 'Failed') + '</span>';
+    }
+  } catch(e) {
+    if(btn) { btn.disabled = false; btn.innerHTML = btnLabel; }
+    if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">✗ Error: ' + (e.message||'unknown') + '</span>';
+  }
+}
+
 // ─── WARDEN LEAVE FUNCTIONS ──────────────────────────────────────────────────
 async function loadWardenLeaves() {
   document.getElementById('wr-leave-list').innerHTML = '<p style="color:var(--gray-400);font-size:13px"><span class="spinner spinner-dark"></span> Loading leave requests…</p>';
@@ -12336,19 +12646,28 @@ async function loadWardenLeaves() {
   }
   const leaves=r.leaves||[];
   wrLeavesCache = leaves;           // keep module-level cache for renderWardenStats
-  const pending=leaves.filter(l=>l.status==='pending');
+  // v52.4: 3-way split — emergency pending (leaveType==='emergency') separated
+  // from normal pending. Emergency leaves appear FIRST in their own section and
+  // are never bulk-approved (verified one-by-one by the warden).
+  const pendingEmer=leaves.filter(l=>l.status==='pending' && l.leaveType==='emergency');
+  const pendingNorm=leaves.filter(l=>l.status==='pending' && l.leaveType!=='emergency');
   const decided=leaves.filter(l=>l.status!=='pending');
 
-  // Badge
+  // Badge — tab badge shows TOTAL pending (normal + emergency)
+  const totalPending = pendingNorm.length + pendingEmer.length;
   const badge=document.getElementById('wr-leave-badge');
-  if(badge){badge.textContent=pending.length;badge.style.display=pending.length?'':' none';}
+  if(badge){badge.textContent=totalPending;badge.style.display=totalPending?'':' none';}
+  // v52.4: Emergency-specific badge (red) on the emergency section heading
+  const emerBadge=document.getElementById('wr-leave-emergency-badge');
+  if(emerBadge){emerBadge.textContent=pendingEmer.length;emerBadge.style.display=pendingEmer.length?'':'none';}
   renderWardenStats();
 
-  // Show / hide bulk approve bar
+  // Show / hide bulk approve bar — NORMAL pending only (emergency excluded from
+  // bulk approve; they must be verified individually).
   const bulkBar = document.getElementById('wr-bulk-approve-bar');
   const bulkCount = document.getElementById('wr-bulk-pending-count');
-  if(bulkBar) { bulkBar.style.display = pending.length >= 2 ? '' : 'none'; }
-  if(bulkCount) { bulkCount.textContent = pending.length + ' pending request(s) will be approved at once'; }
+  if(bulkBar) { bulkBar.style.display = pendingNorm.length >= 2 ? '' : 'none'; }
+  if(bulkCount) { bulkCount.textContent = pendingNorm.length + ' pending request(s) will be approved at once (emergency leaves excluded)'; }
 
   const makeLeaveRow=(l,showActions)=>{ 
     const statusClass=l.status==='approved'?'badge-approved':l.status==='rejected'?'badge-rejected':'badge-pending';
@@ -12370,7 +12689,7 @@ async function loadWardenLeaves() {
     return `<div style="border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:12px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div style="flex:1">
-          <div style="font-size:12px;font-weight:700;color:var(--navy)">${l.leaveId}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--navy)">${l.leaveId}${l.leaveType==='emergency'?'<span style="display:inline-block;background:#c0392b;color:#fff;font-size:9px;font-weight:bold;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:middle">EMERGENCY</span>':''}</div>
           <div style="font-weight:600;font-size:13px">${l.studentName} · ${l.rollFull}</div>
           <div style="font-size:12px;color:var(--gray-600)">${l.reason} · ${fmtDMY(l.departureDt)} → ${fmtDMY(l.returnDt)} (${l.totalDays}d)</div>
           <div style="font-size:12px;color:var(--gray-600)">Hostel: ${l.hostel} Room ${l.roomNo} · Student Mobile: ${l.mobile}</div>
@@ -12389,7 +12708,9 @@ async function loadWardenLeaves() {
   };
 
   // BUG FIX: Apply search filter + pagination to leave lists
-  wrFilterLeaves(pending, decided, makeLeaveRow);
+  // v52.4: wrFilterLeaves reads from wrLeavesCache and does the 3-way split
+  // (emergency / normal-pending / decided) internally — no args needed.
+  wrFilterLeaves();
 }
 
 // Filter + paginate the leave lists based on the search bar
@@ -12399,10 +12720,12 @@ function wrFilterLeaves() {
   const matchFn = l => !q ||
     (l.studentName||'').toLowerCase().includes(q) ||
     (l.rollFull||'').toLowerCase().includes(q);
-  const pending = wrLeavesCache.filter(l=>l.status==='pending' && matchFn(l));
+  // v52.4: 3-way split — emergency pending separated from normal pending.
+  const pendingEmer = wrLeavesCache.filter(l=>l.status==='pending' && l.leaveType==='emergency' && matchFn(l));
+  const pendingNorm = wrLeavesCache.filter(l=>l.status==='pending' && l.leaveType!=='emergency' && matchFn(l));
   const decided = wrLeavesCache.filter(l=>l.status!=='pending' && matchFn(l));
   const countEl = document.getElementById('wr-leaves-search-count');
-  const total = pending.length + decided.length;
+  const total = pendingEmer.length + pendingNorm.length + decided.length;
   if(countEl) countEl.textContent = q ? `${total} result${total!==1?'s':''} found` : '';
 
   // Rebuild the makeLeaveRow function (same as in loadWardenLeaves)
@@ -12426,7 +12749,7 @@ function wrFilterLeaves() {
     return `<div style="border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:12px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div style="flex:1">
-          <div style="font-size:12px;font-weight:700;color:var(--navy)">${l.leaveId}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--navy)">${l.leaveId}${l.leaveType==='emergency'?'<span style="display:inline-block;background:#c0392b;color:#fff;font-size:9px;font-weight:bold;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:middle">EMERGENCY</span>':''}</div>
           <div style="font-weight:600;font-size:13px">${l.studentName} · ${l.rollFull}</div>
           <div style="font-size:12px;color:var(--gray-600)">${l.reason} · ${fmtDMY(l.departureDt)} → ${fmtDMY(l.returnDt)} (${l.totalDays}d)</div>
           <div style="font-size:12px;color:var(--gray-600)">Hostel: ${l.hostel} Room ${l.roomNo} · Student Mobile: ${l.mobile}</div>
@@ -12444,16 +12767,28 @@ function wrFilterLeaves() {
     </div>`;
   };
 
-  // Render with pagination
+  // Render with pagination — emergency first, then normal pending, then decided
+  _pagReset('wr-leave-emergency', q);
   _pagReset('wr-leave-pending', q);
   _pagReset('wr-leave-decided', q);
+  _rerenderFns['wr-leave-emergency'] = () => wrFilterLeaves();
   _rerenderFns['wr-leave-pending'] = () => wrFilterLeaves();
   _rerenderFns['wr-leave-decided'] = () => wrFilterLeaves();
 
+  // v52.4: Emergency pending — shown FIRST (needs the warden's attention; the
+  // student has already returned and is waiting for their approval letter).
+  const emerList = document.getElementById('wr-leave-emergency');
+  if(pendingEmer.length) {
+    const pageItemsE = _pagSlice(pendingEmer, 'wr-leave-emergency');
+    emerList.innerHTML = pageItemsE.map(l=>makeLeaveRow(l,true)).join('') + _pagControls(pendingEmer.length, 'wr-leave-emergency');
+  } else {
+    emerList.innerHTML = '<p style="color:var(--gray-400);font-size:13px">No pending emergency leave requests.</p>';
+  }
+
   const pendingList = document.getElementById('wr-leave-list');
-  if(pending.length) {
-    const pageItems = _pagSlice(pending, 'wr-leave-pending');
-    pendingList.innerHTML = pageItems.map(l=>makeLeaveRow(l,true)).join('') + _pagControls(pending.length, 'wr-leave-pending');
+  if(pendingNorm.length) {
+    const pageItems = _pagSlice(pendingNorm, 'wr-leave-pending');
+    pendingList.innerHTML = pageItems.map(l=>makeLeaveRow(l,true)).join('') + _pagControls(pendingNorm.length, 'wr-leave-pending');
   } else {
     pendingList.innerHTML = '<p style="color:var(--gray-400);font-size:13px">No pending leave requests.</p>';
   }
@@ -13597,7 +13932,7 @@ async function admRenderLeaves() {
     return `<div class="admin-task-card">
       <div class="task-header">
         <div style="flex:1">
-          <div style="font-size:12px;font-weight:700;color:var(--navy)">${l.leaveId}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--navy)">${l.leaveId}${l.leaveType==='emergency'?'<span style="display:inline-block;background:#c0392b;color:#fff;font-size:9px;font-weight:bold;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:middle">EMERGENCY</span>':''}</div>
           <div style="font-weight:600;font-size:13px">${l.studentName} · ${l.rollFull}</div>
           <div class="task-meta">${l.reason} · ${fmtDMY(l.departureDt)} → ${fmtDMY(l.returnDt)} (${l.totalDays}d)</div>
           <div class="task-meta">Room: ${l.hostel||'—'} ${l.roomNo||''} · Student Mobile: ${l.mobile||'—'} · Guardian Mobile: ${l.guardianMobile||'—'}</div>
@@ -13837,7 +14172,7 @@ function admFilterAllStudents() {
     } else if(s.status==='approved') {
       statusLabel = 'approved';
       statusExtra = maxApprovedSem
-        ? `<div style="font-size:10px;color:var(--success);font-weight:600;margin-top:2px">up to Sem ${maxApprovedSem}</div>`
+        ? `<div style="font-size:10px;color:var(--success);font-weight:600;margin-top:2px">up to ${semLabel(maxApprovedSem)}</div>`
         : `<div style="font-size:10px;color:var(--gray-400);margin-top:2px">${semLabel(s.admissionSession||s.semesterNo||'—')}</div>`;
     } else {
       statusLabel = s.status||'pending';
@@ -13964,7 +14299,7 @@ function admOpenDetail(rollFull) {
   if(pays.length) {
     payHtml = `<div class="section-heading">Payments</div>
     <table class="data-table">
-      <thead><tr><th>Semester</th><th>Receipt</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+      <thead><tr><th>Session</th><th>Receipt</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
       <tbody>${pays.map(p=>`<tr>
         <td>${semLabel(p.semester)}</td>
         <td style="font-size:12px">${p.receipt||'—'}</td>
@@ -14704,34 +15039,31 @@ async function loadWardenSentMessages() {
   const list = document.getElementById('wr-sent-messages-list');
   if(!list) return;
   list.innerHTML = '<p style="color:var(--gray-400);font-size:13px"><span class="spinner spinner-dark"></span> Loading…</p>';
-  // Fetch all messages by scanning students the warden has access to.
-  // Simpler: loop through wrStudents and fetch each one's messages, then filter by fromRole='warden'.
-  // For performance, we cap to first 100 students.
-  let allSent = [];
-  const subset = wrStudents.slice(0, 200);
-  for(const s of subset) {
-    try {
-      const r = await callBackend('getMessagesForStudent', { rollFull: s.rollFull });
-      if(r && r.success && Array.isArray(r.messages)) {
-        r.messages.forEach(m => {
-          if(m.fromRole === 'warden') {
-            allSent.push({ ...m, studentName: s.name });
-          }
-        });
-      }
-    } catch(_) {}
-  }
-  allSent.sort((a, b) => (b.sentAt || '').localeCompare(a.sentAt || ''));
-  if(!allSent.length) {
+  // v52.6: ONE backend call (getSentMessagesByRole) replaces the old 200-call
+  // per-student loop, which also tripped the role-mismatch logout (the admin
+  // equivalent had the same bug). The backend scans the Messages sheet once
+  // and returns every message sent by a warden, newest first, with the
+  // recipient's name already attached.
+  try {
+    const r = await callBackend('getSentMessagesByRole', { fromRole: 'warden' });
+    if(!r || !r.success || !Array.isArray(r.messages)) {
+      list.innerHTML = '<div class="alert alert-info" style="font-size:13px">No messages sent yet.</div>';
+      return;
+    }
+    const allSent = r.messages;
+    if(!allSent.length) {
+      list.innerHTML = '<div class="alert alert-info" style="font-size:13px">No messages sent yet.</div>';
+      return;
+    }
+    list.innerHTML = allSent.slice(0, 50).map(m => `
+      <div style="border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:8px;background:#fff">
+        <div style="font-weight:700;color:var(--navy);font-size:13px">${_esc(m.subject)}</div>
+        <div style="font-size:11px;color:var(--gray-600);margin:3px 0">To: <strong>${_esc(m.studentName)}</strong> (${_esc(m.rollFull)}) · 📅 ${_fmtDispDDMMYYYY(m.sentAt)}</div>
+        <div style="font-size:13px;color:var(--gray-700);line-height:1.5;margin-top:4px;white-space:pre-wrap">${_esc(m.body)}</div>
+      </div>`).join('');
+  } catch(e) {
     list.innerHTML = '<div class="alert alert-info" style="font-size:13px">No messages sent yet.</div>';
-    return;
   }
-  list.innerHTML = allSent.slice(0, 50).map(m => `
-    <div style="border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:8px;background:#fff">
-      <div style="font-weight:700;color:var(--navy);font-size:13px">${_esc(m.subject)}</div>
-      <div style="font-size:11px;color:var(--gray-600);margin:3px 0">To: <strong>${_esc(m.studentName)}</strong> (${_esc(m.rollFull)}) · 📅 ${_fmtDispDDMMYYYY(m.sentAt)}</div>
-      <div style="font-size:13px;color:var(--gray-700);line-height:1.5;margin-top:4px;white-space:pre-wrap">${_esc(m.body)}</div>
-    </div>`).join('');
 }
 
 // ── Admin: searchable student picker ──
@@ -14824,31 +15156,30 @@ async function loadAdmSentMessages() {
   const list = document.getElementById('adm-sent-messages-list');
   if(!list) return;
   list.innerHTML = '<p style="color:var(--gray-400);font-size:13px"><span class="spinner spinner-dark"></span> Loading…</p>';
-  let allSent = [];
-  const subset = _admMsgStudentAll().slice(0, 200);
-  for(const s of subset) {
-    try {
-      const r = await callBackend('getMessagesForStudent', { rollFull: s.rollFull });
-      if(r && r.success && Array.isArray(r.messages)) {
-        r.messages.forEach(m => {
-          if(m.fromRole === 'admin') {
-            allSent.push({ ...m, studentName: s.name });
-          }
-        });
-      }
-    } catch(_) {}
-  }
-  allSent.sort((a, b) => (b.sentAt || '').localeCompare(a.sentAt || ''));
-  if(!allSent.length) {
+  // v52.6: ONE backend call (getSentMessagesByRole) replaces the old 200-call
+  // per-student loop, which was the direct cause of the admin getting logged
+  // out on opening the Messages tab — getMessagesForStudent was student-gated,
+  // so the admin token failed the check and the frontend auto-logged out.
+  try {
+    const r = await callBackend('getSentMessagesByRole', { fromRole: 'admin' });
+    if(!r || !r.success || !Array.isArray(r.messages)) {
+      list.innerHTML = '<div class="alert alert-info" style="font-size:13px">No messages sent yet.</div>';
+      return;
+    }
+    const allSent = r.messages;
+    if(!allSent.length) {
+      list.innerHTML = '<div class="alert alert-info" style="font-size:13px">No messages sent yet.</div>';
+      return;
+    }
+    list.innerHTML = allSent.slice(0, 50).map(m => `
+      <div style="border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:8px;background:#fff">
+        <div style="font-weight:700;color:var(--navy);font-size:13px">${_esc(m.subject)}</div>
+        <div style="font-size:11px;color:var(--gray-600);margin:3px 0">To: <strong>${_esc(m.studentName)}</strong> (${_esc(m.rollFull)}) · 📅 ${_fmtDispDDMMYYYY(m.sentAt)}</div>
+        <div style="font-size:13px;color:var(--gray-700);line-height:1.5;margin-top:4px;white-space:pre-wrap">${_esc(m.body)}</div>
+      </div>`).join('');
+  } catch(e) {
     list.innerHTML = '<div class="alert alert-info" style="font-size:13px">No messages sent yet.</div>';
-    return;
   }
-  list.innerHTML = allSent.slice(0, 50).map(m => `
-    <div style="border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:8px;background:#fff">
-      <div style="font-weight:700;color:var(--navy);font-size:13px">${_esc(m.subject)}</div>
-      <div style="font-size:11px;color:var(--gray-600);margin:3px 0">To: <strong>${_esc(m.studentName)}</strong> (${_esc(m.rollFull)}) · 📅 ${_fmtDispDDMMYYYY(m.sentAt)}</div>
-      <div style="font-size:13px;color:var(--gray-700);line-height:1.5;margin-top:4px;white-space:pre-wrap">${_esc(m.body)}</div>
-    </div>`).join('');
 }
 
 // ── Student: load and display messages on Profile tab ──
@@ -15223,8 +15554,11 @@ function renderDebarReport() {
     return true;
   });
 
-  // Sort: active first, then by debarredAt desc
+  // Sort (v52.8: branch → year → roll first; active-first + most-recently-debarred
+  // as a tiebreaker so rows for the same student stay grouped predictably).
   rows.sort((a, b) => {
+    const br = _attSortByBranchThenRollFull(a.student, b.student);
+    if(br !== 0) return br;
     if(a.record.active && !b.record.active) return -1;
     if(!a.record.active && b.record.active) return 1;
     return new Date(b.record.debarredAt) - new Date(a.record.debarredAt);
@@ -15253,7 +15587,7 @@ function renderDebarReport() {
   }
 
   const COLS = ['#','Roll No.','Student Name','Hostel','Room No.',
-                'Debarred Semester(s)','Debarment Period','Reason',
+                'Debarred Session(s)','Debarment Period','Reason',
                 'Fee Waived','Debarment Status','Lifted On','Restore Reason'];
   let html = `<table class="data-table" style="min-width:1100px">
     <thead><tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
@@ -15323,7 +15657,7 @@ function generateDebarReport(format) {
 
   // XLSX export
   const headers = ['S.No','Roll No.','Student Name','Hostel','Room No.',
-                   'Debarred Semester(s)','Debar Date','Restore Date',
+                   'Debarred Session(s)','Debar Date','Restore Date',
                    'Reason','Fee Waived (₹)','Status','Restore Reason'];
   const data = rows.map(({student: s, record: d}, i) => {
     const hi = s.hostelInfo || {};
@@ -15643,7 +15977,7 @@ async function doDebarStudent() {
 
   let valid = true;
   if(!roll)                  { showErr('wr-debar-roll',   'Please select a student.'); valid=false; } else clearErr('wr-debar-roll');
-  if(!checked.length)        { showErr('wr-debar-sems',   'Select at least one semester to debar.'); valid=false; } else clearErr('wr-debar-sems');
+  if(!checked.length)        { showErr('wr-debar-sems',   'Select at least one session to debar.'); valid=false; } else clearErr('wr-debar-sems');
   if(!reason)                { showErr('wr-debar-reason', 'Please provide a reason for debarment.'); valid=false; } else clearErr('wr-debar-reason');
   if(feeWaivedSelected===null){ showErr('wr-debar-fee',   'Please select a fee decision (Waive or Retain).'); valid=false; } else clearErr('wr-debar-fee');
   if(!valid) return;
@@ -15748,10 +16082,7 @@ function renderDebarList() {
 
   const uid = 'dr_' + Date.now();
   listDiv.innerHTML = allRows.map(({student: s, record: d}, idx) => {
-    const semLabels = (d.semesters||[]).map(v => {
-      const n = Number(v);
-      return (!isNaN(n) && n >= 1 && n <= 8) ? 'Semester ' + n : v + ' Session';
-    });
+    const semLabels = (d.semesters||[]).map(v => semLabel(v));
     const debarDate   = d.debarredAt ? _fmtDispDDMMYYYY(d.debarredAt) : '—';
     const restoreDate = d.restoredAt ? _fmtDispDDMMYYYY(d.restoredAt) : null;
     const cardId      = uid + '_' + idx;
@@ -15780,7 +16111,7 @@ function renderDebarList() {
       </div>
       <div id="${cardId}" style="display:none;padding:0 13px 12px;border-top:1px solid ${d.active ? '#f5c6c6' : 'var(--gray-200)'}">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin:10px 0 8px">
-          <div><span style="color:var(--gray-600);font-size:10px;font-weight:600;text-transform:uppercase">Debarred Semester(s)</span><br/><strong style="color:var(--danger)">${semLabels.join(', ')}</strong></div>
+          <div><span style="color:var(--gray-600);font-size:10px;font-weight:600;text-transform:uppercase">Debarred Session(s)</span><br/><strong style="color:var(--danger)">${semLabels.join(', ')}</strong></div>
           <div><span style="color:var(--gray-600);font-size:10px;font-weight:600;text-transform:uppercase">Fee Impact</span><br/>
             ${d.feeWaived === false
               ? `<span style="color:var(--danger);font-weight:600">✗ Fee retained — still due</span>`
@@ -16169,6 +16500,8 @@ function renderVacancyRoomDetail(hostel, roomNo) {
     const hi = s.hostelInfo || {};
     return hi.hostel === hostel && String(hi.roomNo) === String(roomNo);
   });
+  // v52.8: list the room's students in branch → year → roll order
+  room.sort(_attSortByBranchThenRollFull);
 
   if(!room.length) {
     detailEl.style.display = 'block';
@@ -16328,7 +16661,7 @@ function renderOccupancyTable() {
   const roomF    = (document.getElementById('rpt1-filter-room')?.value||'').toLowerCase();
   const statusF  = document.getElementById('rpt1-filter-status')?.value||'';
   const sessionF = (document.getElementById('rpt1-filter-session')?.value||'').toLowerCase();
-  const sortBy   = document.getElementById('rpt1-sort')?.value||'room';
+  const sortBy   = document.getElementById('rpt1-sort')?.value||'roll';
 
   let rows = _buildOccupancyRows(_rpt1Data);
 
@@ -16343,9 +16676,9 @@ function renderOccupancyTable() {
     return true;
   });
 
-  // Sort
+  // Sort (v52.8: "Roll No." now uses branch → year → roll; default is roll)
   rows.sort((a,b) => {
-    if(sortBy==='roll') return a.rollFull.localeCompare(b.rollFull);
+    if(sortBy==='roll') return _attSortByBranchThenRollFull(a, b);
     if(sortBy==='name') return a.name.localeCompare(b.name);
     return a.roomNo.localeCompare(b.roomNo, undefined, {numeric:true});
   });
@@ -16470,12 +16803,12 @@ function renderLeaveTable() {
     return true;
   });
 
-  // Sort
+  // Sort (v52.8: "Roll No." uses branch → year → roll)
   rows.sort((a,b) => {
     if(sortBy==='name') return (a.studentName||'').localeCompare(b.studentName||'');
     if(sortBy==='room') return (a.roomNo||'').localeCompare(b.roomNo||'',undefined,{numeric:true});
     if(sortBy==='days') return (Number(b.totalDays)||0)-(Number(a.totalDays)||0);
-    return (a.rollFull||'').localeCompare(b.rollFull||'');
+    return _attSortByBranchThenRollFull(a, b);
   });
 
   // Compute per-student total days for excessive leave flag
@@ -16564,7 +16897,7 @@ function generateOccupancyReport(format) {
     ['Session: ' + session, '', '', '', 'Generated: ' + genDate],
     []
   ];
-  const dataHeaders = ['Roll No.','Student Name','Hostel Block','Room No.','Session / Semester',
+  const dataHeaders = ['Roll No.','Student Name','Hostel Block','Room No.','Session',
                        'Status','Fee Paid (₹)','Fine Paid (₹)','Total Paid (₹)','Receipt No.',
                        'Date of Payment','Outstanding Dues (₹)','Remarks'];
   const dataRows = rows.map(r=>[
@@ -16729,8 +17062,11 @@ function renderFinesReport() {
     return true;
   });
 
-  // Sort: outstanding first, then by imposedAt desc
+  // Sort (v52.8: branch → year → roll first; outstanding-first + most-recently-
+  // imposed as a tiebreaker so a student's fines stay grouped predictably).
   rows.sort((a, b) => {
+    const br = _attSortByBranchThenRollFull(a.student, b.student);
+    if(br !== 0) return br;
     const aOut = !a.fine.revoked && !a.fine.paid ? 0 : 1;
     const bOut = !b.fine.revoked && !b.fine.paid ? 0 : 1;
     if(aOut !== bOut) return aOut - bOut;
@@ -16900,7 +17236,7 @@ function renderAlumniReport() {
   const rollF    = (document.getElementById('rpt5-filter-roll')?.value||'').toLowerCase();
   const hostelF  = (document.getElementById('rpt5-filter-hostel')?.value||'').toLowerCase();
   const noDuesF  = document.getElementById('rpt5-filter-nodues')?.value || '';
-  const sortF    = document.getElementById('rpt5-sort')?.value || 'name';
+  const sortF    = document.getElementById('rpt5-sort')?.value || 'roll';
 
   let rows = _rpt5Data.filter(s => {
     if(rollF   && !s.rollFull.toLowerCase().includes(rollF) && !s.name.toLowerCase().includes(rollF)) return false;
@@ -16913,7 +17249,7 @@ function renderAlumniReport() {
   });
 
   rows.sort((a, b) => {
-    if(sortF === 'roll')    return (a.rollFull||'').localeCompare(b.rollFull||'');
+    if(sortF === 'roll')    return _attSortByBranchThenRollFull(a, b);
     if(sortF === 'vacated') {
       const da = getDriveLinks ? (getDriveLinks(a).alumniDate||'') : '';
       const db = getDriveLinks ? (getDriveLinks(b).alumniDate||'') : '';
@@ -17256,6 +17592,15 @@ const AttComp = (function() {
     const sa = _attRollSerial(a.roll), sb = _attRollSerial(b.roll);
     if(sa !== sb) return sa - sb;
     return String(a.roll||'').localeCompare(String(b.roll||''), undefined, {numeric:true});
+  }
+
+  // v52.8: convenience wrapper for the Reports tab and other grids whose rows
+  // carry `rollFull` (the canonical student field from rowToObj) instead of the
+  // `roll` field the Attendance Compliance report uses. Same branch → year →
+  // roll order; pass it to Array.sort directly. Unknown/unparseable rolls sort
+  // after all known branches, year 0 first.
+  function _attSortByBranchThenRollFull(a, b) {
+    return _attSortByBranchThenRoll({ roll: a.rollFull || '' }, { roll: b.rollFull || '' });
   }
 
   // ── Parse a single .dat File object (plain text, tab-separated, CRLF).
@@ -18034,7 +18379,7 @@ const AttComp = (function() {
     const perStudent = Object.keys(stuMap).map(nr => {
       const s = stuMap[nr];
       return { roll: s.roll, name: s.name, punches: s.punches, dates: s.dates.size, morning: s.morning, evening: s.evening };
-    }).sort((a,b) => (a.roll||'').localeCompare(b.roll||''));
+    }).sort(_attSortByBranchThenRoll);
     const perDate = Object.keys(dateMap).sort().map(d => ({
       date: d, punches: dateMap[d].punches, students: dateMap[d].students.size,
       morning: dateMap[d].morning, evening: dateMap[d].evening
