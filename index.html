@@ -953,7 +953,10 @@
 
       <!-- Update Tab -->
       <div id="cs-tab-update" class="hidden">
-        <div class="alert alert-info">Updating any field will set your application to <strong>Pending</strong> until re-approved by the warden.</div>
+        <!-- v52.9: requests are verified by the warden before going live -->
+        <div class="alert alert-info">Changes you save here are first <strong>verified by the warden</strong>. Your current details stay live until the warden approves the request — nothing changes immediately.</div>
+        <!-- v52.9: request status banner (pending / last decision) -->
+        <div id="cs-upd-status"></div>
         <div class="form-row">
           <div class="field">
             <label>Contact Number</label>
@@ -990,7 +993,7 @@
           </div>
           <input type="file" id="file-cs-sig" accept="image/jpeg,image/png" class="hidden" onchange="handleFile('cs-sig',20,100)"/>
         </div>
-        <button class="btn btn-primary" onclick="saveUpdate()" id="cs-save-btn">Save Changes</button>
+        <button class="btn btn-primary" onclick="saveUpdate()" id="cs-save-btn">Submit for Warden Verification</button>
       </div>
     </div>
   </div>
@@ -1057,6 +1060,10 @@
         </button>
         <button class="tab-btn" onclick="wrTab('nodues')">No Dues</button>
         <button class="tab-btn" onclick="wrTab('letters')">Issued Letters</button>
+        <!-- v52.9: warden-verified profile changes — pending count badge -->
+        <button class="tab-btn" onclick="wrTab('updreqs')" id="wr-tab-btn-updreqs">
+          🔄 Update Requests <span class="tab-badge hidden" id="wr-updreq-badge">0</span>
+        </button>
         <button class="tab-btn" onclick="wrTab('grievances')" id="wr-tab-btn-grievances">
           📣 Grievances <span class="tab-badge hidden" id="wr-grv-badge">0</span>
         </button>
@@ -1252,6 +1259,24 @@
           <button class="btn btn-secondary btn-sm" onclick="filterGrievances('resolved')" id="grv-filter-resolved" style="font-size:11px">✅ Resolved</button>
         </div>
         <div id="wr-grievance-list"><p style="color:var(--gray-400);font-size:13px">Loading…</p></div>
+      </div>
+
+      <!-- v52.9: Update Requests Tab — warden verifies student profile changes -->
+      <div id="wr-tab-updreqs" class="hidden">
+        <div class="section-heading">Student Profile Update Requests</div>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:14px">
+          Students can no longer change their contact number, guardian contact, photo, or signature directly.
+          Each request below shows the <strong>current (verified)</strong> value next to the <strong>requested</strong> value.
+          <strong>Approve</strong> makes the requested values live; <strong>Reject</strong> keeps the current values.
+          In both cases the requested data is deleted from Drive and the sheet after the decision.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-secondary btn-sm" onclick="filterUpdReqs('all')" id="updreq-filter-all" style="font-size:11px">All</button>
+          <button class="btn btn-secondary btn-sm" onclick="filterUpdReqs('pending')" id="updreq-filter-pending" style="font-size:11px">🕐 Pending</button>
+          <button class="btn btn-secondary btn-sm" onclick="filterUpdReqs('approved')" id="updreq-filter-approved" style="font-size:11px">✅ Approved</button>
+          <button class="btn btn-secondary btn-sm" onclick="filterUpdReqs('rejected')" id="updreq-filter-rejected" style="font-size:11px">❌ Rejected</button>
+        </div>
+        <div id="wr-updreq-list"><p style="color:var(--gray-400);font-size:13px">Loading…</p></div>
       </div>
 
       <div id="wr-tab-nodues" class="hidden">
@@ -3617,7 +3642,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.0';
+const EXPECTED_BACKEND_VERSION = 'v52.9';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -3781,6 +3806,7 @@ function _renderSection(name) {
       renderApplicationsList();
       wrTab('applications');
       loadWardenGrievances();
+      loadWardenUpdReqs();   // v52.9: badge count for Update Requests
     }
   }
 
@@ -8206,6 +8232,7 @@ function csTab(name) {
   if(name === 'leave')     { loadMyLeaves(); updateDaysPreview(); }
   if(name === 'attendance') { loadMyAttendance(); }   // v52.7: read-only, not debar/sem-locked
   if(name === 'grievance') { loadMyGrievances(); }
+  if(name === 'update')    { loadMyUpdateRequests(); }   // v52.9: pending/decision banner
   // Bug Fix 1 (HDN stale link): silently re-fetch csStudent in background whenever
   // the student opens the Profile tab so any newly reissued documents (HDN, allotment
   // letter) show up without the student needing to log out and back in.
@@ -8222,9 +8249,37 @@ function csTab(name) {
 }
 
 
+// ══════════════════════════════════════════════════════════
+// v52.9: UPDATE REQUESTS (student side)
+// Saving no longer writes live data — it files an update request that the
+// warden verifies. The banner above the form shows the pending request or
+// the warden's last decision (with comment on reject).
+// ══════════════════════════════════════════════════════════
+async function loadMyUpdateRequests() {
+  const statusEl = document.getElementById('cs-upd-status');
+  if(!statusEl || !csStudent) return;
+  try {
+    const r = await callBackend('getMyUpdateRequests', { rollFull: csStudent.rollFull });
+    if(!r.success) { statusEl.innerHTML = ''; return; }
+    const reqs = r.requests || [];
+    const pending = reqs.find(q => q.status === 'pending');
+    // most recent decided request (list is sorted newest-first)
+    const decided = reqs.find(q => q.status !== 'pending');
+    let html = '';
+    if(pending) {
+      html += `<div class="alert alert-warning">⏳ <strong>Request ${_esc(pending.requestId)} is awaiting the warden's verification</strong> (submitted ${_esc(_fmtDispDDMMYYYY(pending.requestedAt))}). Requested changes: ${_esc(pending.fields)}. You cannot submit another request until it is decided.</div>`;
+    } else if(decided && decided.status === 'rejected') {
+      html += `<div class="alert alert-danger">❌ Your last request (${_esc(_fmtDispDDMMYYYY(decided.requestedAt))}) was <strong>rejected by the warden</strong>. Your previous details remain unchanged.${decided.wardenComment ? `<br/><strong>Warden's note:</strong> ` + _esc(decided.wardenComment) : ''}</div>`;
+    } else if(decided && decided.status === 'approved') {
+      html += `<div class="alert alert-success">✅ Your last request (${_esc(_fmtDispDDMMYYYY(decided.requestedAt))}) was <strong>approved</strong> — the new details are now live.</div>`;
+    }
+    statusEl.innerHTML = html;
+  } catch(_) { statusEl.innerHTML = ''; }
+}
+
 async function saveUpdate() {
   const btn = document.getElementById('cs-save-btn');
-  btn.disabled=true; btn.innerHTML='<span class="spinner spinner-dark"></span> Saving…';
+  btn.disabled=true; btn.innerHTML='<span class="spinner spinner-dark"></span> Submitting…';
 
   const updates = {
     contactNo: document.getElementById('cs-upd-contact')?.value.trim(),
@@ -8247,17 +8302,23 @@ async function saveUpdate() {
     }
   } catch(e) { console.warn('sig base64 failed', e); }
 
-  const r = await callBackend('updateStudent', { rollFull: csStudent.rollFull, updates, status:'pending' });
-  btn.disabled=false; btn.textContent='Save Changes';
+  // v52.9: file a request instead of writing live data. updateStudent (the
+  // legacy action name) is a backend shim that forwards to submitUpdateRequest,
+  // so the published Android APK keeps working with the same flow.
+  const r = await callBackend('submitUpdateRequest', { rollFull: csStudent.rollFull, updates });
+  btn.disabled=false; btn.textContent='Submit for Warden Verification';
 
   if(r.success) {
-    toast('Profile updated! Pending warden re-approval.', 'success');
+    toast('Update request submitted! Awaiting warden verification.', 'success');
     // Clear the uploaded files so they don't get re-sent on a subsequent save
     if(uploadedFiles) { delete uploadedFiles['cs-photo']; delete uploadedFiles['cs-sig']; }
     if(uploadedB64)   { delete uploadedB64['cs-photo'];   delete uploadedB64['cs-sig']; }
-    // refresh
-    const rd = await callBackend('getStudent', {rollFull: csStudent.rollFull});
-    if(rd.success) { csStudent=rd.student; renderStudentProfile(); }
+    // reset the file-zone labels so the student sees a clean form again
+    const fp = document.getElementById('fname-cs-photo'), fs = document.getElementById('fname-cs-sig');
+    if(fp) fp.textContent = 'Click to upload new photo';
+    if(fs) fs.textContent = 'Click to upload new signature';
+    // refresh the status banner (now shows the pending request)
+    await loadMyUpdateRequests();
   } else {
     toast('Update failed: '+(r.error||''), 'error');
   }
@@ -8773,6 +8834,7 @@ async function wrRefreshAll() {
   await loadWardenData(true);
   await loadWardenLeaves();
   await loadWardenGrievances();
+  loadWardenUpdReqs();   // v52.9: refresh Update Requests badge + list
   if(btn) { btn.disabled = false; btn.innerHTML = '🔄 Refresh All'; }
   toast('All data refreshed from database.', 'success');
 }
@@ -9220,10 +9282,12 @@ function wrTab(name) {
   // #wr-dashboard .tabs in the HTML. The previous arrays were out of sync
   // (notices/messages/grievances/unlock/datesettings/reports were shuffled),
   // which caused the wrong tab button to be highlighted when one was clicked.
-  // Actual HTML button order (verified):
-  //   applications, students, fines, leaves, nodues, letters, grievances,
-  //   unlock, datesettings, reports, messages, notices, debar
-  const TAB_ORDER = ['applications','students','fines','leaves','nodues','letters','grievances','unlock','datesettings','reports','attcomp','messages','notices','editstudent','alumni','debar'];
+  // Actual HTML button order (verified, v52.9 — updreqs sits between letters
+  // and grievances):
+  //   applications, students, fines, leaves, nodues, letters, updreqs,
+  //   grievances, unlock, datesettings, reports, attcomp, messages, notices,
+  //   editstudent, alumni, debar
+  const TAB_ORDER = ['applications','students','fines','leaves','nodues','letters','updreqs','grievances','unlock','datesettings','reports','attcomp','messages','notices','editstudent','alumni','debar'];
   TAB_ORDER.forEach(t=>{
     const el = document.getElementById('wr-tab-'+t);
     if(el) el.classList.toggle('hidden', t!==name);
@@ -9245,6 +9309,7 @@ function wrTab(name) {
   }
   else if(name==='leaves') loadWardenLeaves();
   else if(name==='grievances') loadWardenGrievances();
+  else if(name==='updreqs') loadWardenUpdReqs();   // v52.9: profile update requests
   else if(name==='fines') { renderFineVerifyList(); populateFineStuDropdown(); populateRevokeStuDropdown(); }
   else if(name==='nodues') { document.getElementById('nd-result').classList.add('hidden'); }
   else if(name==='letters') renderWardenLetters();
@@ -12020,6 +12085,160 @@ let wrGrievancesCache = [];
 let wrGrievanceFilter = 'all';
 let wrLeavesCache = [];
 
+// ─── v52.9: WARDEN UPDATE-REQUEST FUNCTIONS ──────────────────────────────────
+let wrUpdReqsCache = [];
+let wrUpdReqFilter = 'all';
+
+const UPDREQ_FIELD_LABELS = {
+  contactNo:       'Contact Number',
+  guardianContact: "Guardian's Contact",
+  address:         'Permanent Address',
+  photo:           'Photo',
+  signature:       'Signature'
+};
+
+async function loadWardenUpdReqs() {
+  const listEl = document.getElementById('wr-updreq-list');
+  if(!listEl) return;
+  listEl.innerHTML = '<p style="color:var(--gray-400);font-size:13px"><span class="spinner spinner-dark"></span> Loading…</p>';
+  const r = await callBackend('getWardenUpdateRequests', {});
+  if(!r.success) {
+    listEl.innerHTML = `<p style="color:var(--danger);font-size:13px">⚠ Failed to load update requests: ${_esc(r.error||'Unknown error')}<br/><button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="loadWardenUpdReqs()">🔄 Retry</button></p>`;
+    return;
+  }
+  wrUpdReqsCache = r.requests || [];
+  // badge = pending count only
+  const pending = wrUpdReqsCache.filter(q => q.status === 'pending').length;
+  const badge = document.getElementById('wr-updreq-badge');
+  if(badge) { badge.textContent = pending; badge.classList.toggle('hidden', pending === 0); }
+  renderWardenUpdReqs();
+}
+
+function filterUpdReqs(filter) {
+  wrUpdReqFilter = filter;
+  ['all','pending','approved','rejected'].forEach(f => {
+    const btn = document.getElementById('updreq-filter-' + f);
+    if(btn) btn.classList.toggle('active', f === filter);
+  });
+  renderWardenUpdReqs();
+}
+
+// Fetch the LIVE (currently verified) photo/signature as a data URI, and the
+// REQUESTED new image (from the request's pending Drive URL). Both render as
+// side-by-side thumbnails in the comparison card.
+async function _updReqThumb(rollFull, field, newUrl) {
+  const mkImg = (b64) => b64 ? ` <img src="data:image/jpeg;base64,${b64}" style="width:72px;height:88px;object-fit:cover;border:1px solid #ccc;border-radius:4px"/>`
+                             : ` <div style="width:72px;height:88px;border:1px dashed #ccc;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#999;vertical-align:top">none</div>`;
+  let oldB64 = "", newB64 = "";
+  try {
+    const ro = await callBackend('getOneImage', { rollFull, type: field });
+    if(ro && ro.success) oldB64 = ro.image || "";
+  } catch(_) {}
+  try {
+    if(newUrl) {
+      const rn = await callBackend('getPendingImageByUrl', { url: newUrl });
+      if(rn && rn.success) newB64 = rn.image || "";
+    }
+  } catch(_) {}
+  return `<div style="display:flex;gap:14px;flex-wrap:wrap">
+    <div style="text-align:center"><div style="font-size:10px;color:var(--gray-500);margin-bottom:4px">Current</div>${mkImg(oldB64)}</div>
+    <div style="text-align:center"><div style="font-size:10px;color:var(--gray-500);margin-bottom:4px">Requested</div>${mkImg(newB64)}</div>
+  </div>`;
+}
+
+function renderWardenUpdReqs() {
+  const listEl = document.getElementById('wr-updreq-list');
+  if(!listEl) return;
+  const q = wrUpdReqFilter;
+  const reqs = wrUpdReqsCache.filter(x => q === 'all' ? true : x.status === q);
+  if(!reqs.length) {
+    listEl.innerHTML = `<p style="color:var(--gray-400);font-size:13px">${q==='all' ? 'No update requests yet.' : 'No ' + q + ' update requests.'}</p>`;
+    return;
+  }
+  const statusPill = (st) => st === 'pending'
+    ? '<span style="background:#fdf4e3;color:#7a5c00;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700">🕐 PENDING</span>'
+    : st === 'approved'
+    ? '<span style="background:#eaf5ef;color:#1a6b3c;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700">✅ APPROVED</span>'
+    : '<span style="background:#fff0f0;color:#8b1a1a;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700">❌ REJECTED</span>';
+
+  listEl.innerHTML = reqs.map(x => {
+    const p = x.payload || {};
+    // Build the field rows (text old→new + image placeholders that get filled async)
+    const rowsHtml = Object.keys(UPDREQ_FIELD_LABELS)
+      .filter(f => p[f])
+      .map(f => {
+        if(p[f].type === 'image') {
+          return `<tr><td style="padding:6px 10px;font-weight:600;white-space:nowrap;border-bottom:1px solid var(--gray-100)">${UPDREQ_FIELD_LABELS[f]}</td>
+            <td id="updreq-thumb-${x.requestId}-${f}" style="padding:6px 10px;border-bottom:1px solid var(--gray-100)"><span class="spinner spinner-dark"></span></td></tr>`;
+        }
+        return `<tr><td style="padding:6px 10px;font-weight:600;white-space:nowrap;border-bottom:1px solid var(--gray-100)">${UPDREQ_FIELD_LABELS[f]}</td>
+          <td style="padding:6px 10px;border-bottom:1px solid var(--gray-100)"><span style="color:var(--gray-500);text-decoration:line-through">${_esc(p[f].old || '—')}</span>
+          &nbsp;→&nbsp; <strong style="color:var(--navy)">${_esc(p[f].new || '—')}</strong></td></tr>`;
+      }).join('');
+    const decidedLine = x.status !== 'pending'
+      ? `<div style="font-size:11px;color:var(--gray-500);margin-top:8px">Decided ${_esc(_fmtDispDDMMYYYY(x.decidedAt))} by ${_esc(x.decidedBy)}${x.wardenComment ? ' · “' + _esc(x.wardenComment) + '”' : ''}</div>`
+      : '';
+    const actionBtns = x.status === 'pending'
+      ? `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+           <button class="btn btn-primary btn-sm" style="font-size:11px" onclick="decideUpdReq('${x.requestId}','approved', this)">✅ Approve</button>
+           <button class="btn btn-danger btn-sm" style="font-size:11px" onclick="decideUpdReq('${x.requestId}','rejected', this)">❌ Reject</button>
+         </div>`
+      : '';
+    return `<div class="card" style="margin-bottom:12px;padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <strong>${_esc(x.studentName || x.rollFull)}</strong>
+          <span style="color:var(--gray-500);font-size:12px">(${_esc(x.rollFull)})</span>
+        </div>
+        ${statusPill(x.status)}
+      </div>
+      <div style="font-size:11px;color:var(--gray-500);margin:4px 0 10px">${_esc(x.requestId)} · requested ${_esc(_fmtDispDDMMYYYY(x.requestedAt))}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">${rowsHtml}</table>
+      ${decidedLine}
+      ${actionBtns}
+    </div>`;
+  }).join('');
+
+  // Async-fill the image comparison thumbnails (one getOneImage + one
+  // getPendingImageByUrl per image field — done after first paint so the
+  // list renders instantly).
+  reqs.forEach(x => {
+    const p = x.payload || {};
+    ['photo','signature'].forEach(async f => {
+      if(p[f] && p[f].type === 'image') {
+        const holder = document.getElementById(`updreq-thumb-${x.requestId}-${f}`);
+        if(holder) holder.innerHTML = await _updReqThumb(x.rollFull, f, p[f].newUrl);
+      }
+    });
+  });
+}
+
+// Approve / Reject with a native prompt for the comment (reject reason is
+// optional but shown to the student; approve comment is a plain note).
+async function decideUpdReq(requestId, decision, btnEl) {
+  const pastTense = decision === 'approved' ? 'approve' : 'reject';
+  const what = decision === 'approved'
+    ? 'Approving makes the requested values LIVE for this student. The old files are replaced. Continue?'
+    : 'Rejecting keeps the student\'s current values. The requested (unverified) data will be deleted. Continue?';
+  let comment = '';
+  if(decision === 'rejected') {
+    comment = window.prompt(what + '\n\nOptional note for the student (shown in their Update tab):') || '';
+    if(comment === null) return;   // cancelled
+    if(!comment.trim()) { toast('Please give a short reason so the student knows what to correct.', 'error'); return; }
+  } else {
+    if(!window.confirm(what)) return;
+  }
+  if(btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<span class="spinner spinner-dark"></span> Working…'; }
+  const r = await callBackend('decideUpdateRequest', { requestId, decision, wardenComment: comment.trim() });
+  if(r.success) {
+    toast('Request ' + pastTense + 'd.', 'success');
+    await loadWardenUpdReqs();
+  } else {
+    toast('Failed: ' + (r.error||''), 'error');
+    if(btnEl) { btnEl.disabled = false; btnEl.textContent = decision === 'approved' ? '✅ Approve' : '❌ Reject'; }
+  }
+}
+
 async function loadWardenGrievances() {
   const listEl = document.getElementById('wr-grievance-list');
   if(!listEl) return;
@@ -12234,10 +12453,12 @@ async function loadMyAttendance() {
   // any month whose full biometric file isn't uploaded yet are filtered out and
   // listed in r.pendingMonths. _renderMyAttendance handles the empty case too
   // (which may still have pendingMonths to mention).
-  wrap.innerHTML = _renderMyAttendance(r.records || [], r.admissionDate || "", r.pendingMonths || []);
+  // v52.8: backend also returns debar info + holidays within the shown months
+  // (rendered as named ranges below the table).
+  wrap.innerHTML = _renderMyAttendance(r.records || [], r.admissionDate || "", r.pendingMonths || [], r.debar || null, r.holidays || []);
 }
 
-function _renderMyAttendance(records, admissionDate, pendingMonths) {
+function _renderMyAttendance(records, admissionDate, pendingMonths, debar, holidays) {
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   // v52.7: short header label "Aug. 26" so the table fits without horizontal scroll.
   const MONTHS_ABBR = ["Jan.","Feb.","Mar.","Apr.","May","Jun.","Jul.","Aug.","Sep.","Oct.","Nov.","Dec."];
@@ -12247,16 +12468,28 @@ function _renderMyAttendance(records, admissionDate, pendingMonths) {
     const list = dd.split(",").filter(Boolean);
     return list.length ? list.join(", ") : '<span style="color:var(--gray-400)">—</span>';
   };
+  // v52.8: "Mon Jul 06 2026" style (weekday + short month + zero-padded day)
+  // for the admission/debar notes — the old format printed the full month name.
+  const DAYS_ABBR = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const fmtAdm = iso => {
     const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? (m[3] + " " + MONTHS[+m[2]-1] + " " + m[1]) : String(iso||"");
+    if(!m) return String(iso||"");
+    const d = new Date(+m[1], +m[2]-1, +m[3]);
+    return DAYS_ABBR[d.getDay()] + " " + MONTHS_ABBR[+m[2]-1].replace(".","") + " " + m[3] + " " + m[1];
   };
+  // v52.8: debar note — when the student is debarred, show the debar date;
+  // attendance is counted only up to it.
+  const debarNote = (debar && debar.date)
+    ? `<div class="alert" style="background:#fdecec;border-left:3px solid var(--danger);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;font-size:12px;color:#b91c1c">
+         🚫 <strong>You are debarred w.e.f. ${fmtAdm(debar.date)}.</strong> Attendance is counted only up to the debar date — days after it are excluded from absence.
+       </div>`
+    : "";
   // v52.7: empty case — may still have pending months to surface.
   if(!records.length) {
     const msg = (pendingMonths && pendingMonths.length)
       ? `No attendance to show yet. Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded for that month.`
       : "No attendance data available yet. Your monthly attendance appears here after the warden uploads the complete biometric attendance file for that month.";
-    return `<p style="color:var(--gray-400);font-size:13px">${msg}</p>`;
+    return `${debarNote}<p style="color:var(--gray-400);font-size:13px">${msg}</p>`;
   }
   const nrMonths = records.filter(r => r.nr);
   const nrBanner = nrMonths.length
@@ -12270,6 +12503,45 @@ function _renderMyAttendance(records, admissionDate, pendingMonths) {
     : "";
   const pendingNote = (pendingMonths && pendingMonths.length)
     ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded.</p>`
+    : "";
+  // v52.8: institute holidays covering the shown months, collapsed into named
+  // ranges ("02 Oct 2026 – 04 Oct 2026 — Dussehra"; single dates render without
+  // a range). Holidays are excluded from working days, so listing them shows
+  // the student why those dates are not counted as absence.
+  const HOL_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmtHol = iso => {
+    const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + " " + HOL_MONTHS[+m[2]-1] + " " + m[1]) : String(iso||"");
+  };
+  const nextIso = iso => {
+    const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!m) return "";
+    const d = new Date(+m[1], +m[2]-1, +m[3]);
+    d.setDate(d.getDate() + 1);
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  };
+  const holRanges = [];
+  {
+    const sorted = (holidays || []).filter(h => h && h.date).slice().sort((a,b) => a.date.localeCompare(b.date));
+    let i = 0;
+    while(i < sorted.length) {
+      const name = String(sorted[i].description || "").trim() || "Institute Holiday";
+      let end = sorted[i], j = i + 1;
+      while(j < sorted.length &&
+            sorted[j].date === nextIso(end.date) &&
+            String(sorted[j].description || "").trim() === name) { end = sorted[j]; j++; }
+      const text = (sorted[i].date === end.date)
+        ? fmtHol(end.date)
+        : (fmtHol(sorted[i].date) + " – " + fmtHol(end.date));
+      holRanges.push({ text: text, name: name });
+      i = j;
+    }
+  }
+  const holidayBlock = holRanges.length
+    ? `<div style="margin-top:12px;padding:10px 12px;background:var(--gray-50,#f7f8fa);border-radius:var(--radius-md);font-size:11px;color:var(--gray-600);line-height:1.8">
+         <strong style="color:var(--gray-700)">Institute holidays (not counted in working days):</strong><br>
+         ${holRanges.map(h => `<span style="display:inline-block;margin-right:4px">📅 <strong>${h.text}</strong> — ${_esc(h.name)};</span>`).join("")}
+       </div>`
     : "";
   const totalAwp = records.reduce((s,r)=>s+r.awpCount,0);
   const totalFine = totalAwp * 500;
@@ -12298,9 +12570,10 @@ function _renderMyAttendance(records, admissionDate, pendingMonths) {
       <span>Indicative total: <strong>₹${totalFine.toLocaleString('en-IN')}</strong></span>
     </div>
     <p style="font-size:11px;color:var(--gray-500);margin-top:10px;line-height:1.5">
-      <strong>Proposed fine is indicative</strong> — calculated as (absent without permission × ₹500/day). It is <em>not</em> an imposed charge; actual fines are levied separately by the Warden. Attendance updates automatically here when the monthly biometric file is uploaded. <em>Absent = leave taken + absent without permission.</em>
+      <em>Absent = leave taken + absent without permission (AWP).</em>
+      <strong>Proposed fine is indicative</strong> — calculated as (AWP × ₹500/day). Attendance updates automatically here when the monthly biometric file is uploaded.
     </p>`;
-  return `${nrBanner}${admNote}${pendingNote}
+  return `${nrBanner}${admNote}${debarNote}${pendingNote}
     <div style="overflow-x:auto">
       <table class="table" style="width:100%;font-size:11px;border-collapse:collapse">
         <thead>
@@ -12316,7 +12589,7 @@ function _renderMyAttendance(records, admissionDate, pendingMonths) {
         <tbody>${rows}</tbody>
       </table>
     </div>
-    ${footer}`;
+    ${footer}${holidayBlock}`;
 }
 
 async function applyLeave() {
