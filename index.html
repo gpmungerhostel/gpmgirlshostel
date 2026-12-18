@@ -3642,7 +3642,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.9';
+const EXPECTED_BACKEND_VERSION = 'v52.10';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -15789,6 +15789,50 @@ async function regenLeavePDF(leaveId, btn) {
 // ═══════════════════════════════════════════════════════════════════════════════
 // REPORT 3 — DEBARMENT REGISTER
 // ═══════════════════════════════════════════════════════════════════════════════
+
+// v52.10 BUG FIX — Reports tab completely broken ("none of the reports load").
+// In v52.8 the report sorters were pointed at _attSortByBranchThenRollFull, but
+// that helper was defined INSIDE the AttComp IIFE (attendance compliance module)
+// and never exported. Every report renderer — occupancy, leave, debar, fines,
+// alumni — called it from OUTSIDE the closure, so each one died with
+// "ReferenceError: _attSortByBranchThenRollFull is not defined" the moment it
+// rendered, after its Load button was clicked. The sort helpers below are pure
+// (regex + array ops, no closure state), so they are now defined at TOP LEVEL
+// for the Reports tab. AttComp keeps its own private copies for the
+// Attendance Compliance report — behaviour there is unchanged.
+const _RPT_BRANCH_ORDER = ['CE','CSE','EE','EC','FTS','ME'];
+function _rptBranchOf(rollFull) {
+  if(!rollFull) return '';
+  const m = String(rollFull).trim().match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+  return m ? m[2].toUpperCase() : '';
+}
+function _rptBranchRank(branch) {
+  const i = _RPT_BRANCH_ORDER.indexOf(String(branch||'').toUpperCase());
+  return i < 0 ? _RPT_BRANCH_ORDER.length : i;   // unknown branches → last
+}
+function _rptRollSerial(rollFull) {
+  const m = String(rollFull||'').trim().match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+  return m ? parseInt(m[1],10) : 0;
+}
+function _rptRollYear(rollFull) {
+  const m = String(rollFull||'').trim().match(/^(\d+)\/([A-Za-z]+)\/(\d{4})$/);
+  return m ? parseInt(m[3],10) : 0;
+}
+// Comparator: branch order → admission year → roll serial → full roll string.
+function _rptSortByBranchThenRoll(a, b) {
+  const ra = _rptBranchRank(_rptBranchOf(a.roll)), rb = _rptBranchRank(_rptBranchOf(b.roll));
+  if(ra !== rb) return ra - rb;
+  const ya = _rptRollYear(a.roll), yb = _rptRollYear(b.roll);
+  if(ya !== yb) return ya - yb;
+  const sa = _rptRollSerial(a.roll), sb = _rptRollSerial(b.roll);
+  if(sa !== sb) return sa - sb;
+  return String(a.roll||'').localeCompare(String(b.roll||''), undefined, {numeric:true});
+}
+// Wrapper for grid rows that carry `rollFull` (canonical field from rowToObj)
+// instead of the Attendance Compliance report's `roll` field.
+function _attSortByBranchThenRollFull(a, b) {
+  return _rptSortByBranchThenRoll({ roll: a.rollFull || '' }, { roll: b.rollFull || '' });
+}
 
 let _rpt3Data = [];
 
