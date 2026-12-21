@@ -231,6 +231,13 @@
 
   /* ── BACK LINK ── */
   .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--gray-600);font-size:13px;cursor:pointer;margin-bottom:20px;background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;transition:var(--transition)}
+  /* v52.11: tap-to-expand ⓘ guide — collapsed by default, works on touch (unlike title-attribute tips) */
+  .ns-guide{margin:-2px 0 14px}
+  .ns-guide summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--navy-mid);font-weight:600;font-size:12px;list-style:none}
+  .ns-guide summary::-webkit-details-marker{display:none}
+  .ns-guide summary::after{content:'▾';font-size:10px;color:var(--gray-400)}
+  .ns-guide[open] summary::after{content:'▴'}
+  .ns-guide-body{margin-top:8px;padding:8px 10px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-md);font-size:12px;color:var(--gray-600);line-height:1.5}
   .back-link:hover{color:var(--navy)}
 
   /* ── TOAST ── */
@@ -269,12 +276,10 @@
 <!-- ═══════════════════ HEADER ═══════════════════ -->
 <header class="site-header">
   <nav class="header-nav" style="margin-left:0">
-    <button class="header-btn active" onclick="showSection('home')">Home</button>
-    <button class="header-btn" onclick="showSection('new-student')">New Student</button>
-    <button class="header-btn" onclick="showSection('continuing')">Student Login</button>
-    <button class="header-btn" onclick="showSection('warden')">Warden</button>
-    <button class="header-btn" onclick="showSection('admin')">Admin Office</button>
-    <button class="header-btn" onclick="showSection('download-letter')" style="color:var(--gold-light)">📥 Provisional Letter</button>
+    <!-- v52.11: task bar trimmed to Home + Provisional Letter — every portal is one tap away on the Home cards.
+         data-section drives the active-highlighter (matched by name, not index) -->
+    <button class="header-btn active" data-section="home" onclick="showSection('home')">Home</button>
+    <button class="header-btn" data-section="download-letter" onclick="showSection('download-letter')" style="color:var(--gold-light)">📥 Provisional Letter</button>
   </nav>
 </header>
 
@@ -374,6 +379,14 @@
   <div id="ns-step-0" class="card">
     <div class="card-title">New Student Admission</div>
     <div class="card-subtitle">Step 1 of 3 — Personal Information</div>
+    <!-- v52.11: per-section guidance ⓘ -->
+    <details class="ns-guide">
+      <summary>ℹ️ Guide</summary>
+      <div class="ns-guide-body">
+        Enter your name and date of birth exactly as on your 10th certificate / admission record — the Warden verifies them against your documents.
+        The photo must be a recent passport-size photo on a plain background (JPEG/PNG, 50–200 KB). Use <strong>📷 Take Photo</strong> for the camera or <strong>📁 Choose Photo</strong> to upload a file.
+      </div>
+    </details>
     <div id="ns-steps-0"></div>
 
     <div class="field">
@@ -429,12 +442,22 @@
       <span></span>
       <button class="btn btn-primary" onclick="nsNext(0)">Next →</button>
     </div>
+    <!-- v52.11: return-to-home at the bottom of the long form (top link is off-screen after scrolling) -->
+    <button class="back-link" onclick="showSection('home')" style="font-size:12px;color:var(--gray-400);margin:10px 0 0;width:100%;justify-content:center">← Back to Home</button>
   </div>
 
   <!-- Step 1: Contact & Address -->
   <div id="ns-step-1" class="card hidden">
     <div class="card-title">Contact & Address</div>
     <div class="card-subtitle">Step 2 of 3</div>
+    <!-- v52.11: per-section guidance ⓘ -->
+    <details class="ns-guide">
+      <summary>ℹ️ Guide</summary>
+      <div class="ns-guide-body">
+        Mobile numbers must be 10 digits (Indian format, no +91 or leading 0). Your <strong>Email ID becomes your Student Portal login</strong> — use one you check regularly.
+        Give a complete postal address for hostel correspondence, and check the Admission Session against your admission letter (it is pre-filled from the current active session).
+      </div>
+    </details>
     <div class="form-row">
       <div class="field">
         <label>Contact Number <span class="req">*</span></label>
@@ -493,12 +516,22 @@
       <button class="btn btn-secondary" onclick="nsGo(0)">← Previous</button>
       <button class="btn btn-primary" onclick="nsNext(1)">Next →</button>
     </div>
+    <!-- v52.11: return-to-home at the bottom of the form -->
+    <button class="back-link" onclick="showSection('home')" style="font-size:12px;color:var(--gray-400);margin:10px 0 0;width:100%;justify-content:center">← Back to Home</button>
   </div>
 
   <!-- Step 2: Signature + Submit (was Step 3) -->
   <div id="ns-step-2" class="card hidden">
     <div class="card-title">Signature & Submit</div>
     <div class="card-subtitle">Step 3 of 3 — Final Step</div>
+    <!-- v52.11: per-section guidance ⓘ -->
+    <details class="ns-guide">
+      <summary>ℹ️ Guide</summary>
+      <div class="ns-guide-body">
+        Upload your signature image (JPEG/PNG, 20–100 KB) — use <strong>📷 Take Photo</strong> to sign on paper and capture it, or <strong>📁 Choose Photo</strong> to upload a saved file.
+        You will see a full preview before final submission — check every detail there. If the Warden rejects the application, you can edit and re-submit from the Provisional Letter page.
+      </div>
+    </details>
     <div class="alert alert-info" style="margin-bottom:16px;font-size:13px">
       <strong>📋 What happens next?</strong><br/>
       Your application will be sent directly to the Warden for review. Once approved, you will receive a
@@ -531,6 +564,8 @@
       <button class="btn btn-secondary" onclick="nsGo(1)">← Previous</button>
       <button class="btn btn-gold" id="ns-submit-btn" onclick="nsSubmit()">Submit Application</button>
     </div>
+    <!-- v52.11: return-to-home at the bottom of the form -->
+    <button class="back-link" onclick="showSection('home')" style="font-size:12px;color:var(--gray-400);margin:10px 0 0;width:100%;justify-content:center">← Back to Home</button>
   </div>
 
   <!-- Preview Panel (shown before final submission) -->
@@ -576,10 +611,16 @@
       <div style="font-size:40px;margin-bottom:6px">📥</div>
       <div class="card-title" style="margin:0">Download Provisional Allotment Letter</div>
       <div style="font-size:13px;color:var(--gray-600);margin-top:5px">
-        Verify your identity with your <strong>Roll Number, Email, and Guardian's Mobile Number</strong>.<br/>
-        <strong>If your letter is issued:</strong> you'll be guided to register on the Student Portal to download it.<br/>
-        <strong>If your application was rejected:</strong> you'll get an option to edit and re-submit.
+        Verify your identity with your <strong>Roll Number, Email, and Guardian's Mobile Number</strong>.
       </div>
+      <!-- v52.11: guidance collapsed into a tap-to-expand ⓘ (the duplicate at the bottom of the form was removed) -->
+      <details class="ns-guide" style="margin-top:8px">
+        <summary>ℹ️ How this works</summary>
+        <div class="ns-guide-body">
+          <strong>If your letter is issued:</strong> you'll be guided to register on the Student Portal to download it.<br/>
+          <strong>If your application was rejected:</strong> you'll see the rejection reason and get an option to edit and re-submit.
+        </div>
+      </details>
     </div>
 
     <!-- Step 1: verify credentials -->
@@ -614,10 +655,7 @@
       <button class="btn btn-primary" style="width:100%" onclick="verifyAndDownload()" id="dl-verify-btn">
         🔍 Verify &amp; Get Letter
       </button>
-      <div style="margin-top:14px;padding:10px 12px;background:var(--gray-50);border-radius:var(--radius-md);font-size:12px;color:var(--gray-600)">
-        <strong>Application rejected?</strong> Enter your Roll Number, Email, and Guardian's Mobile above to see the rejection reason and edit your application.<br/>
-        <strong>Letter already issued?</strong> You'll be asked to register on the Student Portal to download your letter.
-      </div>
+      <!-- v52.11: duplicate guidance box removed — same info now lives only in the ⓘ above -->
     </div>
 
     <!-- Step 2: download result -->
@@ -780,6 +818,9 @@
         <button class="btn btn-primary btn-full" onclick="doResetOld()" id="btn-resetold">Reset Password</button>
         <div id="resetold-result" style="margin-top:10px"></div>
       </div>
+      <!-- v52.11: return-to-home on the shared auth card — visible on all four tabs (login/register/forgot/reset),
+           matching the Warden and Admin login cards -->
+      <button class="back-link" onclick="showSection('home')" style="font-size:12px;color:var(--gray-400);margin-top:14px;margin-bottom:0">← Return to Home</button>
     </div>
   </div>
 
@@ -3642,7 +3683,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.10';
+const EXPECTED_BACKEND_VERSION = 'v52.11';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -3770,9 +3811,10 @@ function _renderSection(name) {
     const el = document.getElementById('sec-'+s);
     if(el) el.classList.toggle('hidden', s !== name);
   });
-  document.querySelectorAll('.header-btn').forEach((b,i) => {
-    const ids = ['home','new-student','continuing','warden','admin','download-letter'];
-    b.classList.toggle('active', ids[i] === name);
+  document.querySelectorAll('.header-btn').forEach((b) => {
+    // v52.11: match by data-section name — the bar no longer lists every section,
+    // so the old index-based match would highlight the wrong button.
+    b.classList.toggle('active', b.dataset.section === name);
   });
   currentSection = name;
 
