@@ -6616,10 +6616,19 @@ function renderOutstandingDues(s) {
   // 2. For new students (provisional OR pending-after-payment) — show all admission fees
   //    as outstanding until each is individually APPROVED (not just pending/submitted).
   //    PARTIAL PAYMENT FIX: if the amount submitted is less than required, show the balance.
-  //    RENEWAL FIX: skip for renewal students (hostelInfo.roomNo is set) — their session
-  //    fee due is already shown by the semesterFee_due marker loop above, and using
-  //    admissionSession here would show a stale/wrong old session due.
-  const isRenewalStudentDues = !!(s.hostelInfo && s.hostelInfo.roomNo);
+  //    RENEWAL FIX: skip for renewal students — their session fee due is already shown by
+  //    the semesterFee_due marker loop above, and using admissionSession here would show
+  //    a stale/wrong old session due.
+  //    v52.12 BUG FIX (hidden payment form): "renewal" now requires an APPROVED
+  //    semesterFee payment, not just a room number. Admin Allotment pre-fills hostelInfo
+  //    (roomNo) on PENDING applicants BEFORE payment (adminAllotAccommodation — "status
+  //    stays pending — warden approves"), and the old room-only check classified those
+  //    students as renewals: the admission fees and the Submit Payment card vanished,
+  //    Admin had nothing to verify, and the Warden's approveStudent was blocked with
+  //    "No verified fee payment found". A true renewal always has an approved
+  //    semesterFee payment from a previous session; a room-prefilled applicant does not.
+  const isRenewalStudentDues = !!(s.hostelInfo && s.hostelInfo.roomNo) &&
+    payments.some(p => p.paymentType === 'semesterFee' && p.status === 'approved');
   if((s.status === 'provisional' || s.status === 'pending') && !isRenewalStudentDues) {
     const semNo = String(s.semesterNo || s.admissionSession || '');
     const alreadyCovered = payments.some(p => p.paymentType === 'semesterFee_due' && String(p.sessionId||p.semester||'') === semNo);
@@ -7020,8 +7029,15 @@ function renderPaymentActions(s) {
   // IMPORTANT: Renewal students (existing residents whose status is 'pending' because
   // initNewSemester was run) must NOT enter this block — their due is already handled
   // by the semesterFee_due marker loop above, and their admissionSession is the OLD
-  // session. A renewal student always has hostelInfo.roomNo set.
-  const isRenewalStudent = !!(s.hostelInfo && s.hostelInfo.roomNo);
+  // session. A renewal student always has hostelInfo.roomNo set AND at least one
+  // APPROVED semesterFee payment from a previous session.
+  // v52.12 BUG FIX (hidden payment form): the old room-only check also matched
+  // room-prefilled PENDING applicants (Admin Allotment sets hostelInfo before payment
+  // via adminAllotAccommodation) — hiding the Submit Payment card entirely for exactly
+  // the students whose payment the Warden is waiting on. Require an approved
+  // semesterFee payment so pre-filled applicants still see the admission fees.
+  const isRenewalStudent = !!(s.hostelInfo && s.hostelInfo.roomNo) &&
+    payments.some(p => p.paymentType === 'semesterFee' && p.status === 'approved');
   const isNewStudentPay = (s.status === 'provisional' || s.status === 'pending') && !isRenewalStudent;
   if(isNewStudentPay) {
     // Semester fee (no semesterFee_due marker needed for new students)
