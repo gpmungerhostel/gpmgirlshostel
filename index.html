@@ -3683,7 +3683,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.11';
+const EXPECTED_BACKEND_VERSION = 'v52.12';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -14853,6 +14853,12 @@ async function admRunNoDuesCheck() {
   for(const item of ['room','bed','chair','table']) {
     const isDamaged = document.querySelector(`input[name="adm-insp-${item}"]:checked`)?.value === 'damaged';
     const note  = document.getElementById('adm-insp-note-'+item)?.value.trim()||'';
+    // v52.12 BUG FIX: same lazy-conversion issue as the student receipt resubmit —
+    // handleFile() only fills uploadedFiles[], so convert before reading the b64 key,
+    // otherwise "Damage photo is required." fires even after a valid upload.
+    if(uploadedFiles['adm-insp-photo-'+item] && !uploadedB64['adm-insp-photo-'+item]) {
+      uploadedB64['adm-insp-photo-'+item] = await fileToBase64(uploadedFiles['adm-insp-photo-'+item]);
+    }
     const photo = uploadedB64['adm-insp-photo-'+item] || null;
     if(isDamaged && !note) {
       toast(`Please describe the ${item} damage before running the check.`,'error');
@@ -15045,6 +15051,15 @@ function closeResubmitModal() {
 async function submitResubmit() {
   const receipt = document.getElementById('resubmit-receipt')?.value.trim();
   let ok = true;
+  // v52.12 BUG FIX: "Receipt image is required." flashed on every resubmit even after a
+  // valid upload via Take Photo or Choose Photo. Both routes end in handleFile(), which
+  // stores the File in uploadedFiles[] only (base64 conversion is lazy by design) — but
+  // this validation read uploadedB64['resubmit-img'], which nothing had ever populated,
+  // so it always failed and the backend call never fired. Convert before validating
+  // (same pattern as the admission flow).
+  if(uploadedFiles['resubmit-img'] && !uploadedB64['resubmit-img']) {
+    uploadedB64['resubmit-img'] = await fileToBase64(uploadedFiles['resubmit-img']);
+  }
   if(!receipt) {
     document.getElementById('err-resubmit-receipt').textContent = 'Receipt number is required.';
     document.getElementById('err-resubmit-receipt').classList.remove('hidden');
