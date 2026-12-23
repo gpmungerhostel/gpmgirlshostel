@@ -1150,17 +1150,17 @@
       <div id="wr-tab-fines" class="hidden">
         <div class="section-heading">Impose Fine</div>
         <div class="field" style="position:relative">
-          <label>Search Student (Roll No. / Name) <span class="req">*</span></label>
-          <input type="text" id="wr-fine-student-search" placeholder="Type roll number or name…"
+          <label>Search Student(s) (Roll No. / Name) <span class="req">*</span></label>
+          <input type="text" id="wr-fine-student-search" placeholder="Type roll number or name… (add one or more)"
                  autocomplete="off"
                  oninput="_wrFineStudentSearch(this.value)"
                  onfocus="_wrFineStudentShow(true)"
                  onblur="_wrFineStudentShow(false)"/>
-          <input type="hidden" id="wr-fine-student"/>
           <div class="err-msg hidden" id="err-wr-fine-student"></div>
           <div id="wr-fine-student-dropdown"
                style="position:absolute;left:0;right:0;top:100%;max-height:240px;overflow-y:auto;background:#fff;border:1px solid var(--gray-200);border-radius:0 0 var(--radius-md) var(--radius-md);box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:50;display:none"></div>
-          <div id="wr-fine-student-pill" style="margin-top:6px;display:none"></div>
+          <div id="wr-fine-student-pill" style="margin-top:6px;display:none;flex-wrap:wrap;gap:6px"></div>
+          <div class="hint">Click a result to add it. Select as many students as you need — the same fine (amount, reason, order details) is imposed on all of them.</div>
         </div>
         <div class="form-row">
           <div class="field">
@@ -1198,6 +1198,11 @@
             <input type="date" id="wr-fine-letter-date"/>
             <div class="hint">Date of the order (shown to student)</div>
           </div>
+        </div>
+        <div class="field" style="margin-bottom:16px">
+          <label>Office Order PDF (optional)</label>
+          <input type="file" id="wr-fine-order-pdf" accept=".pdf,application/pdf"/>
+          <div class="hint">The PDF is uploaded to Drive → GPM Hostel Documents → Hostel_Notices_and_Orders and its link is attached to every fine imposed here (students can open it). Max 5 MB.</div>
         </div>
         <button class="btn btn-danger" onclick="imposeFine()" id="wr-impose-btn">Impose Fine</button>
         <hr class="divider"/>
@@ -2494,7 +2499,12 @@
         <div class="field">
           <label>Attachment Link (optional)</label>
           <input type="url" id="wr-notice-url" placeholder="https://drive.google.com/... (Drive link to PDF/document)"/>
-          <div class="hint">If you have an attached PDF/document, paste its shareable Drive URL here</div>
+          <div class="hint">Paste a shareable Drive URL — or upload the PDF directly below</div>
+        </div>
+        <div class="field">
+          <label>…or Upload Notice / Order PDF (optional)</label>
+          <input type="file" id="wr-notice-pdf" accept=".pdf,application/pdf"/>
+          <div class="hint">The PDF is saved to Drive → GPM Hostel Documents → Hostel_Notices_and_Orders and attached to the notice automatically (an upload replaces a pasted link). Max 5 MB.</div>
         </div>
         <button class="btn btn-primary" onclick="wrAddNotice()" id="wr-add-notice-btn" style="margin-top:6px">📌 Attach Notice</button>
         <div id="wr-add-notice-result" style="margin-top:10px"></div>
@@ -3683,7 +3693,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.12';
+const EXPECTED_BACKEND_VERSION = 'v52.15';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -6737,8 +6747,9 @@ function renderOutstandingDues(s) {
   // 5. Active fines (unpaid or paid but not yet verified)
   fines.forEach((f, i) => {
     if(f.revoked) return;
-    const orderRef = (f.letterNo||f.letterDate)
-      ? ` · Order: ${f.letterNo||''}${f.letterDate?' dt. '+_fmtDispDDMMYYYY(f.letterDate):''}` : '';
+    const orderRef = ((f.letterNo||f.letterDate)
+      ? ` · Order: ${f.letterNo||''}${f.letterDate?' dt. '+_fmtDispDDMMYYYY(f.letterDate):''}` : '')
+      + (f.officeOrderUrl ? ` · <a href="${_esc(f.officeOrderUrl)}" target="_blank" style="color:var(--navy);font-weight:600">📄 Order PDF</a>` : '');
     if(f.paid) {
       if(!f.paymentVerified) {
         items.push({
@@ -6974,11 +6985,13 @@ function renderPaymentHistory(s) {
     const dateStr = paidAt?_fmtDispDDMMYYYY(paidAt):'—';
     const fOrderRef = (entry.f.letterNo||entry.f.letterDate)
       ? `<div style="font-size:11px;color:var(--gray-500);margin-top:2px">Office Order: ${entry.f.letterNo||''}${entry.f.letterDate?' dt. '+_fmtDispDDMMYYYY(entry.f.letterDate):''}</div>` : '';
+    const fOrderPdf = entry.f.officeOrderUrl
+      ? `<div style="font-size:11px;margin-top:2px"><a href="${_esc(entry.f.officeOrderUrl)}" target="_blank" style="color:var(--navy);font-weight:600">📄 Office Order PDF</a></div>` : '';
     return `<tr style="${entry.status==='fine-rejected'?'background:var(--danger-bg)':''}">
       <td style="font-weight:500">
         <div style="margin-bottom:4px">Receipt No. <span style="font-family:monospace">${receipt}</span></div>
         <div style="font-size:12px;color:var(--gray-600)">${entry.label}</div>
-        ${fOrderRef}
+        ${fOrderRef}${fOrderPdf}
       </td>
       <td style="font-weight:700;white-space:nowrap">₹${Number(entry.f.amount||0).toLocaleString('en-IN')}</td>
       <td style="white-space:nowrap">${dateStr}</td>
@@ -9808,19 +9821,22 @@ async function openApprove(rollFull, viewOnly=false) {
     const verifiablePays = payments.filter(p => p.paymentType !== 'semesterFee_due');
 
     // Build a receipt-number → correct image slot map.
-    // Mirrors backend: semester fee slot takes priority (image saved there for consolidated payments).
-    // Uses sessionToSlot() so "Even 2026" → "payment_ses_even_2026".
+    // v52.15: prefer each entry's own per-receipt slot (p.imageKey) — a later
+    // upload can no longer hijack the image of an earlier approved payment.
+    // Legacy entries (no imageKey) fall back to the old slot derivation.
     const receiptSlotMap = {};
     verifiablePays.forEach(p => {
       const key = p.receipt ? String(p.receipt).trim() : '';
       if(!key) return;
       if(!receiptSlotMap[key]) {
-        receiptSlotMap[key] = p.paymentType === 'registrationFee' ? 'regFeeImage'
-                            : p.paymentType === 'cautionMoney'    ? 'cautionFeeImage'
-                            : p.semester ? sessionToSlot(p.semester) : '';
+        receiptSlotMap[key] = p.imageKey
+          ? p.imageKey
+          : p.paymentType === 'registrationFee' ? 'regFeeImage'
+          : p.paymentType === 'cautionMoney'    ? 'cautionFeeImage'
+          : p.semester ? sessionToSlot(p.semester) : '';
       }
-      // Semester fee slot overrides (highest priority — where image is actually saved)
-      if(p.paymentType === 'semesterFee' && p.semester) {
+      // Semester fee slot overrides (legacy entries only — image was saved there)
+      if(p.paymentType === 'semesterFee' && p.semester && !p.imageKey) {
         receiptSlotMap[key] = sessionToSlot(p.semester);
       }
     });
@@ -9834,7 +9850,9 @@ async function openApprove(rollFull, viewOnly=false) {
         if(!typeLabel) return '';
         // Use consolidated-receipt-aware slot with session-safe names
         const receiptKey = p.receipt ? String(p.receipt).trim() : '';
-        const imgSlot = receiptKey && receiptSlotMap[receiptKey]
+        const imgSlot = p.imageKey
+                      ? p.imageKey
+                      : receiptKey && receiptSlotMap[receiptKey]
                       ? receiptSlotMap[receiptKey]
                       : p.paymentType === 'registrationFee' ? 'regFeeImage'
                       : p.paymentType === 'cautionMoney'    ? 'cautionFeeImage'
@@ -10008,7 +10026,7 @@ async function openApprove(rollFull, viewOnly=false) {
     payments
       .filter(p => p.paymentType === 'semesterFee' && p.semester)
       .forEach(p => {
-        const slot = sessionToSlot(p.semester);
+        const slot = p.imageKey || sessionToSlot(p.semester); // v52.15: per-receipt slot wins
         if(!seenSlots.has(slot)) {
           seenSlots.add(slot);
           receiptSlots.push({type: slot, label: semLabel(p.semester)});
@@ -10715,7 +10733,9 @@ async function loadPaymentReceiptImage(rollFull, slotOrSemester, containerId) {
 
   // Normalise slot name — convert legacy/raw forms to canonical session slot
   let slot = String(slotOrSemester||'').trim();
-  if(slot.startsWith('payment_sem_')) {
+  if(slot.startsWith('payment_rcpt_')) {
+    // v52.15: per-receipt slot — exact image for this submission, pass through as-is
+  } else if(slot.startsWith('payment_sem_')) {
     const part = slot.replace('payment_sem_','');
     if(isNaN(Number(part))) slot = sessionToSlot(part); // "payment_sem_Even 2026" → "payment_ses_even_2026"
     // numeric "payment_sem_1" stays as-is (legacy record)
@@ -10728,8 +10748,10 @@ async function loadPaymentReceiptImage(rollFull, slotOrSemester, containerId) {
   const r1 = await callBackend('getOneImage', {rollFull, type: slot});
   b64 = (r1.success && r1.image) ? r1.image : null;
 
-  // Fallback: legacy allotFeeImage slot, or for reg/caution consolidated payments
-  if(!b64) {
+  // Fallback: legacy allotFeeImage slot, or for reg/caution consolidated payments.
+  // v52.15: per-receipt slots (payment_rcpt_*) must NOT fall back — an empty
+  // per-receipt slot means the image genuinely isn't there.
+  if(!b64 && !slot.startsWith('payment_rcpt_')) {
     const fb = await callBackend('getOneImage', {rollFull, type:'allotFeeImage'});
     b64 = (fb.success && fb.image) ? fb.image : null;
   }
@@ -10933,12 +10955,27 @@ function populateFinesList() {
 function _wrFineStudentAll() {
   return wrStudents.filter(s => s.status === 'approved');
 }
+// v52.13: MULTI-select student picker for the IMPOSE FINE form — select one or
+// many students; the same fine is imposed on every selection. The selection
+// lives in window._wrFineSelected (array of rollFull strings), shown as chips.
+window._wrFineSelected = Array.isArray(window._wrFineSelected) ? window._wrFineSelected : [];
+function _wrFineRenderPills() {
+  const pill = document.getElementById('wr-fine-student-pill');
+  if(pill) {
+    pill.innerHTML = window._wrFineSelected.map(rf => {
+      const s = wrStudents.find(x => x.rollFull === rf);
+      const label = s ? (s.name + ' · ' + s.rollFull) : rf;
+      return `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#e8f0fb;color:var(--navy);border-radius:14px;font-size:12px;font-weight:600">✓ ${_esc(label)}<span style="cursor:pointer;color:var(--gray-500)" onclick="_wrFineStudentRemove('${rf.replace(/'/g,"\\'")}')">✕</span></span>`;
+    }).join('');
+    pill.style.display = window._wrFineSelected.length ? 'flex' : 'none';
+  }
+  const btn = document.getElementById('wr-impose-btn');
+  if(btn) btn.textContent = window._wrFineSelected.length > 1
+    ? `Impose Fine on ${window._wrFineSelected.length} Students` : 'Impose Fine';
+}
 function _wrFineStudentSearch(q) {
   const dd = document.getElementById('wr-fine-student-dropdown');
   if(!dd) return;
-  // Clear previous selection when user types
-  document.getElementById('wr-fine-student').value = '';
-  document.getElementById('wr-fine-student-pill').style.display = 'none';
   const query = (q||'').toLowerCase().trim();
   if(!query) { dd.style.display='none'; dd.innerHTML=''; return; }
   const matches = _wrFineStudentAll()
@@ -10949,13 +10986,15 @@ function _wrFineStudentSearch(q) {
     dd.style.display = 'block';
     return;
   }
-  dd.innerHTML = matches.map(s =>
-    `<div onmousedown="_wrFineStudentPick('${s.rollFull.replace(/'/g,"\\'")}')"
+  dd.innerHTML = matches.map(s => {
+    const already = window._wrFineSelected.includes(s.rollFull);
+    return `<div onmousedown="_wrFineStudentPick('${s.rollFull.replace(/'/g,"\\'")}')"
          style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--gray-100);font-size:13px"
          onmouseover="this.style.background='#f0f4f8'"
          onmouseout="this.style.background='#fff'">
-       <strong>${s.name}</strong> <span style="color:var(--gray-600)">(${s.rollFull})</span>
-     </div>`).join('');
+       <strong>${s.name}</strong> <span style="color:var(--gray-600)">(${s.rollFull})</span>${already?' <span style="color:var(--success);font-size:11px;margin-left:6px">✓ added</span>':''}
+     </div>`;
+  }).join('');
   dd.style.display = 'block';
 }
 function _wrFineStudentShow(show) {
@@ -10966,23 +11005,25 @@ function _wrFineStudentShow(show) {
   }, 150);
 }
 function _wrFineStudentPick(rollFull) {
-  document.getElementById('wr-fine-student').value = rollFull;
-  const s = wrStudents.find(x => x.rollFull === rollFull);
-  const pill = document.getElementById('wr-fine-student-pill');
+  if(!window._wrFineSelected.includes(rollFull)) window._wrFineSelected.push(rollFull);
   const search = document.getElementById('wr-fine-student-search');
-  if(s) {
-    search.value = s.name + ' (' + s.rollFull + ')';
-    pill.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#e8f0fb;color:var(--navy);border-radius:14px;font-size:12px;font-weight:600">✓ ${s.name} · ${s.rollFull}<span style="cursor:pointer;color:var(--gray-500)" onclick="_wrFineStudentClear()">✕</span></span>`;
-    pill.style.display = 'block';
-  }
-  document.getElementById('wr-fine-student-dropdown').style.display = 'none';
+  if(search) search.value = '';
+  _wrFineRenderPills();
+  const dd = document.getElementById('wr-fine-student-dropdown');
+  if(dd) { dd.style.display='none'; dd.innerHTML=''; }
   clearErr('wr-fine-student');
 }
+function _wrFineStudentRemove(rollFull) {
+  window._wrFineSelected = window._wrFineSelected.filter(r => r !== rollFull);
+  _wrFineRenderPills();
+}
 function _wrFineStudentClear() {
-  document.getElementById('wr-fine-student').value = '';
-  document.getElementById('wr-fine-student-search').value = '';
-  document.getElementById('wr-fine-student-pill').style.display = 'none';
-  document.getElementById('wr-fine-student-dropdown').style.display = 'none';
+  window._wrFineSelected = [];
+  const search = document.getElementById('wr-fine-student-search');
+  if(search) search.value = '';
+  _wrFineRenderPills();
+  const dd = document.getElementById('wr-fine-student-dropdown');
+  if(dd) { dd.style.display='none'; dd.innerHTML=''; }
 }
 
 // v25.8 Bug 3: searchable student picker for the REVOKE FINE form
@@ -11101,44 +11142,65 @@ function _fmtDispLong(input) {
 
 
 async function imposeFine() {
-  const roll   = document.getElementById('wr-fine-student')?.value;
+  // v52.13: multi-student imposition — window._wrFineSelected holds the roll numbers.
+  const selected = Array.isArray(window._wrFineSelected) ? window._wrFineSelected : [];
   const form   = document.getElementById('wr-fine-form')?.value;
   const amount = document.getElementById('wr-fine-amount')?.value;
   const reason = document.getElementById('wr-fine-reason')?.value.trim();
   const date   = document.getElementById('wr-fine-date')?.value;
   let ok=true;
-  if(!roll)   { showErr('wr-fine-student','Select a student'); document.getElementById('err-wr-fine-student').classList.remove('hidden'); ok=false; } else clearErr('wr-fine-student');
+  if(!selected.length) { showErr('wr-fine-student','Add at least one student'); document.getElementById('err-wr-fine-student').classList.remove('hidden'); ok=false; } else clearErr('wr-fine-student');
   if(!amount || isNaN(amount) || Number(amount)<=0) { showErr('wr-fine-amount','Enter valid amount'); document.getElementById('err-wr-fine-amount').classList.remove('hidden'); ok=false; } else clearErr('wr-fine-amount');
   if(!reason) { showErr('wr-fine-reason','Reason is required'); document.getElementById('err-wr-fine-reason').classList.remove('hidden'); ok=false; } else clearErr('wr-fine-reason');
   if(!ok) return;
 
-  const btn = document.getElementById('wr-impose-btn');
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Imposing…';
+  // v52.13: optional Office Order PDF → uploaded to GPM Hostel Documents/Hostel_Notices_and_Orders
+  let orderPdfBase64='', orderPdfName='', orderPdfMime='';
+  const pdfInput = document.getElementById('wr-fine-order-pdf');
+  const pdfFile  = pdfInput && pdfInput.files && pdfInput.files[0];
+  if(pdfFile) {
+    if(pdfFile.size > 5*1024*1024) {
+      showErr('wr-fine-student','Office Order PDF must be 5 MB or smaller'); document.getElementById('err-wr-fine-student').classList.remove('hidden');
+      return;
+    }
+    orderPdfName   = pdfFile.name;
+    orderPdfMime   = pdfFile.type || 'application/pdf';
+    orderPdfBase64 = await fileToBase64(pdfFile);
+  }
 
-  const s = wrStudents.find(x=>x.rollFull===roll);
+  const btn = document.getElementById('wr-impose-btn');
+  btn.disabled=true; btn.innerHTML=`<span class="spinner"></span> Imposing on ${selected.length} student${selected.length>1?'s':''}…`;
+
   const fineLetterNo   = (document.getElementById('wr-fine-letter-no')?.value||'').trim();
   const fineLetterDate = (document.getElementById('wr-fine-letter-date')?.value||'').trim();
   const r = await callBackend('imposeFine', {
-    rollFull:roll, amount, reason, form, date,
+    rollFulls: selected, amount, reason, form, date,
     letterNo: fineLetterNo, letterDate: fineLetterDate,
-    studentEmail: s?.email||'', wardenEmail:'gpmungerhostel@gmail.com'
+    orderPdfBase64, orderPdfName, orderPdfMime,
+    wardenEmail:'gpmungerhostel@gmail.com'
   });
-  btn.disabled=false; btn.textContent='Impose Fine';
+  btn.disabled=false;
+  _wrFineRenderPills();  // restores the count-aware button label
 
   if(r.success) {
-    toast(`Fine of ₹${amount} imposed on ${s?.name||roll}.`, 'success');
+    toast(r.imposed.length > 1
+      ? `Fine of ₹${amount} imposed on ${r.imposed.length} students.`
+      : `Fine of ₹${amount} imposed on ${r.imposed[0]}.`, 'success');
+    if(r.failed && r.failed.length) toast('Not imposed (not found): ' + r.failed.map(f=>f.rollFull).join(', '), 'error');
     document.getElementById('wr-fine-amount').value='';
     document.getElementById('wr-fine-reason').value='';
     const flnEl=document.getElementById('wr-fine-letter-no'); if(flnEl) flnEl.value='';
     const fldEl=document.getElementById('wr-fine-letter-date'); if(fldEl) fldEl.value='';
-    setVal('wr-fine-student','');
-    // v25.5 Bug 2: Clear searchable input too
+    const opdEl=document.getElementById('wr-fine-order-pdf'); if(opdEl) opdEl.value='';
+    // v25.5 Bug 2 / v52.13: clear multi-selection + searchable input
     _wrFineStudentClear();
-    // FIX: refresh only this student from server, update local cache
-    const sfr = await callBackend('getStudent',{rollFull:roll});
-    if(sfr.success && sfr.student) {
-      const si = wrStudents.findIndex(x=>x.rollFull===roll);
-      if(si>=0) wrStudents[si]=sfr.student;
+    // FIX: refresh every updated student from server, update local cache
+    for(const rf of (r.imposed||[])) {
+      const sfr = await callBackend('getStudent',{rollFull:rf});
+      if(sfr.success && sfr.student) {
+        const si = wrStudents.findIndex(x=>x.rollFull===rf);
+        if(si>=0) wrStudents[si]=sfr.student; else wrStudents.push(sfr.student);
+      }
     }
     renderWardenStats();
     renderFineVerifyList();
@@ -13174,7 +13236,11 @@ async function decideLeave(leaveId, decision, reason, btnEl) {
         ? 'Leave approved! PDF generated.'
         : 'Leave rejected. The student will be notified.',
         'success');
-      await loadWardenLeaves();
+      // v52.14: in-place update — update the local cache and re-render WITHOUT a
+      // server round-trip, so the warden keeps working through the list with no
+      // spinner and no scroll reset. The tab still re-fetches from the server on
+      // next open and via the 90s auto-refresh, so the server stays authoritative.
+      _applyLeaveDecisionLocally(leaveId, decision, reason, r.driveUrl);
     } else {
       toast('Failed: ' + (r.error || 'Unknown error'), 'error');
     }
@@ -13189,6 +13255,32 @@ async function decideLeave(leaveId, decision, reason, btnEl) {
       }
     }
   }
+}
+
+// v52.14: Apply a leave decision to wrLeavesCache and re-render the lists from
+// cache (badges + bulk bar included) — no getAllLeaves refetch.
+function _applyLeaveDecisionLocally(leaveId, decision, reason, driveUrl) {
+  const arr = Array.isArray(wrLeavesCache) ? wrLeavesCache : [];
+  const l = arr.find(x => String(x.leaveId) === String(leaveId));
+  if(l) {
+    l.status = decision;
+    if(decision === 'rejected') l.rejectionReason = reason || '';
+    if(decision === 'approved' && driveUrl) l.driveUrl = driveUrl;
+    l.decidedAt = new Date().toISOString();
+  }
+  // Recompute badges + bulk-approve bar from the updated cache
+  const pendEmer = arr.filter(x=>x.status==='pending' && x.leaveType==='emergency').length;
+  const pendNorm = arr.filter(x=>x.status==='pending' && x.leaveType!=='emergency').length;
+  const badge = document.getElementById('wr-leave-badge');
+  if(badge) { const t = pendEmer + pendNorm; badge.textContent = t; badge.style.display = t ? '' : 'none'; }
+  const emerBadge = document.getElementById('wr-leave-emergency-badge');
+  if(emerBadge) { emerBadge.textContent = pendEmer; emerBadge.style.display = pendEmer ? '' : 'none'; }
+  const bulkBar = document.getElementById('wr-bulk-approve-bar');
+  if(bulkBar) bulkBar.style.display = pendNorm >= 2 ? '' : 'none';
+  const bulkCount = document.getElementById('wr-bulk-pending-count');
+  if(bulkCount) bulkCount.textContent = pendNorm + ' pending request(s) will be approved at once (emergency leaves excluded)';
+  renderWardenStats();
+  wrFilterLeaves();
 }
 
 // ── BULK APPROVE ALL PENDING LEAVES ─────────────────────────────────────────
@@ -13555,6 +13647,7 @@ function admRenderPayList() {
     return Number(p.amount||4500);
   };
   const feeImgSlot = (p) => {
+    if(p.imageKey) return p.imageKey; // v52.15: per-receipt slot wins
     if(p.paymentType==='registrationFee') return 'regFeeImage';
     if(p.paymentType==='cautionMoney')    return 'cautionFeeImage';
     return sessionToSlot(p.semester||'1');  // "Even 2026" → "payment_ses_even_2026"
@@ -13602,7 +13695,10 @@ function admRenderPayList() {
       const indices        = items.map(p=>p._idx);
       const indicesJson    = JSON.stringify(indices);
       const primarySlot    = (() => {
-        // Mirror backend: semester fee slot takes priority for consolidated receipts
+        // v52.15: per-receipt slot of any grouped item wins — exact image for THIS receipt
+        const withKey = items.find(p => p.imageKey);
+        if(withKey) return withKey.imageKey;
+        // Mirror backend legacy behavior: semester fee slot takes priority
         const semItem = items.find(p => p.paymentType === 'semesterFee');
         if(semItem) return sessionToSlot(semItem.semester||'1');
         return feeImgSlot(items[0]);
@@ -13996,7 +14092,7 @@ async function admLoadAdmissionImages(rollFull, containerId, payments) {
     payments
       .filter(p => p.paymentType === 'semesterFee' && p.semester)
       .forEach(p => {
-        const slot = sessionToSlot(p.semester);
+        const slot = p.imageKey || sessionToSlot(p.semester); // v52.15: per-receipt slot wins
         if(!seenSlots.has(slot)) {
           seenSlots.add(slot);
           slots.push({ type: slot, label: semLabel(p.semester) + ' Receipt' });
@@ -14245,7 +14341,6 @@ async function adminUnlockAccount() {
 // ── LEAVE REVIEW (Admin) ──
 async function admRenderLeaves() {
   const pendingEl = document.getElementById('adm-leave-pending');
-  const allEl     = document.getElementById('adm-leave-all');
   if(!pendingEl) return;
   // Refresh leave data
   const lr = await callBackend('getAllLeaves');
@@ -14254,6 +14349,16 @@ async function admRenderLeaves() {
     return;
   }
   admAllLeaves = lr.leaves || [];
+  admRenderLeavesData();
+}
+
+// v52.14: Pure render from admAllLeaves — decisions (Forward to Warden) update
+// the cache in place and re-render with NO server round-trip, so the admin can
+// keep working through the list (same fix as the warden leave tab).
+function admRenderLeavesData() {
+  const pendingEl = document.getElementById('adm-leave-pending');
+  const allEl     = document.getElementById('adm-leave-all');
+  if(!pendingEl) return;
   const pending = admAllLeaves.filter(l=>l.status==='pending');
   const others  = admAllLeaves.filter(l=>l.status!=='pending');
 
@@ -14327,7 +14432,12 @@ async function admForwardLeave(leaveId) {
 
   if(r.success) {
     toast('Leave forwarded to Warden ✓','success');
-    admRenderLeaves();
+    // v52.14: in-place update — stamp the [ADMIN-FWD] note on the cached leave
+    // (same format the backend writes) and re-render without a refetch.
+    const l = Array.isArray(admAllLeaves) ? admAllLeaves.find(x=>String(x.leaveId)===String(leaveId)) : null;
+    if(l && !String(l.rejectionReason||'').startsWith('[ADMIN-FWD]'))
+      l.rejectionReason = '[ADMIN-FWD] ' + new Date().toISOString() + ': ' + trimmedNote;
+    admRenderLeavesData();
   } else {
     toast('Failed: '+(r.error||''),'error');
   }
@@ -14669,6 +14779,7 @@ function admOpenDetail(rollFull) {
         <td style="font-size:13px">
           ${f.reason||'—'}
           ${(f.letterNo||f.letterDate)?`<div style="font-size:11px;color:var(--gray-500)">Order: ${f.letterNo||''}${f.letterDate?' dt. '+_fmtDispDDMMYYYY(f.letterDate):''}</div>`:''}
+          ${f.officeOrderUrl?`<div style="font-size:11px"><a href="${_esc(f.officeOrderUrl)}" target="_blank" style="color:var(--navy);font-weight:600">📄 Office Order PDF</a></div>`:''}
           ${(f.revoked&&(f.revokeLetterNo||f.revokeLetterDate))?`<div style="font-size:11px;color:var(--success)">Revoke Order: ${f.revokeLetterNo||''}${f.revokeLetterDate?' dt. '+_fmtDispDDMMYYYY(f.revokeLetterDate):''}</div>`:''}
         </td>
         <td>₹${f.amount||0}</td>
@@ -15675,12 +15786,28 @@ async function wrAddNotice() {
   if(!title) { if(resEl) resEl.innerHTML = '<div class="alert alert-danger">Notice title is required.</div>'; return; }
   if(!body)  { if(resEl) resEl.innerHTML = '<div class="alert alert-danger">Notice body is required.</div>'; return; }
 
+  // v52.13: optional direct PDF upload — saved to Drive → GPM Hostel Documents →
+  // Hostel_Notices_and_Orders and attached to the notice (upload wins over link).
+  let pdfBase64='', pdfName='', pdfMime='';
+  const pdfInput = document.getElementById('wr-notice-pdf');
+  const pdfFile  = pdfInput && pdfInput.files && pdfInput.files[0];
+  if(pdfFile) {
+    if(pdfFile.size > 5*1024*1024) {
+      if(resEl) resEl.innerHTML = '<div class="alert alert-danger">⚠ PDF must be 5 MB or smaller.</div>';
+      return;
+    }
+    pdfName   = pdfFile.name;
+    pdfMime   = pdfFile.type || 'application/pdf';
+    pdfBase64 = await fileToBase64(pdfFile);
+  }
+
   btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Attaching…';
   try {
     const r = await callBackend('addNotice', {
       title, body,
       dateISO: dateISO || '',
       driveUrl: url || '',
+      pdfBase64, pdfName, pdfMime,
       attachedBy: 'Warden'
     });
     btn.disabled = false; btn.innerHTML = '📌 Attach Notice';
@@ -15689,6 +15816,7 @@ async function wrAddNotice() {
       document.getElementById('wr-notice-title').value = '';
       document.getElementById('wr-notice-body').value = '';
       document.getElementById('wr-notice-url').value = '';
+      if(pdfInput) pdfInput.value = '';
       if(resEl) resEl.innerHTML = '';
       loadWardenNotices();
       loadHomeNotices();  // refresh home panel too
