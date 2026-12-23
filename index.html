@@ -1253,6 +1253,10 @@
         </div>
         <button class="btn btn-success btn-sm" onclick="revokeFine()" id="wr-revoke-btn">Revoke Selected Fine</button>
         <hr class="divider"/>
+        <div class="section-heading">Unpaid Fines — Pending Payment</div>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px">Students who have fines imposed but have <strong>not paid</strong> yet (sorted by outstanding amount). Follow up with these students — their fine receipts can only be verified after they pay.</p>
+        <div id="wr-fine-unpaid-list"><p style="color:var(--gray-400);font-size:13px">Loading…</p></div>
+        <hr class="divider"/>
         <div class="section-heading">Verify Fine Payments</div>
         <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px">Students who have submitted fine payment receipts pending your verification:</p>
         <div id="wr-fine-verify-list"><p style="color:var(--gray-400);font-size:13px">Loading…</p></div>
@@ -3693,7 +3697,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.15';
+const EXPECTED_BACKEND_VERSION = 'v52.16';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -8919,6 +8923,7 @@ async function loadWardenData(forceReload=false) {
     populateFineStuDropdown();
     populateRevokeStuDropdown();
     renderFineVerifyList();
+    renderUnpaidFineList();
     return;
   }
 
@@ -8931,6 +8936,7 @@ async function loadWardenData(forceReload=false) {
     document.getElementById('wr-applications-list').innerHTML = errHtml;
     document.getElementById('wr-students-list').innerHTML    = errHtml;
     document.getElementById('wr-fine-verify-list').innerHTML = errHtml;
+    document.getElementById('wr-fine-unpaid-list').innerHTML = errHtml;
     toast('Failed to load student data: ' + (r.error||''), 'error');
     return;
   }
@@ -8944,8 +8950,9 @@ async function loadWardenData(forceReload=false) {
   renderApplicationsList();
   renderAllStudentsList();
   populateFineStuDropdown();
-  populateRevokeStuDropdown();
-  renderFineVerifyList();
+    populateRevokeStuDropdown();
+    renderFineVerifyList();
+    renderUnpaidFineList();
   // Background fetch of leaves + grievances to populate the stats panel fully on login.
   // Fire-and-forget: doesn't block the UI but updates the stat cards once data arrives.
   Promise.all([
@@ -9381,7 +9388,7 @@ function wrTab(name) {
   else if(name==='leaves') loadWardenLeaves();
   else if(name==='grievances') loadWardenGrievances();
   else if(name==='updreqs') loadWardenUpdReqs();   // v52.9: profile update requests
-  else if(name==='fines') { renderFineVerifyList(); populateFineStuDropdown(); populateRevokeStuDropdown(); }
+  else if(name==='fines') { renderFineVerifyList(); renderUnpaidFineList(); populateFineStuDropdown(); populateRevokeStuDropdown(); }
   else if(name==='nodues') { document.getElementById('nd-result').classList.add('hidden'); }
   else if(name==='letters') renderWardenLetters();
   else if(name==='datesettings') loadDateWindows();
@@ -10792,6 +10799,65 @@ async function loadOneImageSlot(rollFull, type, slotId, label) {
   }
 }
 
+// ── RENDER UNPAID FINE LIST (warden Fines tab) ──────────────────────────────
+// v52.16: Lists every student with fines that are imposed but NOT yet paid
+// (and not revoked), most-outstanding first. Previously the Fines tab only
+// showed paid-but-unverified receipts — there was no at-a-glance list of who
+// still OWES a fine, so the warden had to open each student profile to find out.
+function renderUnpaidFineList() {
+  const list = document.getElementById('wr-fine-unpaid-list');
+  if(!list) return;
+  const debtors = wrStudents
+    .map(s => ({
+      s,
+      unpaid: (Array.isArray(s.fines) ? s.fines : [])
+        .map((f,i)=>({...f, idx:i}))
+        .filter(f => !f.revoked && !f.paid)
+    }))
+    .filter(e => e.unpaid.length > 0)
+    .sort((a,b) =>
+      b.unpaid.reduce((t,f)=>t+Number(f.amount||0),0) -
+      a.unpaid.reduce((t,f)=>t+Number(f.amount||0),0));
+
+  if(!debtors.length) {
+    list.innerHTML = '<div class="alert alert-success">✅ No unpaid fines — every imposed fine has been paid or revoked.</div>';
+    return;
+  }
+  const totalOutstanding = debtors.reduce((t,e)=>t+e.unpaid.reduce((x,f)=>x+Number(f.amount||0),0),0);
+  list.innerHTML =
+    `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+       <div style="font-size:13px;font-weight:600">${debtors.length} student${debtors.length>1?'s':''} with unpaid fine${debtors.length>1?'s':''}</div>
+       <div style="font-size:13px;font-weight:700;color:var(--danger)">Total outstanding: ₹${totalOutstanding.toLocaleString('en-IN')}</div>
+     </div>` +
+    debtors.map(({s, unpaid}) => {
+      const stuTotal = unpaid.reduce((t,f)=>t+Number(f.amount||0),0);
+      const room = (s.hostelInfo && s.hostelInfo.roomNo) ? ' · Room ' + s.hostelInfo.roomNo : '';
+      return `<div style="border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:14px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div class="student-avatar">${_esc((s.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:14px">${_esc(s.name||'')}</div>
+            <div style="font-size:12px;color:var(--gray-600)">${_esc(s.rollFull||'')}${room}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-size:11px;color:var(--gray-500)">Outstanding</div>
+            <div style="font-weight:700;color:var(--danger)">₹${stuTotal.toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+        ${unpaid.map(f => `
+          <div style="background:#fff8e1;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600">₹${Number(f.amount||0).toLocaleString('en-IN')} — ${_esc(f.reason||'')}</div>
+                <div style="font-size:11px;color:var(--gray-600)">${_esc(f.form||'')}${f.date?' · Imposed: '+_fmtDispDDMMYYYY(f.date):''}${(f.letterNo||f.letterDate)?` · Office Order: ${_esc(f.letterNo||'')}${f.letterDate?' dt. '+_fmtDispDDMMYYYY(f.letterDate):''}`:''}</div>
+              </div>
+              <span class="badge badge-pending" style="flex-shrink:0">Not Paid</span>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    }).join('');
+}
+
 // ── RENDER FINE VERIFY LIST (warden Fines tab) ──
 function renderFineVerifyList() {
   const list = document.getElementById('wr-fine-verify-list');
@@ -10880,7 +10946,7 @@ async function verifyFinePayment(rollFull, fineIdx, verifyAction) {
       toast('Fine payment receipt rejected.', 'error');
       const vfr=await callBackend('getStudent',{rollFull});
       if(vfr.success&&vfr.student){const vi=wrStudents.findIndex(x=>x.rollFull===rollFull);if(vi>=0)wrStudents[vi]=vfr.student;}
-      renderFineVerifyList();renderWardenStats();
+      renderFineVerifyList();renderUnpaidFineList();renderWardenStats();
     } else { toast('Failed: '+(r.error||''),'error'); }
     return;
   }
@@ -10889,7 +10955,7 @@ async function verifyFinePayment(rollFull, fineIdx, verifyAction) {
     toast('Fine payment verified!', 'success');
     const vfr2=await callBackend('getStudent',{rollFull});
     if(vfr2.success&&vfr2.student){const vi2=wrStudents.findIndex(x=>x.rollFull===rollFull);if(vi2>=0)wrStudents[vi2]=vfr2.student;}
-    renderFineVerifyList();renderWardenStats();
+    renderFineVerifyList();renderUnpaidFineList();renderWardenStats();
   } else {
     toast('Failed: '+(r.error||''),'error');
   }
@@ -11204,6 +11270,7 @@ async function imposeFine() {
     }
     renderWardenStats();
     renderFineVerifyList();
+    renderUnpaidFineList();
   } else {
     toast('Failed: '+(r.error||''), 'error');
   }
@@ -11252,7 +11319,7 @@ async function revokeFine() {
     // FIX: refresh only this student
     const rvr = await callBackend('getStudent',{rollFull:roll});
     if(rvr.success&&rvr.student){const ri=wrStudents.findIndex(x=>x.rollFull===roll);if(ri>=0)wrStudents[ri]=rvr.student;}
-    renderWardenStats();renderFineVerifyList();
+    renderWardenStats();renderFineVerifyList();renderUnpaidFineList();
   } else {
     toast('Failed: '+(r.error||''), 'error');
   }
