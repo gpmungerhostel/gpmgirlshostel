@@ -1125,7 +1125,7 @@
             <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
             <input id="wr-applications-search" type="text" placeholder="Search by name or roll number…"
               style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
-              oninput="wrFilterApplications()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+              oninput="wrFilterApplications()" data-enter="wrFilterApplications" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
           </div>
           <span id="wr-applications-search-count" style="font-size:12px;color:var(--gray-400)"></span>
         </div>
@@ -1139,7 +1139,7 @@
             <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
             <input id="wr-students-search" type="text" placeholder="Search by name, roll no., or room no.…"
               style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
-              oninput="wrFilterStudents()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+              oninput="wrFilterStudents()" data-enter="wrFilterStudents" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
           </div>
           <span id="wr-students-search-count" style="font-size:12px;color:var(--gray-400)"></span>
         </div>
@@ -1174,7 +1174,7 @@
           </div>
           <div class="field">
             <label>Amount (₹) <span class="req">*</span></label>
-            <input type="number" id="wr-fine-amount" placeholder="Enter amount" min="1"/>
+            <input type="number" id="wr-fine-amount" placeholder="Enter amount" min="1" data-enter="imposeFine"/>
             <div class="err-msg hidden" id="err-wr-fine-amount"></div>
           </div>
         </div>
@@ -1254,7 +1254,7 @@
         <button class="btn btn-success btn-sm" onclick="revokeFine()" id="wr-revoke-btn">Revoke Selected Fine</button>
         <hr class="divider"/>
         <div class="section-heading">Unpaid Fines — Pending Payment</div>
-        <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px">Students who have fines imposed but have <strong>not paid</strong> yet (sorted by outstanding amount). Follow up with these students — their fine receipts can only be verified after they pay.</p>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px">Students who have fines imposed but have <strong>not paid</strong> yet, listed as a register (one row per fine — branch, year, roll no., most recent first). Follow up with these students — their fine receipts can only be verified after they pay.</p>
         <div id="wr-fine-unpaid-list"><p style="color:var(--gray-400);font-size:13px">Loading…</p></div>
         <hr class="divider"/>
         <div class="section-heading">Verify Fine Payments</div>
@@ -1269,7 +1269,7 @@
             <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
             <input id="wr-leaves-search" type="text" placeholder="Search by name or roll number…"
               style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
-              oninput="wrFilterLeaves()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+              oninput="wrFilterLeaves()" data-enter="wrFilterLeaves" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
           </div>
           <span id="wr-leaves-search-count" style="font-size:12px;color:var(--gray-400)"></span>
         </div>
@@ -1370,7 +1370,7 @@
             <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
             <input id="wr-letters-search" type="text" placeholder="Search by name or roll number…"
               style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
-              oninput="renderWardenLetters()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+              oninput="renderWardenLetters()" data-enter="renderWardenLetters" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
           </div>
           <span id="wr-letters-search-count" style="font-size:12px;color:var(--gray-400)"></span>
         </div>
@@ -1819,14 +1819,14 @@
                   <!-- Filter row -->
                   <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
                     <label style="font-size:12px;color:var(--gray-600)">Filter:</label>
-                    <input type="text" id="rpt1-vacancy-filter-hostel" placeholder="Hostel block…" oninput="renderRoomVacancyPanel()" style="font-size:12px;padding:4px 10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);width:140px"/>
+                    <input type="text" id="rpt1-vacancy-filter-hostel" placeholder="Hostel block…" oninput="renderRoomVacancyPanel()" data-enter="renderRoomVacancyPanel" style="font-size:12px;padding:4px 10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);width:140px"/>
                     <select id="rpt1-vacancy-filter-mode" onchange="renderRoomVacancyPanel()" style="font-size:12px;padding:4px 10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm)">
                       <option value="lt3">All rooms with &lt; 3 students</option>
                       <option value="empty">Empty rooms (0 students)</option>
                       <option value="partial">Partially occupied (1–2 students)</option>
                       <option value="all">All rooms (full + partial)</option>
                     </select>
-                    <input type="text" id="rpt1-vacancy-filter-roll" placeholder="Search roll/name…" oninput="renderRoomVacancyPanel()" style="font-size:12px;padding:4px 10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);width:160px"/>
+                    <input type="text" id="rpt1-vacancy-filter-roll" placeholder="Search roll/name…" oninput="renderRoomVacancyPanel()" data-enter="renderRoomVacancyPanel" style="font-size:12px;padding:4px 10px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);width:160px"/>
                     <label style="font-size:12px;color:var(--gray-600);display:flex;align-items:center;gap:4px">
                       <input type="checkbox" id="rpt1-vacancy-include-provisional" checked onchange="renderRoomVacancyPanel()"/>
                       Include provisional students
@@ -1865,11 +1865,11 @@
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
                   <label>Roll No. / Name</label>
-                  <input type="text" id="rpt3-filter-roll" placeholder="Search…" oninput="renderDebarReport()"/>
+                  <input type="text" id="rpt3-filter-roll" placeholder="Search…" oninput="renderDebarReport()" data-enter="renderDebarReport"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Session</label>
-                  <input type="text" id="rpt3-filter-sem" placeholder="e.g. Odd 2026 or Even 2027" oninput="renderDebarReport()"/>
+                  <input type="text" id="rpt3-filter-sem" placeholder="e.g. Odd 2026 or Even 2027" oninput="renderDebarReport()" data-enter="renderDebarReport"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Debar Status</label>
@@ -1937,7 +1937,7 @@
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
                   <label>Roll No. / Name</label>
-                  <input type="text" id="rpt4-filter-roll" placeholder="Search…" oninput="renderFinesReport()"/>
+                  <input type="text" id="rpt4-filter-roll" placeholder="Search…" oninput="renderFinesReport()" data-enter="renderFinesReport"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Fine Category</label>
@@ -2020,11 +2020,11 @@
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
                   <label>Roll No. / Name</label>
-                  <input type="text" id="rpt5-filter-roll" placeholder="Search…" oninput="renderAlumniReport()"/>
+                  <input type="text" id="rpt5-filter-roll" placeholder="Search…" oninput="renderAlumniReport()" data-enter="renderAlumniReport"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Hostel Block</label>
-                  <input type="text" id="rpt5-filter-hostel" placeholder="e.g. Block A" oninput="renderAlumniReport()"/>
+                  <input type="text" id="rpt5-filter-hostel" placeholder="e.g. Block A" oninput="renderAlumniReport()" data-enter="renderAlumniReport"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>No Dues Status</label>
@@ -2307,15 +2307,15 @@
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
                   <label>Session <span class="req">*</span></label>
-                  <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()"/>
+                  <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Hostel Block</label>
-                  <input type="text" id="rpt2-filter-hostel" placeholder="e.g. Block A" oninput="renderLeaveTable()"/>
+                  <input type="text" id="rpt2-filter-hostel" placeholder="e.g. Block A" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Roll No. / Name</label>
-                  <input type="text" id="rpt2-filter-roll" placeholder="Search…" oninput="renderLeaveTable()"/>
+                  <input type="text" id="rpt2-filter-roll" placeholder="Search…" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Leave Status</label>
@@ -2338,7 +2338,7 @@
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Excessive Leave Threshold (days)</label>
-                  <input type="number" id="rpt2-excess-threshold" value="10" min="1" style="width:100%" oninput="renderLeaveTable()"/>
+                  <input type="number" id="rpt2-excess-threshold" value="10" min="1" style="width:100%" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
                   <button class="btn btn-sm btn-secondary" onclick="clearRpt2Filters()" style="width:100%">✕ Clear Filters</button>
@@ -2768,7 +2768,7 @@
             </div>
           </div>
           <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap;margin-top:12px">
-            <input type="text" id="wr-debar-search" placeholder="Search by name or roll number…" oninput="renderDebarList()"
+            <input type="text" id="wr-debar-search" placeholder="Search by name or roll number…" oninput="renderDebarList()" data-enter="renderDebarList"
               style="flex:1;min-width:200px;padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-size:13px"/>
             <select id="wr-debar-filter" onchange="renderDebarList()" style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-size:13px">
               <option value="all">All Records</option>
@@ -3481,15 +3481,15 @@
               <div class="form-row" style="margin-bottom:8px">
                 <div class="field" style="margin-bottom:0">
                   <label>Session <span class="req">*</span></label>
-                  <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()"/>
+                  <input type="text" id="rpt2-filter-session" placeholder="e.g. Odd 2026 (or leave blank for all)" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Hostel Block</label>
-                  <input type="text" id="rpt2-filter-hostel" placeholder="e.g. Block A" oninput="renderLeaveTable()"/>
+                  <input type="text" id="rpt2-filter-hostel" placeholder="e.g. Block A" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Roll No. / Name</label>
-                  <input type="text" id="rpt2-filter-roll" placeholder="Search…" oninput="renderLeaveTable()"/>
+                  <input type="text" id="rpt2-filter-roll" placeholder="Search…" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Leave Status</label>
@@ -3512,7 +3512,7 @@
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label>Excessive Leave Threshold (days)</label>
-                  <input type="number" id="rpt2-excess-threshold" value="10" min="1" style="width:100%" oninput="renderLeaveTable()"/>
+                  <input type="number" id="rpt2-excess-threshold" value="10" min="1" style="width:100%" oninput="renderLeaveTable()" data-enter="renderLeaveTable"/>
                 </div>
                 <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end">
                   <button class="btn btn-sm btn-secondary" onclick="clearRpt2Filters()" style="width:100%">✕ Clear Filters</button>
@@ -3697,7 +3697,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.16';
+const EXPECTED_BACKEND_VERSION = 'v52.18';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -3855,6 +3855,7 @@ function _renderSection(name) {
       if(panel && !panel.classList.contains('hidden')) {
         panel.classList.add('hidden');
         wrCurrentApproveRoll = null;
+        _gpmDropOverlay('wr-approve-panel'); // v52.17: keep back-nav stack in sync
       }
       document.getElementById('wr-stats').classList.remove('hidden');
       document.querySelectorAll('#wr-dashboard > .card').forEach(c => c.classList.remove('hidden'));
@@ -3905,6 +3906,112 @@ window.addEventListener('hashchange', function() {
   const name  = VALID.includes(hash) ? hash : 'home';
   if(name !== currentSection) _renderSection(name);
 });
+
+// ══════════════════════════════════════════════════════════
+// v52.17 — APP-LIKE BACK NAVIGATION (phone back / Backspace / Escape / Enter)
+// ══════════════════════════════════════════════════════════
+// Problem fixed: the phone/browser back button and Backspace used to fall
+// through to the previous SECTION (hiding an open dashboard or detail panel —
+// which looked like "it logged me out") or exit the app entirely, because
+// in-dashboard views (approve panel, detail panel, modals) were not part of
+// the history at all. Standard app behavior implemented here:
+//   • Back closes the topmost overlay (panel/modal) first, staying on the page.
+//   • When no overlay is open, back moves between sections (existing hash nav).
+//   • Backspace mirrors back ONLY outside an input — while typing it deletes
+//     a character and NEVER navigates or logs out.
+//   • Escape closes the topmost overlay (standard modal behavior).
+//   • Enter activates the action of the focused input via data-enter="fn"
+//     (inputs that already have their own Enter handler are left untouched).
+const _gpmOverlays = [];   // stack of {id, close} — open panels/modals
+let _gpmHistoryOk = true;  // false in sandboxes where pushState is blocked
+
+function _gpmPushOverlay(id, closeFn) {
+  if(_gpmOverlays.some(o => o.id === id)) return; // already open — never double-push
+  _gpmOverlays.push({ id, close: closeFn });
+  try { history.pushState({ gpmOverlay: id }, ''); } catch(e) { _gpmHistoryOk = false; }
+}
+
+function _gpmDropOverlay(id) {
+  // Remove a stack entry WITHOUT touching history — used when something else
+  // already hid the overlay (section re-render, logout, …).
+  const i = _gpmOverlays.findIndex(o => o.id === id);
+  return i >= 0 ? _gpmOverlays.splice(i, 1)[0] : null;
+}
+
+function _gpmCloseOverlay(id) {
+  // Close via the overlay's own button: drop the stack entry, unwind the
+  // history entry we pushed on open, then run the original close logic.
+  // Idempotent — safe when the close already happened via back/popstate.
+  const entry = _gpmDropOverlay(id);
+  if(!entry) return;
+  if(_gpmHistoryOk) {
+    try { if(history.state && history.state.gpmOverlay === id) history.back(); } catch(e) {}
+  }
+  try { entry.close(); } catch(e) {}
+}
+
+window.addEventListener('popstate', () => {
+  // Phone/browser back: close the topmost overlay and stay on the page.
+  // With no overlay open, the hashchange listener handles section back.
+  if(_gpmOverlays.length) {
+    const entry = _gpmOverlays.pop();
+    try { entry.close(); } catch(e) {}
+  }
+});
+
+function _gpmBackOrClose() {
+  if(_gpmOverlays.length) {
+    if(_gpmHistoryOk) {
+      try { history.back(); } catch(e) { const en = _gpmOverlays.pop(); try { en.close(); } catch(err) {} }
+    } else {
+      const en = _gpmOverlays.pop();
+      try { en.close(); } catch(e) {}
+    }
+  } else if(location.hash && _gpmHistoryOk) {
+    try { history.back(); } catch(e) {}
+  }
+  // Root entry (no hash, no overlay): do nothing — never force-exit the app.
+}
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && _gpmOverlays.length) {
+    e.preventDefault();
+    _gpmBackOrClose();
+    return;
+  }
+  if(e.key !== 'Backspace') return;
+  const t = e.target;
+  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  if(typing) return; // delete a character — never navigate, never log out
+  if(_gpmOverlays.length || (location.hash && _gpmHistoryOk)) {
+    e.preventDefault();
+    _gpmBackOrClose();
+  }
+});
+
+// Enter submits the action of the focused input (standard form behavior).
+// Textareas keep Enter = newline; buttons keep native activation.
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Enter' || e.shiftKey) return;
+  const t = e.target;
+  if(!t || t.tagName !== 'INPUT' || t.readOnly ||
+     ['button','submit','checkbox','radio','file'].includes(String(t.type))) return;
+  const fn = t.dataset && t.dataset.enter;
+  if(fn && typeof window[fn] === 'function') {
+    e.preventDefault();
+    try { window[fn](); } catch(err) {}
+  }
+});
+
+// Overlay close helpers for dynamically created modals
+function _gpmRemoveImgModal() {
+  const m = document.getElementById('img-modal');
+  if(m) m.remove();
+}
+function _gpmRemoveBulkOverlay() {
+  const m = document.getElementById('bulk-approve-overlay');
+  if(m) m.remove();
+}
 
 // ══════════════════════════════════════════════════════════
 // ══════════════════════════════════════════════════════════
@@ -5908,6 +6015,7 @@ function _invalidateSessionServerSide() {
 function studentLogout() {
   _invalidateSessionServerSide(); // v38.13: delete session row server-side
   sessionStorage.removeItem('gpm_session_token');
+  _gpmOverlays.length = 0; // v52.17: clear back-nav overlay stack
   csStudent=null;
   document.getElementById('cs-auth-gate').classList.remove('hidden');
   document.getElementById('cs-profile').classList.add('hidden');
@@ -8456,6 +8564,7 @@ async function wardenLogin() {
 function wardenLogout() {
   _invalidateSessionServerSide(); // v38.13: delete session row server-side
   sessionStorage.removeItem('gpm_session_token');
+  _gpmOverlays.length = 0; // v52.17: clear back-nav overlay stack
   document.getElementById('wr-dashboard').classList.add('hidden');
   document.getElementById('wr-login').classList.remove('hidden');
   document.getElementById('wr-id').value='';
@@ -9425,6 +9534,8 @@ async function openApprove(rollFull, viewOnly=false) {
   document.getElementById('wr-approve-panel').classList.remove('hidden');
   document.getElementById('wr-approve-panel')._fromStudents = viewOnly;
   document.getElementById('wr-approve-panel')._activeTab = viewOnly ? 'students' : 'applications';
+  // v52.17: register for app-like back navigation (phone back / Backspace / Escape close it)
+  _gpmPushOverlay('wr-approve-panel', wrCloseApprove);
   // Update back button label
   const backBtn = document.getElementById('wr-back-btn');
   if(backBtn) backBtn.textContent = viewOnly ? '← Back to All Students' : '← Back to Applications';
@@ -10074,8 +10185,9 @@ function openImageModal(src, title) {
     modal = document.createElement('div');
     modal.id='img-modal';
     modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px';
-    modal.onclick=()=>modal.remove();
+    modal.onclick=()=>_gpmCloseOverlay('img-modal'); // v52.17: back-nav aware close
     document.body.appendChild(modal);
+    _gpmPushOverlay('img-modal', _gpmRemoveImgModal); // v52.17: back/Escape close it
   }
   modal.innerHTML=`
     <div style="color:#fff;font-size:14px;font-weight:600">${title}</div>
@@ -10111,6 +10223,9 @@ async function updateHostelInfo(rollFull) {
 }
 
 function wrCloseApprove() {
+  // v52.17: drop from the back-nav stack (+ unwind its history entry when the
+  // close came from the panel's own button). No-op when closed via back/popstate.
+  _gpmCloseOverlay('wr-approve-panel');
   const panel = document.getElementById('wr-approve-panel');
   const activeTab = panel._activeTab || 'applications';
   wrCurrentApproveRoll = null;
@@ -10814,48 +10929,149 @@ function renderUnpaidFineList() {
         .map((f,i)=>({...f, idx:i}))
         .filter(f => !f.revoked && !f.paid)
     }))
-    .filter(e => e.unpaid.length > 0)
-    .sort((a,b) =>
-      b.unpaid.reduce((t,f)=>t+Number(f.amount||0),0) -
-      a.unpaid.reduce((t,f)=>t+Number(f.amount||0),0));
+    .filter(e => e.unpaid.length > 0);
 
   if(!debtors.length) {
     list.innerHTML = '<div class="alert alert-success">✅ No unpaid fines — every imposed fine has been paid or revoked.</div>';
     return;
   }
-  const totalOutstanding = debtors.reduce((t,e)=>t+e.unpaid.reduce((x,f)=>x+Number(f.amount||0),0),0);
+
+  // v52.18: render like the Report tab's Student Fines Register — a flat,
+  // scannable table (one row per unpaid fine) instead of stacked per-student
+  // cards, with the same register sort (branch → year → roll, most-recently
+  // imposed first), summary chips, a roll/name filter, and .xlsx / PDF export.
+  // All information the old cards showed is kept: name, roll, room, hostel,
+  // amount, reason, category, imposed date, office order no. + date, status,
+  // plus each student's outstanding total.
+  const rows = [];
+  debtors.forEach(({s, unpaid}) => {
+    const stuTotal = unpaid.reduce((t,f)=>t+Number(f.amount||0),0);
+    unpaid.forEach(f => rows.push({ student: s, fine: f, stuTotal }));
+  });
+  rows.sort((a, b) => {
+    const br = _attSortByBranchThenRollFull(a.student, b.student);
+    if(br !== 0) return br;
+    return new Date(b.fine.imposedAt||0) - new Date(a.fine.imposedAt||0);
+  });
+  window._wrUnpaidFiltered = rows;
+
+  const filterVal = document.getElementById('wr-unpaid-filter-roll')?.value || '';
   list.innerHTML =
-    `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
-       <div style="font-size:13px;font-weight:600">${debtors.length} student${debtors.length>1?'s':''} with unpaid fine${debtors.length>1?'s':''}</div>
-       <div style="font-size:13px;font-weight:700;color:var(--danger)">Total outstanding: ₹${totalOutstanding.toLocaleString('en-IN')}</div>
-     </div>` +
-    debtors.map(({s, unpaid}) => {
-      const stuTotal = unpaid.reduce((t,f)=>t+Number(f.amount||0),0);
-      const room = (s.hostelInfo && s.hostelInfo.roomNo) ? ' · Room ' + s.hostelInfo.roomNo : '';
-      return `<div style="border:1px solid var(--gray-100);border-radius:var(--radius-md);padding:14px;margin-bottom:12px">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <div class="student-avatar">${_esc((s.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
-          <div style="flex:1">
-            <div style="font-weight:600;font-size:14px">${_esc(s.name||'')}</div>
-            <div style="font-size:12px;color:var(--gray-600)">${_esc(s.rollFull||'')}${room}</div>
-          </div>
-          <div style="text-align:right;flex-shrink:0">
-            <div style="font-size:11px;color:var(--gray-500)">Outstanding</div>
-            <div style="font-weight:700;color:var(--danger)">₹${stuTotal.toLocaleString('en-IN')}</div>
-          </div>
-        </div>
-        ${unpaid.map(f => `
-          <div style="background:#fff8e1;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-              <div style="flex:1">
-                <div style="font-size:13px;font-weight:600">₹${Number(f.amount||0).toLocaleString('en-IN')} — ${_esc(f.reason||'')}</div>
-                <div style="font-size:11px;color:var(--gray-600)">${_esc(f.form||'')}${f.date?' · Imposed: '+_fmtDispDDMMYYYY(f.date):''}${(f.letterNo||f.letterDate)?` · Office Order: ${_esc(f.letterNo||'')}${f.letterDate?' dt. '+_fmtDispDDMMYYYY(f.letterDate):''}`:''}</div>
-              </div>
-              <span class="badge badge-pending" style="flex-shrink:0">Not Paid</span>
-            </div>
-          </div>`).join('')}
-      </div>`;
-    }).join('');
+    `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+       <div style="flex:1;min-width:110px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+         <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Students</div>
+         <div id="wr-unpaid-sum-students" style="font-size:20px;font-weight:700;color:var(--navy)">—</div>
+       </div>
+       <div style="flex:1;min-width:110px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+         <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Unpaid Fines</div>
+         <div id="wr-unpaid-sum-fines" style="font-size:20px;font-weight:700;color:var(--warning)">—</div>
+       </div>
+       <div style="flex:1;min-width:110px;background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 14px;text-align:center">
+         <div style="font-size:11px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.3px">Total Outstanding</div>
+         <div id="wr-unpaid-sum-outstanding" style="font-size:20px;font-weight:700;color:var(--danger)">—</div>
+       </div>
+     </div>
+     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+       <div class="field" style="margin-bottom:0;flex:1;min-width:200px;max-width:320px">
+         <label>Roll No. / Name</label>
+         <input type="text" id="wr-unpaid-filter-roll" placeholder="Search…" oninput="renderUnpaidFineTable()" data-enter="renderUnpaidFineTable" value="${_esc(filterVal)}"/>
+       </div>
+       <button class="btn btn-sm" style="background:#7a4000;color:#fff;border-color:#7a4000;font-weight:600" onclick="generateUnpaidFinesExport('xlsx')">⬇ Download .xlsx</button>
+       <button class="btn btn-sm btn-secondary" onclick="generateUnpaidFinesExport('pdf')">🖨 Print / PDF</button>
+     </div>
+     <div id="wr-fine-unpaid-table-wrap" style="overflow-x:auto"></div>`;
+  renderUnpaidFineTable();
+}
+
+// v52.18: renders the unpaid-fines register table into its wrap (the filter
+// input re-renders only this, so the toolbar/chips don't flicker).
+function renderUnpaidFineTable() {
+  const wrap = document.getElementById('wr-fine-unpaid-table-wrap');
+  if(!wrap) return;
+  const rowsAll = window._wrUnpaidFiltered || [];
+  const rollF = (document.getElementById('wr-unpaid-filter-roll')?.value||'').toLowerCase();
+  const rows = rollF
+    ? rowsAll.filter(r =>
+        (r.student.rollFull||'').toLowerCase().includes(rollF) ||
+        (r.student.name||'').toLowerCase().includes(rollF))
+    : rowsAll;
+
+  const students = new Set(rows.map(r => r.student.rollFull||r.student.name)).size;
+  const total = rows.reduce((t,r)=>t+Number(r.fine.amount||0),0);
+  const setChip = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  setChip('wr-unpaid-sum-students', students);
+  setChip('wr-unpaid-sum-fines', rows.length);
+  setChip('wr-unpaid-sum-outstanding', '₹' + total.toLocaleString('en-IN'));
+
+  if(!rows.length) {
+    wrap.innerHTML = '<div style="padding:24px;text-align:center;color:var(--gray-400);font-size:13px">No unpaid fines match the current filter.</div>';
+    return;
+  }
+
+  const COLS = ['#','Roll No.','Student Name','Hostel','Room','Category','Reason',
+                'Amount (₹)','Imposed On','Office Order No.','Order Date',
+                'Student Outstanding (₹)','Status'];
+  let html = `<table class="data-table" style="min-width:1250px">
+    <thead><tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+
+  rows.forEach(({student: s, fine: f, stuTotal}, idx) => {
+    const hi = s.hostelInfo||{};
+    const imposedDate = f.imposedAt ? _fmtDispDDMMYYYY(f.imposedAt) : (f.date ? _fmtDispDDMMYYYY(f.date) : '—');
+    const orderDate   = f.letterDate ? _fmtDispDDMMYYYY(f.letterDate) : '—';
+    html += `<tr style="background:#fff5f5">
+      <td style="color:var(--gray-400);font-size:12px">${idx+1}</td>
+      <td style="font-weight:600;color:var(--navy)">${_esc(s.rollFull||'')}</td>
+      <td>${_esc(s.name||'')}</td>
+      <td>${_esc(hi.hostel||'—')}</td>
+      <td>${_esc(hi.roomNo||'—')}</td>
+      <td style="font-size:12px">${_esc(f.form||'—')}</td>
+      <td style="font-size:12px;max-width:160px">${_esc(f.reason||'—')}</td>
+      <td style="font-weight:700;color:var(--danger)">₹${Number(f.amount||0).toLocaleString('en-IN')}</td>
+      <td style="font-size:12px">${imposedDate}</td>
+      <td style="font-size:12px">${_esc(f.letterNo||'—')}</td>
+      <td style="font-size:12px">${orderDate}</td>
+      <td style="font-weight:700;color:var(--danger)">₹${Number(stuTotal||0).toLocaleString('en-IN')}</td>
+      <td><span class="badge badge-pending">Not Paid</span></td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+// v52.18: export the unpaid-fines register — same two routes as the Report
+// tab's fines register (Print/PDF via _printReport, .xlsx via SheetJS).
+function generateUnpaidFinesExport(format) {
+  const rows = window._wrUnpaidFiltered;
+  if(!rows || !rows.length) { toast('No unpaid fines to export.', 'error'); return; }
+  const genDate = new Date().toLocaleDateString('en-IN');
+
+  if(format === 'pdf') {
+    _printReport('wr-fine-unpaid-table-wrap', 'Unpaid Fines — Pending Payment', 'All Sessions', _rptInstituteName(), genDate);
+    return;
+  }
+
+  const headers = ['S.No','Roll No.','Student Name','Hostel','Room','Category','Reason',
+                   'Amount (₹)','Imposed On','Office Order No.','Order Date',
+                   'Student Outstanding (₹)','Status'];
+  const data = rows.map(({student: s, fine: f, stuTotal}, i) => {
+    const hi = s.hostelInfo||{};
+    return [
+      i+1, s.rollFull||'', s.name||'', hi.hostel||'', hi.roomNo||'',
+      f.form||'', f.reason||'', Number(f.amount||0),
+      f.imposedAt ? _fmtDispDDMMYYYY(f.imposedAt) : (f.date ? _fmtDispDDMMYYYY(f.date) : ''),
+      f.letterNo||'',
+      f.letterDate ? _fmtDispDDMMYYYY(f.letterDate) : '',
+      Number(stuTotal||0),
+      'Not Paid'
+    ];
+  });
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+  ws['!cols'] = headers.map((_,i) => ({wch:[6,14,22,10,8,18,22,12,14,18,14,20,10][i]||14}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Unpaid Fines');
+  XLSX.writeFile(wb, `Unpaid_Fines_${todayYMD()}.xlsx`);
+  toast('Unpaid fines list downloaded.', 'success');
 }
 
 // ── RENDER FINE VERIFY LIST (warden Fines tab) ──
@@ -12671,30 +12887,13 @@ function _renderMyAttendance(records, admissionDate, pendingMonths, debar, holid
          🚫 <strong>You are debarred w.e.f. ${fmtAdm(debar.date)}.</strong> Attendance is counted only up to the debar date — days after it are excluded from absence.
        </div>`
     : "";
-  // v52.7: empty case — may still have pending months to surface.
-  if(!records.length) {
-    const msg = (pendingMonths && pendingMonths.length)
-      ? `No attendance to show yet. Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded for that month.`
-      : "No attendance data available yet. Your monthly attendance appears here after the warden uploads the complete biometric attendance file for that month.";
-    return `${debarNote}<p style="color:var(--gray-400);font-size:13px">${msg}</p>`;
-  }
-  const nrMonths = records.filter(r => r.nr);
-  const nrBanner = nrMonths.length
-    ? `<div class="alert" style="background:#fff4e5;border-left:3px solid #f59e0b;border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;font-size:12px;color:#92400e">
-         ⚠ <strong>Register yourself for Biometric Attendance at earliest.</strong>
-         Month${nrMonths.length>1?'s':''} marked ⚠ (${nrMonths.map(r=>monthLabel(r.month)).join(", ")}) have no biometric punches recorded — every working day is counted as absent without permission until your biometric is registered.
-       </div>`
-    : "";
-  const admNote = admissionDate
-    ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance counted from your first allotment letter date: <strong>${fmtAdm(admissionDate)}</strong>. Days before that are excluded from absence.</p>`
-    : "";
-  const pendingNote = (pendingMonths && pendingMonths.length)
-    ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded.</p>`
-    : "";
-  // v52.8: institute holidays covering the shown months, collapsed into named
-  // ranges ("02 Oct 2026 – 04 Oct 2026 — Dussehra"; single dates render without
-  // a range). Holidays are excluded from working days, so listing them shows
-  // the student why those dates are not counted as absence.
+  // v52.8/v52.18: institute holidays — collapsed into named ranges ("02 Oct
+  // 2026 – 04 Oct 2026 — Dussehra"; single dates render without a range), for
+  // the fixed window the backend now returns: 4 months behind the current
+  // month through 2 months ahead, independent of the shown attendance months.
+  // Holidays are excluded from working days, so listing them shows the student
+  // why those dates are not counted as absence. Computed BEFORE the
+  // empty-state return so the list is visible even with no attendance yet.
   const HOL_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const fmtHol = iso => {
     const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -12730,6 +12929,28 @@ function _renderMyAttendance(records, admissionDate, pendingMonths, debar, holid
          ${holRanges.map(h => `<span style="display:inline-block;margin-right:4px">📅 <strong>${h.text}</strong> — ${_esc(h.name)};</span>`).join("")}
        </div>`
     : "";
+  // v52.7: empty case — may still have pending months to surface.
+  if(!records.length) {
+    const msg = (pendingMonths && pendingMonths.length)
+      ? `No attendance to show yet. Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded for that month.`
+      : "No attendance data available yet. Your monthly attendance appears here after the warden uploads the complete biometric attendance file for that month.";
+    return `${debarNote}<p style="color:var(--gray-400);font-size:13px">${msg}</p>${holidayBlock}`;
+  }
+  const nrMonths = records.filter(r => r.nr);
+  const nrBanner = nrMonths.length
+    ? `<div class="alert" style="background:#fff4e5;border-left:3px solid #f59e0b;border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px;font-size:12px;color:#92400e">
+         ⚠ <strong>Register yourself for Biometric Attendance at earliest.</strong>
+         Month${nrMonths.length>1?'s':''} marked ⚠ (${nrMonths.map(r=>monthLabel(r.month)).join(", ")}) have no biometric punches recorded — every working day is counted as absent without permission until your biometric is registered.
+       </div>`
+    : "";
+  const admNote = admissionDate
+    ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance counted from your first allotment letter date: <strong>${fmtAdm(admissionDate)}</strong>. Days before that are excluded from absence.</p>`
+    : "";
+  const pendingNote = (pendingMonths && pendingMonths.length)
+    ? `<p style="font-size:11px;color:var(--gray-500);margin:0 0 12px">Attendance for <strong>${pendingMonths.map(p=>monthLabel(p.month)).join(", ")}</strong> will appear here once the complete monthly biometric file is uploaded.</p>`
+    : "";
+  // v52.18: holiday list computation moved above the empty-state return — the
+  // fixed-window list (4 months behind → 2 months ahead) is visible always.
   const totalAwp = records.reduce((s,r)=>s+r.awpCount,0);
   const totalFine = totalAwp * 500;
   // v52.7: compact, centered table. No min-width (was 760px → forced horizontal
@@ -13370,7 +13591,7 @@ async function openBulkApproveModal() {
     <div style="background:#fff;border-radius:12px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.18)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <h3 style="margin:0;font-size:17px;color:#0f2744">⚡ Bulk Approve Leaves</h3>
-        <button onclick="document.getElementById('bulk-approve-overlay').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#888">✕</button>
+        <button onclick="_gpmCloseOverlay('bulk-approve-overlay')" style="background:none;border:none;font-size:20px;cursor:pointer;color:#888">✕</button>
       </div>
       <div style="background:#fff8e1;border:1px solid #f5c942;border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#6b4c00">
         ⚠️ This will <strong>approve all ${pending.length} pending leave request(s)</strong> at once and generate a PDF for each. This cannot be undone.
@@ -13388,11 +13609,12 @@ async function openBulkApproveModal() {
       </div>
       <div id="bulk-approve-err" style="color:#c0392b;font-size:12px;margin-bottom:8px;display:none"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button onclick="document.getElementById('bulk-approve-overlay').remove()" class="btn btn-secondary btn-sm">Cancel</button>
+        <button onclick="_gpmCloseOverlay('bulk-approve-overlay')" class="btn btn-secondary btn-sm">Cancel</button>
         <button id="bulk-approve-confirm-btn" onclick="runBulkApproveLeaves()" class="btn btn-success btn-sm">✓ Approve All ${pending.length} Now</button>
       </div>
     </div>`;
   document.body.appendChild(overlay);
+  _gpmPushOverlay('bulk-approve-overlay', _gpmRemoveBulkOverlay); // v52.17: back/Escape close it
   setTimeout(() => { const inp = document.getElementById('bulk-key-input'); if(inp) inp.focus(); }, 80);
 }
 
@@ -13436,8 +13658,8 @@ async function runBulkApproveLeaves() {
   }
 
   // v38.9: Step 2 — Key is valid. Close the modal immediately.
-  const overlay = document.getElementById('bulk-approve-overlay');
-  if (overlay) overlay.remove();
+  // v52.17: route through the back-nav stack so its history entry is unwound too.
+  _gpmCloseOverlay('bulk-approve-overlay');
 
   const pendingCount = (typeof v.pendingCount === 'number') ? v.pendingCount : 0;
   const countTxt = pendingCount > 0
@@ -13562,6 +13784,7 @@ async function adminLogin() {
 function adminLogout() {
   _invalidateSessionServerSide(); // v38.13: delete session row server-side
   sessionStorage.removeItem('gpm_session_token');
+  _gpmOverlays.length = 0; // v52.17: clear back-nav overlay stack
   document.getElementById('adm-dashboard').classList.add('hidden');
   document.getElementById('adm-detail-panel').classList.add('hidden');
   document.getElementById('adm-login').classList.remove('hidden');
@@ -14654,7 +14877,7 @@ function admRenderAllStudents() {
         <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray-400);font-size:14px;pointer-events:none">🔍</span>
         <input id="adm-allot-search" type="text" placeholder="Search by name, roll no., or room no.…"
           style="width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:var(--transition)"
-          oninput="admFilterAllStudents()" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+          oninput="admFilterAllStudents()" data-enter="admFilterAllStudents" onfocus="this.style.borderColor='var(--navy-mid)'" onblur="this.style.borderColor='var(--gray-200)'"/>
       </div>
       <span id="adm-allot-search-count" style="font-size:12px;color:var(--gray-400)"></span>
     </div>
@@ -14774,6 +14997,8 @@ function admOpenDetail(rollFull) {
   // Hide dashboard, show detail panel
   document.getElementById('adm-dashboard').classList.add('hidden');
   document.getElementById('adm-detail-panel').classList.remove('hidden');
+  // v52.17: register for app-like back navigation
+  _gpmPushOverlay('adm-detail-panel', admCloseDetail);
 
   document.getElementById('adm-detail-title').textContent =
     'Student Details: ' + s.name + ' (' + s.rollFull + ')';
@@ -14913,6 +15138,9 @@ async function admDetailSaveAllotment() {
 }
 
 function admCloseDetail() {
+  // v52.17: drop from the back-nav stack (+ unwind its history entry when the
+  // close came from the panel's own button). No-op when closed via back/popstate.
+  _gpmCloseOverlay('adm-detail-panel');
   document.getElementById('adm-detail-panel').classList.add('hidden');
   document.getElementById('adm-dashboard').classList.remove('hidden');
   // Re-render allotment tab so table is fresh
@@ -15233,9 +15461,13 @@ function openResubmitModal(paymentIndex) {
   const modal = document.getElementById('resubmit-modal');
   modal.classList.remove('hidden');
   modal.style.display = 'flex';
+  _gpmPushOverlay('resubmit-modal', closeResubmitModal); // v52.17: back/Escape close it
 }
 
 function closeResubmitModal() {
+  // v52.17: drop from the back-nav stack (+ unwind its history entry when the
+  // close came from the modal's own button). No-op when closed via back/popstate.
+  _gpmCloseOverlay('resubmit-modal');
   const modal = document.getElementById('resubmit-modal');
   modal.classList.add('hidden');
   modal.style.display = 'none';
@@ -15313,13 +15545,9 @@ async function submitResubmit() {
 }
 
 
-// Close on Escape key (for resubmit-modal only — reason-modal was removed)
-document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape') {
-    const rsm = document.getElementById('resubmit-modal');
-    if(rsm && !rsm.classList.contains('hidden')) closeResubmitModal();
-  }
-});
+// v52.17: Escape handling moved to the back-nav module (see _gpmBackOrClose) —
+// Escape now closes the TOPMOST open overlay (resubmit-modal included) via the
+// overlay stack + history, matching standard platform behavior.
 
 // ══════════════════════════════════════════════════════════
 // DOWNLOAD PROVISIONAL LETTER PAGE
