@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="Cache-Control" content="no-store"/>
 <title>GPM Hostel Management System</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <!-- v37.3: html2pdf.js for the WARDEN-ONLY client-side PDF regeneration button.
@@ -2430,6 +2431,15 @@
                 <textarea id="wr-emerg-reason" rows="2" placeholder="e.g. Family emergency — serious illness of parent"
                   style="width:100%;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical"></textarea>
               </div>
+              <!-- v52.21: Address During Leave — defaults to the student's home
+                   address (prefilled on selection) and is printed on the
+                   HOSTEL LEAVE APPLICATION (APPROVED) letter. -->
+              <div class="field" style="margin-bottom:10px">
+                <label>Address During Leave <span class="req">*</span></label>
+                <textarea id="wr-emerg-address" rows="2" placeholder="Address where the student will stay during the leave"
+                  style="width:100%;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical"></textarea>
+                <div style="font-size:10px;color:var(--gray-500);margin-top:4px">Auto-filled with the student's home address — edit it if they will stay elsewhere.</div>
+              </div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <button class="btn btn-primary btn-sm" id="wr-emerg-submit-btn" onclick="_emergSubmit('wr','wardenAddEmergencyLeave')" style="background:#c0392b;border-color:#c0392b">🚨 Add Emergency Leave</button>
                 <span id="wr-emerg-status" style="font-size:12px"></span>
@@ -3602,6 +3612,15 @@
                 <textarea id="adm-emerg-reason" rows="2" placeholder="e.g. Family emergency — serious illness of parent"
                   style="width:100%;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical"></textarea>
               </div>
+              <!-- v52.21: Address During Leave — defaults to the student's home
+                   address (prefilled on selection) and is printed on the
+                   HOSTEL LEAVE APPLICATION (APPROVED) letter once approved. -->
+              <div class="field" style="margin-bottom:10px">
+                <label>Address During Leave <span class="req">*</span></label>
+                <textarea id="adm-emerg-address" rows="2" placeholder="Address where the student will stay during the leave"
+                  style="width:100%;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius-md);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical"></textarea>
+                <div style="font-size:10px;color:var(--gray-500);margin-top:4px">Auto-filled with the student's home address — edit it if they will stay elsewhere.</div>
+              </div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <button class="btn btn-primary btn-sm" id="adm-emerg-submit-btn" onclick="_emergSubmit('adm','adminAddEmergencyLeave')" style="background:#c0392b;border-color:#c0392b">🚨 Submit for Warden Approval</button>
                 <span id="adm-emerg-status" style="font-size:12px"></span>
@@ -3696,7 +3715,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.20';
+const EXPECTED_BACKEND_VERSION = 'v52.22';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -4491,7 +4510,7 @@ async function callBackend(action, data={}) {
       // Skip retry for write operations that could have side effects (the SKIP_DEDUP
       // list above) — those need explicit idempotency checks at the server, which
       // submitConsolidatedPayment already has (v37.0).
-      const NO_RETRY = ['submitConsolidatedPayment', 'payFine', 'newStudent', 'updateRejectedAdmission', 'uploadGeneratedPdf', 'uploadDatFilesToDrive', 'saveBiometricAttendance', 'uploadBiometricFiles', 'generateAttendanceComplianceReportFromDrive', 'downloadBiometricRawDataAsCSV', 'reindexBiometricIndex', 'rebuildAttendanceMatrix'];
+      const NO_RETRY = ['submitConsolidatedPayment', 'payFine', 'newStudent', 'updateRejectedAdmission', 'uploadGeneratedPdf', 'uploadDatFilesToDrive', 'saveBiometricAttendance', 'uploadBiometricFiles', 'generateAttendanceComplianceReportFromDrive', 'downloadBiometricRawDataAsCSV', 'reindexBiometricIndex', 'rebuildAttendanceMatrix', 'wardenAddEmergencyLeave', 'adminAddEmergencyLeave'];
       const canRetry = !NO_RETRY.includes(action);
       const MAX_RETRIES = canRetry ? 3 : 0;
       const BASE_DELAY = 800; // ms — first retry waits 800ms, then 1600, then 3200
@@ -4504,7 +4523,7 @@ async function callBackend(action, data={}) {
         // they genuinely can be slow. The previous 30s-for-everything + 3 retries
         // meant a stuck login could hang for ~2 minutes before finally giving up —
         // the warden saw "Verifying…" forever.
-        const isWrite = ['newStudent','updateStudent','updateRejectedAdmission','submitConsolidatedPayment','payFine','approvePayment','approvePaymentBatch','rejectPayment','rejectPaymentBatch','verifyFinePayment','provisionalApprove','approveStudent','issueNoDues','decideLeave','applyLeave','bulkApproveLeaves','wardenEditStudent','wardenDeleteStudent','issueAllotmentLetter','reissueAllotmentLetter','regenProvisionalLetter','initNewSemester','imposeFine','revokeFine','updateHostelInfo','saveNoDuesPreCheck','saveImage','submitGrievance','replyGrievance','addNotice','deleteNotice','sendMessageToStudent','deleteMessage','debarStudent','undebarStudent','issueFeeDemandNotices','issueFeeDemandNoticeForStudent','wardenRequestRecheck','adminSaveIntake','adminAllotAccommodation','markCautionRefunded','uploadGeneratedPdf','recalcLateFines','uploadDatFilesToDrive','saveBiometricAttendance','uploadBiometricFiles','downloadBiometricRawDataAsCSV'].includes(action);
+        const isWrite = ['newStudent','updateStudent','updateRejectedAdmission','submitConsolidatedPayment','payFine','approvePayment','approvePaymentBatch','rejectPayment','rejectPaymentBatch','verifyFinePayment','provisionalApprove','approveStudent','issueNoDues','decideLeave','applyLeave','bulkApproveLeaves','wardenEditStudent','wardenDeleteStudent','issueAllotmentLetter','reissueAllotmentLetter','regenProvisionalLetter','initNewSemester','imposeFine','revokeFine','updateHostelInfo','saveNoDuesPreCheck','saveImage','submitGrievance','replyGrievance','addNotice','deleteNotice','sendMessageToStudent','deleteMessage','debarStudent','undebarStudent','issueFeeDemandNotices','issueFeeDemandNoticeForStudent','wardenRequestRecheck','adminSaveIntake','adminAllotAccommodation','markCautionRefunded','uploadGeneratedPdf','recalcLateFines','uploadDatFilesToDrive','saveBiometricAttendance','uploadBiometricFiles','downloadBiometricRawDataAsCSV','wardenAddEmergencyLeave','adminAddEmergencyLeave'].includes(action);
         // v38.9: KNOWN-LONG operations — these generate PDFs for many students,
         // recompute fines across the whole sheet, or re-share hundreds of Drive
         // files. They routinely take 1-5 minutes. The previous 45s write timeout
@@ -4515,6 +4534,9 @@ async function callBackend(action, data={}) {
         // so callers can refresh their list instead of flashing a scary error.
         const KNOWN_LONG = new Set([
           'bulkApproveLeaves',          // PDF per pending leave — 1-3+ min
+          'decideLeave',                 // v52.22: single-leave approval = PDF + Drive share + push (45s write cap can flash timeout)
+          'wardenAddEmergencyLeave',     // v52.22: auto-approve = PDF + Drive share + push — was stuck on the 12s READ timeout
+          'adminAddEmergencyLeave',      // v52.22: sheet write; long ceiling so a slow network never flashes timeout
           'initNewSemester',            // rolls over every student + HDN PDFs
           'issueFeeDemandNotices',      // HDN PDF for every student with a due
           'recalcLateFines',             // recomputes fines across all students
@@ -4531,6 +4553,16 @@ async function callBackend(action, data={}) {
           'reindexBiometricIndex',          // v52.3: scans Drive folder + parses un-indexed .dat files
           'rebuildAttendanceMatrix'         // v52.7: re-parses every .dat file + compliance per month (1-5 min)
         ]);
+        // v52.22: per-action message for the soft "still processing" timeout
+        // result — the Apps Script execution keeps running after the client
+        // aborts, and for these actions the decisive work (sheet row, status
+        // flip) is committed BEFORE PDF/push generation, so the message can
+        // state what definitively happened instead of a scary timeout error.
+        const SOFT_TIMEOUT_MSGS = {
+          wardenAddEmergencyLeave: 'Emergency leave saved and approved ✓ — the approval letter is still being generated. Check the Leave Requests tab in a moment.',
+          adminAddEmergencyLeave: 'Emergency leave saved ✓ — it is awaiting warden approval. Check the Leave Requests tab in a moment.',
+          decideLeave: 'Your decision was saved ✓ — the letter/notifications are still processing. Refresh the list in a moment.'
+        };
         const isKnownLong = KNOWN_LONG.has(action);
         const timeoutMs = isKnownLong ? 300000 : (isWrite ? 45000 : 12000);
         const controller = new AbortController();
@@ -4615,7 +4647,7 @@ async function callBackend(action, data={}) {
               return {
                 success: true,
                 stillProcessing: true,
-                message: 'The operation is still running in the background. Please wait a moment and refresh to see the updated list.'
+                message: SOFT_TIMEOUT_MSGS[action] || 'The operation is still running in the background. Please wait a moment and refresh to see the updated list.'
               };
             }
             // Timeout — fail immediately, no retry
@@ -4814,12 +4846,14 @@ async function handleFile(key, minKB, maxKB) {
   // undecodable file (HEIC etc.) skips the editor and flows through unchanged.
   let file = rawFile;
   let origKB = rawFile.size / 1024;
+  let editedPhoto = false;   // v52.21: editor produced the staged image
   try {
-    const edited = await openPhotoEditor(rawFile, { key: key, label: _PE_LABELS[key] || 'Photo' });
+    const edited = await openPhotoEditor(rawFile, { key: key, label: _PE_LABELS[key] || 'Photo', minKB: minKB, maxKB: maxKB });
     if(edited === null) { input.value = ''; return; }
     if(edited !== rawFile) {
       file = edited;
       origKB = edited.size / 1024;
+      editedPhoto = true;
     }
   } catch(e) { /* editor unavailable — keep the raw file */ }
 
@@ -4903,9 +4937,13 @@ async function handleFile(key, minKB, maxKB) {
   if(fname) fname.textContent = file.name;
   // v42.0: show original→compressed size so the user understands why their big
   // camera photo was accepted.
-  if(fsize) fsize.textContent = compressed
-    ? (origKB.toFixed(0)+' KB → '+kb.toFixed(1)+' KB ✓')
-    : (kb.toFixed(1)+' KB');
+  // v52.21: edited uploads are labelled explicitly, so the user can SEE that
+  // the cropped/rotated/brightened image is what is staged for upload.
+  if(fsize) fsize.textContent = editedPhoto
+    ? ('Edited ✓ — ' + (compressed ? origKB.toFixed(0)+' KB → '+kb.toFixed(1)+' KB' : kb.toFixed(1)+' KB'))
+    : (compressed
+      ? (origKB.toFixed(0)+' KB → '+kb.toFixed(1)+' KB ✓')
+      : (kb.toFixed(1)+' KB'));
 }
 
 // v42.0: Open the file input for `key` in either CAMERA mode (mobile rear
@@ -4944,6 +4982,7 @@ const _PE_LABELS = {
   'cp-img': 'Complaint Image', 'resubmit-img': 'Resubmit Image'
 };
 let _peCtx = null;        // active editor session (state + resolve)
+let _peOpenSeq = 0;       // v52.22: monotonically increasing open token
 let _peWired = false;     // one-time control wiring
 let _peRender = null;     // active render fn (set by _peWireUi)
 
@@ -5119,17 +5158,15 @@ function _peWireUi() {
     const s = st(); if(!s) return;
     const ctx = _peCtx;
     ctx.done = true;
-    // Untouched photo (no crop, no rotation, no brightness) → pass the original
-    // file through byte-identical, exactly like the pre-editor flow.
-    const { W, H } = dims(s);
-    const full = s.crop.x <= 0.5 && s.crop.y <= 0.5 &&
-                 s.crop.w >= W - 0.5 && s.crop.h >= H - 0.5;
+    // v52.22: NO pass-through of the original bytes any more — the editor
+    // ALWAYS emits its canvas output (crop/rotation/brightness applied even
+    // when untouched, then fitted to the slot budget). Previously an untouched
+    // photo resolved to the raw camera file, and on devices where edit
+    // interactions silently failed to update state, that same pass-through
+    // could stage the ORIGINAL photo while the user believed they had edited
+    // it. Routing every confirm through the canvas makes an original-bytes
+    // upload impossible once the editor has opened.
     document.getElementById('pe-overlay').style.display = 'none';
-    if(full && s.rot === 0 && s.bright === 100) {
-      ctx.resolve(ctx.file);
-      _peCtx = null;
-      return;
-    }
     const c = s.crop;
     const out = document.createElement('canvas');
     out.width  = Math.max(1, Math.round(c.w));
@@ -5138,11 +5175,25 @@ function _peWireUi() {
     octx.fillStyle = '#fff'; octx.fillRect(0, 0, out.width, out.height);
     octx.drawImage(s.base, c.x, c.y, c.w, c.h, 0, 0, out.width, out.height);
     _peApplyBrightness(octx, out.width, out.height, s.bright);
+    // v52.21: fit the EDITED image to the slot's size budget HERE, using the
+    // SAME compressor handleFile runs on untouched photos. The resolved blob is
+    // the final upload candidate — handleFile receives exactly these bytes (its
+    // own compression step then sees a file already under the cap and skips),
+    // so no second pipeline stage can ever re-introduce the original content.
+    const peMin = (ctx.opts && ctx.opts.minKB) || 0;
+    const peMax = (ctx.opts && ctx.opts.maxKB) || 200;
+    const peName = ((ctx.file && ctx.file.name) || 'photo.jpg').replace(/\.[^.]+$/, '') + '_edited.jpg';
     out.toBlob(b => {
       if(!b) { ctx.resolve(ctx.file); _peCtx = null; return; }   // encode failed → original
-      b.name = ((ctx.file && ctx.file.name) || 'photo.jpg').replace(/\.[^.]+$/, '') + '_edited.jpg';
-      ctx.resolve(b);
-      _peCtx = null;
+      compressImage(b, { minKB: peMin, maxKB: peMax })
+        .then(fitted => {
+          // v52.21: compressImage resolves a real File whose .name is a
+          // read-only getter — never assign .name; rewrap in a new File.
+          const src = (fitted && fitted.size) ? fitted : b;
+          ctx.resolve(new File([src], peName, { type: src.type || 'image/jpeg', lastModified: Date.now() }));
+          _peCtx = null;
+        })
+        .catch(() => { ctx.resolve(new File([b], peName, { type: 'image/jpeg', lastModified: Date.now() })); _peCtx = null; });
     }, 'image/jpeg', 0.92);
   });
   document.getElementById('pe-cancel').addEventListener('click', () => {
@@ -5162,7 +5213,19 @@ function _peWireUi() {
 //   • resolves null  → cancelled or Retake (retake re-opens the camera)
 async function openPhotoEditor(file, opts) {
   _peWireUi();
+  const mySeq = ++_peOpenSeq;   // v52.22: token to detect a newer open racing this one
   const overlay = document.getElementById('pe-overlay');
+  // v52.21: a double change event (some Android WebViews) or a Retake race can
+  // install a second session while one is still open — cancel the stale one so
+  // its handleFile call aborts cleanly and only the visible session decides.
+  if(_peCtx && !_peCtx.done) {
+    try {
+      _peCtx.done = true;
+      overlay.style.display = 'none';
+      _peCtx.resolve(null);
+    } catch(_) {}
+    _peCtx = null;
+  }
   let src = null;
   try {
     if('createImageBitmap' in window) {
@@ -5180,6 +5243,11 @@ async function openPhotoEditor(file, opts) {
     } catch(_) { return file; }   // undecodable (HEIC etc.) — skip editor
   }
   if(!src || !src.width || !src.height) return file;
+  // v52.22: if a NEWER open started while this one was still decoding (double
+  // change event from the camera OK/Retry flow), this session is stale —
+  // abort with null so its handleFile call cancels instead of staging an
+  // unwanted duplicate photo.
+  if(mySeq !== _peOpenSeq) return null;
 
   const state = { src, rot: 0, bright: 100, crop: null, base: document.createElement('canvas'), scale: 1 };
   _peCtx = { state, resolve: null, done: false, opts: opts || {}, file };
@@ -13592,6 +13660,14 @@ function _emergSelect(prefix, rollFull) {
   selectedDiv.innerHTML = '<div style="background:#eef3ff;border:1px solid #c5d3f0;border-radius:var(--radius-md);padding:10px 12px;font-size:12px"><strong style="color:var(--navy)">' + (s.name||'') + '</strong> · ' + rollFull + '<br/><span style="color:var(--gray-600)">Hostel: ' + (hi.hostel||'—') + ' · Room: ' + (hi.roomNo||'—') + ' · Mobile: ' + (s.contactNo||'—') + '</span></div>';
   selectedDiv.style.display = '';
   if(formDiv) formDiv.style.display = '';
+  // v52.21: default "Address During Leave" to the student's home address
+  // (Permanent Address + district + PIN). If the cache lacks it the field
+  // stays blank and the backend fills in the address from the DB record.
+  const addrEl = document.getElementById(prefix + '-emerg-address');
+  if(addrEl) {
+    addrEl.value = [s.address || '', s.district || '', s.pin ? 'PIN ' + s.pin : '']
+      .filter(Boolean).join(', ');
+  }
 }
 
 async function _emergSubmit(prefix, action) {
@@ -13603,17 +13679,20 @@ async function _emergSubmit(prefix, action) {
   const dep = (document.getElementById(prefix + '-emerg-dep')?.value || '').trim();
   const ret = (document.getElementById(prefix + '-emerg-ret')?.value || '').trim();
   const reason = (document.getElementById(prefix + '-emerg-reason')?.value || '').trim();
+  // v52.21: Address During Leave — prefilled with the student's home address;
+  // required on the letter, so fall back to whatever the user left in place.
+  const addressDuringLeave = (document.getElementById(prefix + '-emerg-address')?.value || '').trim();
   if(!dep || !ret) { if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">⚠ Departure and return dates are required.</span>'; return; }
   if(reason.length < 5) { if(statusEl) statusEl.innerHTML = '<span style="color:var(--danger)">⚠ Reason is required (min 5 characters).</span>'; return; }
   if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner spinner-dark"></span> Submitting…'; }
   if(statusEl) statusEl.innerHTML = '<span style="color:var(--gray-500)">Submitting…</span>';
   try {
-    const r = await callBackend(action, { rollFull, departureDt: dep, returnDt: ret, reason });
+    const r = await callBackend(action, { rollFull, departureDt: dep, returnDt: ret, reason, addressDuringLeave: addressDuringLeave });
     if(btn) { btn.disabled = false; btn.innerHTML = btnLabel; }
     if(r && r.success) {
       if(statusEl) statusEl.innerHTML = '<span style="color:#1a6b3c">✓ ' + (r.message || 'Done') + (r.leaveId ? ' (Ref: ' + r.leaveId + ')' : '') + '</span>';
       // Reset the form for the next entry
-      ['dep','ret','reason'].forEach(f => { const el = document.getElementById(prefix + '-emerg-' + f); if(el) el.value = ''; });
+      ['dep','ret','reason','address'].forEach(f => { const el = document.getElementById(prefix + '-emerg-' + f); if(el) el.value = ''; });
       _emergSelectedRoll[prefix] = null;
       const formDiv = document.getElementById(prefix + '-emerg-form');
       const selectedDiv = document.getElementById(prefix + '-emerg-selected');
