@@ -102,8 +102,7 @@
   .roll-preview{font-size:12px;color:var(--navy-mid);margin-top:5px;font-weight:600}
 
   /* ── FILE UPLOAD ── */
-  .file-zone{border:2px dashed var(--gray-200);border-radius:var(--radius-md);padding:14px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:var(--transition);background:var(--gray-50)}
-  .file-zone:hover{border-color:var(--navy-mid);background:var(--info-bg)}
+  .file-zone{border:2px dashed var(--gray-200);border-radius:var(--radius-md);padding:14px;display:flex;align-items:center;gap:14px;transition:var(--transition);background:var(--gray-50)}
   .file-zone.has-file{border-color:var(--success);border-style:solid;background:var(--success-bg)}
   .file-zone.error-zone{border-color:var(--danger)}
   .file-preview{width:52px;height:52px;border-radius:var(--radius-sm);object-fit:cover;flex-shrink:0;border:1px solid var(--gray-200)}
@@ -423,10 +422,10 @@
     </div>
     <div class="field">
       <label>Student Photo <span class="req">*</span> <span style="font-weight:400;text-transform:none;font-size:11px">(JPEG/PNG · 50–200 KB)</span></label>
-      <div class="file-zone" id="zone-photo" onclick="document.getElementById('file-photo').click()">
+      <div class="file-zone" id="zone-photo">
         <div class="file-icon" id="icon-photo">📷</div>
         <div class="file-info">
-          <p id="fname-photo">Click to upload passport size photo</p>
+          <p id="fname-photo">Upload passport size photo</p>
           <small id="fsize-photo">50 KB – 200 KB allowed</small>
         </div>
       </div>
@@ -543,7 +542,7 @@
 
     <div class="field">
       <label>Student Signature <span class="req">*</span> <span style="font-weight:400;text-transform:none;font-size:11px">(JPEG/PNG · 20–100 KB)</span></label>
-      <div class="file-zone" id="zone-sig" onclick="document.getElementById('file-sig').click()">
+      <div class="file-zone" id="zone-sig">
         <div class="file-icon" id="icon-sig">✍️</div>
         <div class="file-info"><p id="fname-sig">Upload signature image</p><small id="fsize-sig">20–100 KB</small></div>
       </div>
@@ -1010,9 +1009,9 @@
         </div>
         <div class="field">
           <label>Update Photo <span style="font-weight:400;text-transform:none;font-size:11px">(optional · 50–200 KB)</span></label>
-          <div class="file-zone" id="zone-cs-photo" onclick="document.getElementById('file-cs-photo').click()">
+          <div class="file-zone" id="zone-cs-photo">
             <div class="file-icon" id="icon-cs-photo">📷</div>
-            <div class="file-info"><p id="fname-cs-photo">Click to upload new photo</p><small>50–200 KB</small></div>
+            <div class="file-info"><p id="fname-cs-photo">Upload new photo</p><small>50–200 KB</small></div>
           </div>
           <!-- v42.0 camera buttons -->
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -1023,9 +1022,9 @@
         </div>
         <div class="field">
           <label>Update Signature <span style="font-weight:400;text-transform:none;font-size:11px">(optional · 20–100 KB)</span></label>
-          <div class="file-zone" id="zone-cs-sig" onclick="document.getElementById('file-cs-sig').click()">
+          <div class="file-zone" id="zone-cs-sig">
             <div class="file-icon" id="icon-cs-sig">✍️</div>
-            <div class="file-info"><p id="fname-cs-sig">Click to upload new signature</p><small>20–100 KB</small></div>
+            <div class="file-info"><p id="fname-cs-sig">Upload new signature</p><small>20–100 KB</small></div>
           </div>
           <!-- v42.0 camera buttons -->
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -3114,7 +3113,7 @@
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label style="font-size:11px">Damage Photo <span class="req">*</span> <span style="font-weight:400;text-transform:none">(JPEG/PNG · 20–500 KB)</span></label>
-                  <div class="file-zone" id="zone-adm-insp-photo-room" onclick="document.getElementById('file-adm-insp-photo-room').click()" style="padding:10px 12px">
+                  <div class="file-zone" id="zone-adm-insp-photo-room" style="padding:10px 12px">
                     <div class="file-icon" id="icon-adm-insp-photo-room" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-room" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
@@ -3152,7 +3151,7 @@
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label style="font-size:11px">Damage Photo <span class="req">*</span> <span style="font-weight:400;text-transform:none">(JPEG/PNG · 20–500 KB)</span></label>
-                  <div class="file-zone" id="zone-adm-insp-photo-bed" onclick="document.getElementById('file-adm-insp-photo-bed').click()" style="padding:10px 12px">
+                  <div class="file-zone" id="zone-adm-insp-photo-bed" style="padding:10px 12px">
                     <div class="file-icon" id="icon-adm-insp-photo-bed" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-bed" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
@@ -3190,7 +3189,7 @@
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label style="font-size:11px">Damage Photo <span class="req">*</span> <span style="font-weight:400;text-transform:none">(JPEG/PNG · 20–500 KB)</span></label>
-                  <div class="file-zone" id="zone-adm-insp-photo-chair" onclick="document.getElementById('file-adm-insp-photo-chair').click()" style="padding:10px 12px">
+                  <div class="file-zone" id="zone-adm-insp-photo-chair" style="padding:10px 12px">
                     <div class="file-icon" id="icon-adm-insp-photo-chair" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-chair" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
@@ -3228,7 +3227,7 @@
                 </div>
                 <div class="field" style="margin-bottom:0">
                   <label style="font-size:11px">Damage Photo <span class="req">*</span> <span style="font-weight:400;text-transform:none">(JPEG/PNG · 20–500 KB)</span></label>
-                  <div class="file-zone" id="zone-adm-insp-photo-table" onclick="document.getElementById('file-adm-insp-photo-table').click()" style="padding:10px 12px">
+                  <div class="file-zone" id="zone-adm-insp-photo-table" style="padding:10px 12px">
                     <div class="file-icon" id="icon-adm-insp-photo-table" style="width:40px;height:40px;font-size:18px">📷</div>
                     <div class="file-info"><p id="fname-adm-insp-photo-table" style="font-size:12px">Upload damage photo</p><small>20–500 KB</small></div>
                   </div>
@@ -3697,7 +3696,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.18';
+const EXPECTED_BACKEND_VERSION = 'v52.19';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -4796,8 +4795,20 @@ async function handleFile(key, minKB, maxKB) {
   const rawFile = input.files[0];
   if(!rawFile) return;
 
+  // v52.19: Review & Edit step BEFORE compression/validation — the student /
+  // warden / admin sees the captured photo, can crop, rotate (90° steps) and
+  // brighten it, then confirms. Cancel/Retake aborts the upload cleanly; an
+  // undecodable file (HEIC etc.) skips the editor and flows through unchanged.
   let file = rawFile;
   let origKB = rawFile.size / 1024;
+  try {
+    const edited = await openPhotoEditor(rawFile, { key: key, label: _PE_LABELS[key] || 'Photo' });
+    if(edited === null) { input.value = ''; return; }
+    if(edited !== rawFile) {
+      file = edited;
+      origKB = edited.size / 1024;
+    }
+  } catch(e) { /* editor unavailable — keep the raw file */ }
 
   // v42.0: compress BEFORE the size check. If the source is an image we can
   // decode, this brings it just under (maxKB - 10). Non-decodable (HEIC etc.)
@@ -4898,6 +4909,272 @@ function triggerUpload(key, useCamera) {
   // Stop the click that opened this from also bubbling to the zone's own
   // onclick (which would open the picker a second time).
   if(window.event && window.event.stopPropagation) window.event.stopPropagation();
+}
+
+// ══════════════════════════════════════════════════════════
+// v52.19: PHOTO REVIEW & EDIT — crop · rotate (90°) · brighten
+// ══════════════════════════════════════════════════════════
+// Opened from handleFile() BEFORE compression/validation: the student (or
+// warden/admin) sees the captured photo full-size, can crop extra background,
+// straighten a sideways shot and brighten a dim one, then confirms. Only the
+// confirmed canvas output enters the existing compression + upload pipeline —
+// the backend is untouched.
+const _PE_LABELS = {
+  'photo': 'Student Photo', 'sig': 'Signature',
+  'cs-photo': 'Update Photo', 'cs-sig': 'Update Signature',
+  'adm-insp-photo-room': 'Inspection Photo — Room', 'adm-insp-photo-bed': 'Inspection Photo — Bed',
+  'adm-insp-photo-chair': 'Inspection Photo — Chair', 'adm-insp-photo-table': 'Inspection Photo — Table',
+  'cp-img': 'Complaint Image', 'resubmit-img': 'Resubmit Image'
+};
+let _peCtx = null;        // active editor session (state + resolve)
+let _peWired = false;     // one-time control wiring
+let _peRender = null;     // active render fn (set by _peWireUi)
+
+// Pure helper (unit-tested): remap a crop rect from one rotated-base space to
+// another so the selected image region stays fixed under rotation.
+// dir: 1 = 90° CW, -1 = 90° CCW, 2 = 180°. W/H are the CURRENT base dims
+// (they swap for ±90°).
+function _peRemapCropForRotation(r, dir, W, H) {
+  if(dir === 1)  return { x: H - r.y - r.h, y: r.x,           w: r.h, h: r.w };
+  if(dir === -1) return { x: r.y,           y: W - r.x - r.w, w: r.h, h: r.w };
+  return               { x: W - r.x - r.w, y: H - r.y - r.h, w: r.w, h: r.h };
+}
+
+// Pure helper (unit-tested): brightness as a pixel loop — works on every
+// browser (ctx.filter is missing on some older Safari builds). pct: 100 = no
+// change, >100 brightens. Values clamp at 255.
+function _peApplyBrightness(ctx, w, h, pct) {
+  if(pct === 100 || !w || !h) return;
+  const f = pct / 100;
+  const im = ctx.getImageData(0, 0, w, h), d = im.data;
+  for(let i = 0; i < d.length; i += 4) {
+    d[i]   = Math.min(255, d[i]   * f);
+    d[i+1] = Math.min(255, d[i+1] * f);
+    d[i+2] = Math.min(255, d[i+2] * f);
+  }
+  ctx.putImageData(im, 0, 0);
+}
+
+// One-time wiring of the modal controls. Handlers operate on the ACTIVE
+// session (_peCtx) so listeners never stack across opens.
+function _peWireUi() {
+  if(_peWired) return;
+  _peWired = true;
+  const disp  = document.getElementById('pe-canvas');
+  const wrap  = document.getElementById('pe-imgwrap');
+  const box   = document.getElementById('pe-cropbox');
+  const stage = document.getElementById('pe-stage');
+  const br    = document.getElementById('pe-bright');
+  const MIN   = 32;   // minimum crop size in base pixels — usable on any image
+
+  const st   = () => (_peCtx && !_peCtx.done) ? _peCtx.state : null;
+  const dims = s => { const sw = s.rot % 180 !== 0; return { W: sw ? s.src.height : s.src.width, H: sw ? s.src.width : s.src.height }; };
+
+  function buildBase(s) {
+    const { W, H } = dims(s);
+    s.base.width = W; s.base.height = H;
+    const bctx = s.base.getContext('2d');
+    bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, W, H);
+    bctx.save(); bctx.translate(W/2, H/2); bctx.rotate(s.rot * Math.PI/180);
+    bctx.drawImage(s.src, -s.src.width/2, -s.src.height/2); bctx.restore();
+  }
+
+  function render() {
+    const s = st(); if(!s) return;
+    buildBase(s);
+    const { W, H } = dims(s);
+    const maxW = Math.max(200, (stage.clientWidth || 480) - 24);
+    const maxH = Math.max(180, Math.round(window.innerHeight * 0.5));
+    s.scale = Math.min(maxW / W, maxH / H, 1);
+    disp.width  = Math.round(W * s.scale);
+    disp.height = Math.round(H * s.scale);
+    const dctx = disp.getContext('2d');
+    dctx.fillStyle = '#fff'; dctx.fillRect(0, 0, disp.width, disp.height);
+    dctx.drawImage(s.base, 0, 0, disp.width, disp.height);
+    disp.style.filter = s.bright === 100 ? '' : 'brightness(' + s.bright + '%)';
+    if(!s.crop) s.crop = { x: 0, y: 0, w: W, h: H };
+    placeBox(s);
+  }
+  _peRender = render;
+
+  function placeBox(s) {
+    const c = s.crop, sc = s.scale;
+    box.style.left   = Math.round(c.x * sc) + 'px';
+    box.style.top    = Math.round(c.y * sc) + 'px';
+    box.style.width  = Math.round(c.w * sc) + 'px';
+    box.style.height = Math.round(c.h * sc) + 'px';
+  }
+
+  function clampRect(c, W, H) {
+    c.w = Math.min(c.w, W); c.h = Math.min(c.h, H);
+    c.x = Math.min(Math.max(c.x, 0), W - c.w);
+    c.y = Math.min(Math.max(c.y, 0), H - c.h);
+    return c;
+  }
+
+  // ── crop interaction: drag inside the box moves it, corner handles resize,
+  // dragging outside the box starts a fresh selection ──
+  let drag = null;
+  wrap.addEventListener('pointerdown', e => {
+    const s = st(); if(!s) return;
+    e.preventDefault();
+    const rect = disp.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / s.scale, py = (e.clientY - rect.top) / s.scale;
+    const handle = e.target.closest ? e.target.closest('[data-pe]') : null;
+    if(handle) {
+      drag = { mode:'resize', c8: handle.getAttribute('data-pe'), sx: px, sy: py, orig: { ...s.crop } };
+    } else {
+      const c = s.crop;
+      const inside = px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h;
+      drag = inside ? { mode:'move', sx: px, sy: py, orig: { ...c } }
+                    : { mode:'new', ax: px, ay: py };
+    }
+    try { wrap.setPointerCapture(e.pointerId); } catch(_) {}
+  });
+  wrap.addEventListener('pointermove', e => {
+    const s = st(); if(!s || !drag) return;
+    const { W, H } = dims(s);
+    const rect = disp.getBoundingClientRect();
+    const px = Math.min(Math.max((e.clientX - rect.left) / s.scale, 0), W);
+    const py = Math.min(Math.max((e.clientY - rect.top)  / s.scale, 0), H);
+    if(drag.mode === 'move') {
+      const c = s.crop;
+      c.x = Math.min(Math.max(drag.orig.x + (px - drag.sx), 0), W - c.w);
+      c.y = Math.min(Math.max(drag.orig.y + (py - drag.sy), 0), H - c.h);
+    } else if(drag.mode === 'new') {
+      const nw = Math.abs(px - drag.ax), nh = Math.abs(py - drag.ay);
+      if(nw >= MIN && nh >= MIN) s.crop = { x: Math.min(drag.ax, px), y: Math.min(drag.ay, py), w: nw, h: nh };
+    } else {
+      const o = drag.orig, k = drag.c8;
+      let x1 = o.x, y1 = o.y, x2 = o.x + o.w, y2 = o.y + o.h;
+      if(k.indexOf('w') >= 0) x1 = px;
+      if(k.indexOf('e') >= 0) x2 = px;
+      if(k.indexOf('n') >= 0) y1 = py;
+      if(k.indexOf('s') >= 0) y2 = py;
+      if(x2 - x1 < MIN) { if(k.indexOf('w') >= 0) x1 = x2 - MIN; else x2 = x1 + MIN; }
+      if(y2 - y1 < MIN) { if(k.indexOf('n') >= 0) y1 = y2 - MIN; else y2 = y1 + MIN; }
+      s.crop = clampRect({ x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) }, W, H);
+    }
+    placeBox(s);
+  });
+  const endDrag = () => { drag = null; };
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', endDrag);
+
+  // ── rotate: remap the crop rect first (in CURRENT base dims) so the
+  // selected region stays on the same part of the image ──
+  document.getElementById('pe-rot-ccw').addEventListener('click', () => {
+    const s = st(); if(!s) return;
+    const { W, H } = dims(s);
+    s.crop = clampRect(_peRemapCropForRotation(s.crop, -1, W, H), H, W);
+    s.rot = (s.rot + 270) % 360;
+    render();
+  });
+  document.getElementById('pe-rot-cw').addEventListener('click', () => {
+    const s = st(); if(!s) return;
+    const { W, H } = dims(s);
+    s.crop = clampRect(_peRemapCropForRotation(s.crop, 1, W, H), H, W);
+    s.rot = (s.rot + 90) % 360;
+    render();
+  });
+  document.getElementById('pe-bright-reset').addEventListener('click', () => {
+    const s = st(); if(!s) return;
+    s.bright = 100; br.value = '100';
+    disp.style.filter = '';
+  });
+  br.addEventListener('input', () => {
+    const s = st(); if(!s) return;
+    s.bright = +br.value || 100;
+    disp.style.filter = s.bright === 100 ? '' : 'brightness(' + s.bright + '%)';
+  });
+
+  // ── footer actions ──
+  document.getElementById('pe-retake').addEventListener('click', () => {
+    if(!_peCtx || _peCtx.done) return;
+    const k = _peCtx.opts.key;
+    _peCtx.done = true;
+    document.getElementById('pe-overlay').style.display = 'none';
+    _peCtx.resolve(null);
+    _peCtx = null;
+    if(k) triggerUpload(k, true);   // straight back to the camera (same user gesture)
+  });
+  document.getElementById('pe-use').addEventListener('click', () => {
+    const s = st(); if(!s) return;
+    const ctx = _peCtx;
+    ctx.done = true;
+    // Untouched photo (no crop, no rotation, no brightness) → pass the original
+    // file through byte-identical, exactly like the pre-editor flow.
+    const { W, H } = dims(s);
+    const full = s.crop.x <= 0.5 && s.crop.y <= 0.5 &&
+                 s.crop.w >= W - 0.5 && s.crop.h >= H - 0.5;
+    document.getElementById('pe-overlay').style.display = 'none';
+    if(full && s.rot === 0 && s.bright === 100) {
+      ctx.resolve(ctx.file);
+      _peCtx = null;
+      return;
+    }
+    const c = s.crop;
+    const out = document.createElement('canvas');
+    out.width  = Math.max(1, Math.round(c.w));
+    out.height = Math.max(1, Math.round(c.h));
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#fff'; octx.fillRect(0, 0, out.width, out.height);
+    octx.drawImage(s.base, c.x, c.y, c.w, c.h, 0, 0, out.width, out.height);
+    _peApplyBrightness(octx, out.width, out.height, s.bright);
+    out.toBlob(b => {
+      if(!b) { ctx.resolve(ctx.file); _peCtx = null; return; }   // encode failed → original
+      b.name = ((ctx.file && ctx.file.name) || 'photo.jpg').replace(/\.[^.]+$/, '') + '_edited.jpg';
+      ctx.resolve(b);
+      _peCtx = null;
+    }, 'image/jpeg', 0.92);
+  });
+  document.getElementById('pe-cancel').addEventListener('click', () => {
+    if(!_peCtx || _peCtx.done) return;
+    _peCtx.done = true;
+    document.getElementById('pe-overlay').style.display = 'none';
+    _peCtx.resolve(null);
+    _peCtx = null;
+  });
+
+  window.addEventListener('resize', () => { if(_peCtx && !_peCtx.done && _peRender) _peRender(); });
+}
+
+// Main entry — returns a Promise:
+//   • resolves Blob  → the edited image (JPEG 0.92; named *_edited.jpg)
+//   • resolves the ORIGINAL file when untouched / undecodable / encode failed
+//   • resolves null  → cancelled or Retake (retake re-opens the camera)
+async function openPhotoEditor(file, opts) {
+  _peWireUi();
+  const overlay = document.getElementById('pe-overlay');
+  let src = null;
+  try {
+    if('createImageBitmap' in window) {
+      src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    }
+  } catch(_) { src = null; }
+  if(!src) {
+    try {
+      src = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = URL.createObjectURL(file);
+      });
+    } catch(_) { return file; }   // undecodable (HEIC etc.) — skip editor
+  }
+  if(!src || !src.width || !src.height) return file;
+
+  const state = { src, rot: 0, bright: 100, crop: null, base: document.createElement('canvas'), scale: 1 };
+  _peCtx = { state, resolve: null, done: false, opts: opts || {}, file };
+
+  document.getElementById('pe-title').textContent = (opts && opts.label) || 'Photo';
+  document.getElementById('pe-bright').value = '100';
+  overlay.style.display = 'flex';
+
+  return new Promise(resolve => {
+    _peCtx.resolve = resolve;
+    if(_peRender) _peRender();   // stage is visible → clientWidth is real
+  });
 }
 
 // ══════════════════════════════════════════════════════════
@@ -5705,7 +5982,7 @@ function nsResetForm() {
   // Reset file zone UI
   const photoZone = document.getElementById('zone-photo');
   if(photoZone) photoZone.innerHTML =
-    '<div class="file-icon" id="icon-photo">📷</div><div class="file-info"><p id="fname-photo">Click to upload passport size photo</p><small id="fsize-photo">50 KB – 200 KB allowed</small></div>';
+    '<div class="file-icon" id="icon-photo">📷</div><div class="file-info"><p id="fname-photo">Upload passport size photo</p><small id="fsize-photo">50 KB – 200 KB allowed</small></div>';
   const sigZone = document.getElementById('zone-sig');
   if(sigZone) sigZone.innerHTML =
     '<div class="file-icon" id="icon-sig">✍️</div><div class="file-info"><p id="fname-sig">Upload signature image</p><small id="fsize-sig">20 KB – 100 KB</small></div>';
@@ -7341,9 +7618,9 @@ function renderPaymentActions(s) {
 
         <div class="field">
           <label>Receipt Image <span class="req">*</span> <span style="font-weight:400;text-transform:none;font-size:11px">(20–100 KB)</span></label>
-          <div class="file-zone" id="zone-cp-img" onclick="document.getElementById('file-cp-img').click()">
+          <div class="file-zone" id="zone-cp-img">
             <div class="file-icon" id="icon-cp-img">🧾</div>
-            <div class="file-info"><p id="fname-cp-img">Click to upload receipt image</p><small>JPEG or PNG · 20–100 KB</small></div>
+            <div class="file-info"><p id="fname-cp-img">Upload receipt image</p><small>JPEG or PNG · 20–100 KB</small></div>
           </div>
           <!-- v42.0 camera buttons -->
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -8498,8 +8775,8 @@ async function saveUpdate() {
     if(uploadedB64)   { delete uploadedB64['cs-photo'];   delete uploadedB64['cs-sig']; }
     // reset the file-zone labels so the student sees a clean form again
     const fp = document.getElementById('fname-cs-photo'), fs = document.getElementById('fname-cs-sig');
-    if(fp) fp.textContent = 'Click to upload new photo';
-    if(fs) fs.textContent = 'Click to upload new signature';
+    if(fp) fp.textContent = 'Upload new photo';
+    if(fs) fs.textContent = 'Upload new signature';
     // refresh the status banner (now shows the pending request)
     await loadMyUpdateRequests();
   } else {
@@ -17038,7 +17315,7 @@ function quickDebarFromPanel() {
     </div>
     <div class="field">
       <label>Corrected Receipt Image <span class="req">*</span> <span style="font-weight:400;text-transform:none;font-size:11px">(20–100 KB)</span></label>
-      <div class="file-zone" id="zone-resubmit-img" onclick="document.getElementById('file-resubmit-img').click()">
+      <div class="file-zone" id="zone-resubmit-img">
         <div class="file-icon" id="icon-resubmit-img">🧾</div>
         <div class="file-info"><p id="fname-resubmit-img">Upload corrected receipt image</p><small>20–100 KB</small></div>
       </div>
@@ -19552,5 +19829,41 @@ const AttComp = (function() {
   };
 })();
 </script>
+<!-- ═══ v52.19: PHOTO REVIEW & EDIT MODAL (crop · rotate · brighten before upload) ═══ -->
+<div id="pe-overlay" style="position:fixed;inset:0;background:rgba(10,16,28,.86);z-index:99999;display:none;align-items:center;justify-content:center;padding:10px">
+  <div style="background:#fff;border-radius:16px;width:min(560px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.45)">
+    <div style="padding:12px 16px;background:#0f2744;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0">
+      <div style="font-size:14px;font-weight:700">🔍 Review &amp; Edit — <span id="pe-title">Photo</span></div>
+      <button type="button" id="pe-cancel" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12px;font-weight:600;cursor:pointer;padding:5px 12px;border-radius:8px">✕ Cancel</button>
+    </div>
+    <div id="pe-stage" style="flex:1;overflow:auto;background:#eef0f4;display:flex;align-items:center;justify-content:center;padding:12px;min-height:220px">
+      <div id="pe-imgwrap" style="position:relative;line-height:0;max-width:100%;box-shadow:0 2px 10px rgba(0,0,0,.18);touch-action:none">
+        <canvas id="pe-canvas" style="max-width:100%;display:block"></canvas>
+        <div id="pe-cropbox" style="position:absolute;box-shadow:0 0 0 9999px rgba(10,16,28,.55);border:1.5px solid #fff;cursor:move;touch-action:none">
+          <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);background-size:33.34% 33.34%;pointer-events:none"></div>
+          <span data-pe="nw" style="position:absolute;top:-8px;left:-8px;width:18px;height:18px;background:#fff;border:2px solid #0f2744;border-radius:50%;cursor:nwse-resize;touch-action:none"></span>
+          <span data-pe="ne" style="position:absolute;top:-8px;right:-8px;width:18px;height:18px;background:#fff;border:2px solid #0f2744;border-radius:50%;cursor:nesw-resize;touch-action:none"></span>
+          <span data-pe="sw" style="position:absolute;bottom:-8px;left:-8px;width:18px;height:18px;background:#fff;border:2px solid #0f2744;border-radius:50%;cursor:nesw-resize;touch-action:none"></span>
+          <span data-pe="se" style="position:absolute;bottom:-8px;right:-8px;width:18px;height:18px;background:#fff;border:2px solid #0f2744;border-radius:50%;cursor:nwse-resize;touch-action:none"></span>
+        </div>
+      </div>
+    </div>
+    <div style="padding:10px 16px;border-top:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0">
+      <div style="display:flex;gap:6px">
+        <button type="button" id="pe-rot-ccw" title="Rotate left (90°)" style="width:36px;height:34px;font-size:16px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:8px;cursor:pointer">⟲</button>
+        <button type="button" id="pe-rot-cw" title="Rotate right (90°)" style="width:36px;height:34px;font-size:16px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:8px;cursor:pointer">⟳</button>
+      </div>
+      <div style="flex:1;min-width:180px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:#6b7280;white-space:nowrap">☀ Brightness</span>
+        <input type="range" id="pe-bright" min="50" max="150" value="100" style="flex:1"/>
+        <button type="button" id="pe-bright-reset" style="font-size:11px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:6px;padding:3px 8px;cursor:pointer;color:#374151">Reset</button>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;gap:10px;flex-shrink:0">
+      <button type="button" id="pe-retake" class="btn btn-secondary" style="flex:1">📷 Retake</button>
+      <button type="button" id="pe-use" class="btn btn-primary" style="flex:2">✓ Use this Photo</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
