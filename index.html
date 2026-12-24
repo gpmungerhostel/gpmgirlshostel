@@ -3696,7 +3696,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbzLw9ymx7aiX9EoEzh9YpWQ
 // ─── BACKEND VERSION CHECK ──────────────────────────────────────────────────
 // Fetches the backend version on page load and displays a small status banner
 // on the Download Provisional Letter page. Helps verify the deployment is current.
-const EXPECTED_BACKEND_VERSION = 'v52.19';
+const EXPECTED_BACKEND_VERSION = 'v52.20';
 // v38.0: API key for Layer 1 security. This key is stored in the Config sheet as
 // "api_secret". It's visible in the HTML source (unavoidable in a client-side app),
 // but it stops URL-only attackers who don't have the key. Layer 2 (session tokens)
@@ -3937,6 +3937,8 @@ function _gpmDropOverlay(id) {
   return i >= 0 ? _gpmOverlays.splice(i, 1)[0] : null;
 }
 
+let _gpmInternalBack = 0;   // v52.20: count of in-flight programmatic unwinds
+
 function _gpmCloseOverlay(id) {
   // Close via the overlay's own button: drop the stack entry, unwind the
   // history entry we pushed on open, then run the original close logic.
@@ -3944,12 +3946,23 @@ function _gpmCloseOverlay(id) {
   const entry = _gpmDropOverlay(id);
   if(!entry) return;
   if(_gpmHistoryOk) {
-    try { if(history.state && history.state.gpmOverlay === id) history.back(); } catch(e) {}
+    try {
+      if(history.state && history.state.gpmOverlay === id) {
+        _gpmInternalBack++;   // v52.20: the popstate this back() fires is OURS, not a user back
+        history.back();
+      }
+    } catch(e) {}
   }
   try { entry.close(); } catch(e) {}
 }
 
 window.addEventListener('popstate', () => {
+  // v52.20 BUG FIX: the programmatic unwind in _gpmCloseOverlay fires popstate
+  // too — without this guard the handler then popped the NEXT overlay as well,
+  // so tapping outside the receipt photo zoom closed the warden approve panel
+  // behind it and dumped the warden back on the section home. Consume our own
+  // popstate; only real user backs cascade into the stack.
+  if(_gpmInternalBack) { _gpmInternalBack--; return; }
   // Phone/browser back: close the topmost overlay and stay on the page.
   // With no overlay open, the hashchange listener handles section back.
   if(_gpmOverlays.length) {
@@ -4817,9 +4830,13 @@ async function handleFile(key, minKB, maxKB) {
   if(origKB > (maxKB - 10)) {
     if(statusEl) statusEl.textContent = 'Compressing…';
     try {
-      const out = await compressImage(rawFile, { minKB, maxKB });
-      if(out && out.size && out.size < rawFile.size) { file = out; compressed = true; }
-    } catch(e) { /* compression failed — fall back to original */ }
+      // v52.20 BUG FIX: compress the CURRENT file (the confirmed editor output),
+      // not rawFile. Since v52.19 the Review & Edit result replaces `file`, and
+      // compressing rawFile re-encoded the ORIGINAL photo — the edit was
+      // silently discarded and the untouched photo went upstream.
+      const out = await compressImage(file, { minKB, maxKB });
+      if(out && out.size && out.size < file.size) { file = out; compressed = true; }
+    } catch(e) { /* compression failed — fall back to current file */ }
   }
   const kb = file.size / 1024;
 
@@ -10464,8 +10481,11 @@ function openImageModal(src, title) {
     modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px';
     modal.onclick=()=>_gpmCloseOverlay('img-modal'); // v52.17: back-nav aware close
     document.body.appendChild(modal);
-    _gpmPushOverlay('img-modal', _gpmRemoveImgModal); // v52.17: back/Escape close it
   }
+  // v52.20: push on EVERY open, not only on first creation — _gpmPushOverlay is
+  // idempotent per id, and each open needs its own stack+history entry so the
+  // close (tap-outside / back / Escape) stays balanced.
+  _gpmPushOverlay('img-modal', _gpmRemoveImgModal); // v52.17: back/Escape close it
   modal.innerHTML=`
     <div style="color:#fff;font-size:14px;font-weight:600">${title}</div>
     <img src="${src}" style="max-width:90vw;max-height:80vh;object-fit:contain;border-radius:8px;border:2px solid rgba(255,255,255,.2)"/>
